@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import time
 import wave
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -206,8 +207,36 @@ def mock_response(request: httpx.Request) -> httpx.Response:
 
 
 @asynccontextmanager
+async def live_http_pool(app):
+    # The lifespan owns the pool. Mock requests still use their per-test transport.
+    if mock_enabled():
+        yield
+        return
+    async with httpx.AsyncClient(timeout=45) as http:
+        app.state.live_provider_http = http
+        try:
+            yield
+        finally:
+            del app.state.live_provider_http
+
+
+@asynccontextmanager
 async def provider_http(app):
+    started = time.perf_counter()
+    try:
+        async with _provider_http(app) as http:
+            yield http
+    finally:
+        logging.getLogger(__name__).info("latency stage=provider_call ms=%.1f", (time.perf_counter() - started) * 1000)
+
+
+@asynccontextmanager
+async def _provider_http(app):
     # Overrides are accepted only in mock mode, so test transports cannot leak into live mode.
+    pooled = getattr(app.state, "live_provider_http", None)
+    if not mock_enabled() and pooled is not None:
+        yield pooled
+        return
     transport = None
     if mock_enabled():
         transport = getattr(app.state, "provider_transport", None) or httpx.MockTransport(
