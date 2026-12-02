@@ -97,6 +97,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
   const dining = (session?.topic === "restaurant" || cafe) && !session.options?.situation && !session.options?.review_targets?.length;
   const [narrowMenu, setNarrowMenu] = useState(false);
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(max-width: 899px)");
     const update = () => setNarrowMenu(media.matches);
     update();
