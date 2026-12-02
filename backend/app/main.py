@@ -400,6 +400,8 @@ def get_messages(session_id: str):
 async def chat(payload: MessageCreate, stream: bool = False):
     if not stream:
         return await run_chat(payload)
+    if os.getenv("PARLONS_STREAM_CHAT", "true").lower() != "true":
+        raise HTTPException(503, "Streaming chat unavailable")
     # Check ownership before starting a streaming response.
     with connect() as db:
         require_session(db, payload.session_id)
