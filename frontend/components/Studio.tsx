@@ -304,6 +304,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
       ...(partner === "noe" && {partner}),
       text: value.original_text,
       transcriptId: value.id,
+      originalTranscript: value.original_text,
       language,
       practice_mode: feedbackMode,
       surprise: surprise,
@@ -904,8 +905,8 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
             <MessageList
               openingCard={dining && session ? <MenuInvitation cafe={cafe} open={()=>setMenuSession(session.id)} /> : undefined}
               key={"history-" + (session?.id ?? "empty")}
-              messages={session?.messages || []}
-              busy={conversation.busy}
+              messages={conversation.visibleMessages}
+              busy={conversation.busy && !conversation.streamText}
               busyLabel={t("正在准备回复…", "Preparing a reply…")}
               speechReady={speechReady && !voiceActive}
               language={language}
