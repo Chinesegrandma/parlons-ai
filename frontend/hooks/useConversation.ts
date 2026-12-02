@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, chatStream } from "../lib/api";
 import {
   topics,
   type Session,
+  type Message,
   type PracticeOptions,
   type Topic,
   type Transcript,
@@ -45,6 +46,16 @@ export function useConversation(
   const [busy, setBusy] = useState(autoStart);
   const [error, setError] = useState("");
   const [streamText, setStreamText] = useState("");
+  const [pendingUser, setPendingUser] = useState<Message | null>(null);
+  // Pending messages are presentation-only. Never pass temporary IDs to the learning book or API.
+  const visibleMessages = useMemo(() => {
+    const committed = session?.messages ?? [];
+    if (!pendingUser) return committed;
+    return [...committed, pendingUser, ...(streamText ? [{
+      id: -2, role: "assistant" as const, content: streamText,
+      partner: pendingUser.partner,
+    }] : [])];
+  }, [session, pendingUser, streamText]);
   const chatAbort = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const sending = useRef(false);
@@ -53,6 +64,7 @@ export function useConversation(
     async (topic?: Topic, options?: PracticeOptions) => {
       chatAbort.current?.abort();
       setStreamText("");
+      setPendingUser(null);
       const current = ++generation.current;
       const saved = topic ? null : storedSession(storageKey);
       const selection = saved || {
@@ -123,6 +135,7 @@ export function useConversation(
   async function send(override?: {
     text: string;
     transcriptId?: string | null;
+    originalTranscript?: string;
     language?: Language;
     partner?: Partner;
     practice_mode?: PracticeMode;
@@ -142,6 +155,19 @@ export function useConversation(
     const value = override?.text ?? input; // Keep edited text separately from the immutable transcript.
     // null explicitly detaches an AI suggestion from an unrelated voice transcript.
     const transcriptId = override?.transcriptId === null ? undefined : override?.transcriptId ?? transcript?.id;
+    const sentTranscript = transcriptId
+      ? (transcript?.id === transcriptId ? transcript : {
+          id: transcriptId,
+          original_text: override?.originalTranscript ?? value,
+        })
+      : null;
+    // Show the submitted turn immediately without treating it as persisted history.
+    setPendingUser({
+      id: -1, role: "user", content: value, partner: override?.partner,
+    });
+    setStreamText("");
+    setInput("");
+    setTranscript(null);
     setBusy(true);
     setError("");
     const started = performance.now();
@@ -184,15 +210,16 @@ export function useConversation(
       if (current !== generation.current) return null;
       setSession(updated);
       if (feedbackFailed) console.warn("[Parlons feedback] unavailable for this turn");
-      setInput("");
-      setTranscript(null);
+      setPendingUser(null);
+      setStreamText("");
       return result.reply;
     } catch (error) {
       if (current === generation.current) {
-        if (override?.transcriptId === null) {
-          setInput(value);
-          setTranscript(null);
-        }
+        // A failed request must not leave a phantom sent message or lose the draft.
+        setPendingUser(null);
+        setStreamText("");
+        setInput(value);
+        setTranscript(sentTranscript);
         setError(
           (error instanceof ApiError ? `${error.message} ` : "") +
             "回复失败，草稿已保留。请检查会话记录后再重试。 / Reply failed; draft retained.",
@@ -218,6 +245,7 @@ export function useConversation(
   }
   return {
     session,
+    visibleMessages,
     streamText,
     input,
     setInput,
