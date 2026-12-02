@@ -65,6 +65,55 @@ export async function synthesizeStream(text: string, signal: AbortSignal, voice 
   if (!response.ok) throw await failure(response);
   return response;
 }
+type ChatPreferences = { partner?: Partner; language: Language; practice_mode: PracticeMode; surprise?: boolean };
+type ChatResult = { reply: string; correction: string; mode: string; session?: Session; feedback_pending_failed?: boolean };
+
+export async function chatStream(
+  session_id: string, message: string, transcript_id: string | undefined,
+  preferences: ChatPreferences | undefined, signal: AbortSignal,
+  onDelta: (text: string) => void, onReply: (text: string) => void,
+): Promise<ChatResult> {
+  const token = await accessToken();
+  const response = await fetch(`${API}/chat?stream=true`, {
+    ...json({ session_id, message, transcript_id, ...preferences }),
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    signal,
+  });
+  if (!response.ok) throw await failure(response);
+  if (!response.body) throw new ApiError("Streaming response unavailable");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const item = await reader.read();
+      buffer += decoder.decode(item.value, { stream: !item.done });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = JSON.parse(line);
+        if (event.type === "delta" && typeof event.value === "string") onDelta(event.value);
+        if (event.type === "reply" && typeof event.value === "string") onReply(event.value);
+        if (event.type === "error") throw new ApiError(String(event.value));
+        if (event.type === "done") return event.value as ChatResult;
+      }
+      if (item.done) throw new ApiError("Conversation stream ended before saving");
+      if (buffer.length > 2000000) throw new ApiError("Oversized conversation response");
+    }
+  } finally {
+    try { await reader.cancel(); } catch { /* closed */ }
+    reader.releaseLock();
+  }
+}
+
+export function realtimeToken(session_id: string, signal: AbortSignal) {
+  return request<{ token: string }>("/speech/realtime-token", { ...json({ session_id }), signal });
+}
+export function saveRealtimeTranscript(session_id: string, text: string, signal: AbortSignal) {
+  return request<Transcript>("/speech/realtime-transcript", { ...json({ session_id, text }), signal });
+}
+
 export const api = {
   health: () => request<Health>("/health"),
   session: (id: string, topic: Topic, options?: PracticeOptions) =>
