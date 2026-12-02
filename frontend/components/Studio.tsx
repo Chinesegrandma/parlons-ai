@@ -942,11 +942,6 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
                 return result.translation;
               }}
             />
-            {conversation.streamText && (
-              <div className="transcription-status" role="status">
-                <strong>{partnerName} · </strong>{conversation.streamText}
-              </div>
-            )}
             {recorder.listening && recorder.liveText && (
               <div className="transcription-status" role="status">
                 <strong>{t("实时字幕", "Live transcript")} · </strong>{recorder.liveText}
