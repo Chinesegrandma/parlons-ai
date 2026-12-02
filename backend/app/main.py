@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import time
@@ -286,6 +287,9 @@ def health():
         "stt_ready": bool(providers.eleven_key()),
         "mock_ai": mock,
     }
+    if not mock:
+        result["stream_chat"] = bool(providers.configured_openai_key()) and os.getenv("PARLONS_STREAM_CHAT", "true").lower() == "true"
+        result["realtime_stt"] = bool(providers.eleven_key()) and os.getenv("PARLONS_REALTIME_STT", "true").lower() == "true"
     if security.public_enabled():
         result["private_site"] = True
     return result
@@ -387,7 +391,42 @@ def get_messages(session_id: str):
 
 
 @app.post("/chat")
-async def chat(payload: MessageCreate):
+async def chat(payload: MessageCreate, stream: bool = False):
+    if not stream:
+        return await run_chat(payload)
+    # Check ownership before starting a streaming response.
+    with connect() as db:
+        require_session(db, payload.session_id)
+
+    async def events():
+        queue = asyncio.Queue()
+        async def emit(kind, value):
+            await queue.put({"type": kind, "value": value})
+        async def work():
+            try:
+                result = await run_chat(payload, emit)
+                await emit("done", result)
+            except HTTPException as exc:
+                await emit("error", str(exc.detail))
+            except Exception:
+                await emit("error", "Unable to complete conversation turn")
+        task = asyncio.create_task(work())
+        try:
+            while True:
+                event = await queue.get()
+                yield json.dumps(event, ensure_ascii=True) + "\n"
+                if event["type"] in {"done", "error"}:
+                    break
+        finally:
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    return StreamingResponse(events(), media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+async def run_chat(payload: MessageCreate, emit=None):
     started = time.perf_counter()
     with connect() as db:
         session = require_session(db, payload.session_id)
@@ -523,9 +562,12 @@ async def chat(payload: MessageCreate):
         {"role": "user", "content": payload.message},
     ]
     event_update = None
+    feedback_failed = False
     if providers.mock_enabled() or providers.configured_openai_key():
         try:
-            result = await providers.tutor_reply(app, messages)
+            result = await (providers.tutor_reply_stream(app, messages, emit) if emit
+                            else providers.tutor_reply(app, messages))
+            spoken_reply = result.reply
             if payload.practice_mode != "conversation":
                 try:
                     validate_feedback(result, payload.message, previous_feedback)
@@ -543,17 +585,34 @@ async def chat(payload: MessageCreate):
                             ),
                         },
                     ]
-                    result = await providers.tutor_reply(app, repaired)
-                    validate_feedback(result, payload.message, previous_feedback)
+                    try:
+                        repaired_result = await providers.tutor_reply(app, repaired)
+                        validate_feedback(repaired_result, payload.message, previous_feedback)
+                        # Once the streamed reply was heard, only repair feedback, never replace it.
+                        result = (result.model_copy(update={
+                            key: getattr(repaired_result, key)
+                            for key in ("correction", "corrected_text", "review_prompt", "correction_source", "correction_details")
+                        }) if emit else repaired_result)
+                    except Exception:
+                        if not emit:
+                            raise
+                        feedback_failed = True
         except Exception as exc:
             raise HTTPException(502, providers.failure_detail("OpenAI", "chat", exc)) from exc
         if payload.practice_mode != "conversation" and language_name == "English":
             try:
                 result = await providers.ensure_english_feedback(app, result)
             except Exception as exc:
-                raise HTTPException(
-                    502, providers.failure_detail("OpenAI", "feedback_language", exc)
-                ) from exc
+                if not emit:
+                    raise HTTPException(
+                        502, providers.failure_detail("OpenAI", "feedback_language", exc)
+                    ) from exc
+                feedback_failed = True
+        if emit and feedback_failed:
+            result = result.model_copy(update={
+                "reply": spoken_reply, "correction": "", "corrected_text": "",
+                "review_prompt": "", "correction_details": [], "correction_source": ""
+            })
         corrected_text, review_prompt = result.corrected_text, result.review_prompt
         reply, correction = result.reply, numbered_feedback(result)
         correction_details = [
@@ -627,6 +686,7 @@ async def chat(payload: MessageCreate):
     logging.getLogger("uvicorn.error").info("latency stage=chat_total ms=%.1f", (time.perf_counter() - started) * 1000)
     return {
         "session": snapshot,
+        **({"feedback_pending_failed": True} if feedback_failed else {}),
         "reply": reply,
         "correction": correction,
         "mode": mode,
@@ -758,6 +818,42 @@ async def review(session_id: str, payload: ReviewRequest):
     except Exception as exc:
         raise HTTPException(502, providers.failure_detail("OpenAI", "review", exc)) from exc
     return result.model_dump(exclude_none=True)
+
+
+class RealtimeSessionRequest(BaseModel):
+    session_id: str
+
+
+class RealtimeTranscriptRequest(RealtimeSessionRequest):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/speech/realtime-token")
+async def realtime_token(payload: RealtimeSessionRequest):
+    with connect() as db:
+        require_session(db, payload.session_id)
+    if providers.mock_enabled() or not providers.eleven_key() or os.getenv("PARLONS_REALTIME_STT", "true").lower() != "true":
+        raise HTTPException(503, "Realtime transcription unavailable")
+    try:
+        token = await providers.realtime_scribe_token(app)
+    except Exception as exc:
+        raise HTTPException(502, providers.failure_detail("ElevenLabs", "transcribe", exc)) from exc
+    return Response(json.dumps({"token": token}), media_type="application/json",
+                    headers={"Cache-Control": "no-store"})
+
+
+@app.post("/speech/realtime-transcript")
+def realtime_transcript(payload: RealtimeTranscriptRequest):
+    # This is client-reported committed text, not independently provider-verified.
+    # Preserve it immutably, just as the editable learner draft is kept separately.
+    if not payload.text.strip():
+        raise HTTPException(422, "Blank transcript")
+    transcript_id = str(uuid.uuid4())
+    with connect() as db:
+        require_session(db, payload.session_id)
+        db.execute("INSERT INTO transcripts VALUES (?, ?, ?, ?)",
+                   (transcript_id, payload.session_id, payload.text, now()))
+    return {"id": transcript_id, "original_text": payload.text}
 
 
 @app.post("/speech/transcribe")
