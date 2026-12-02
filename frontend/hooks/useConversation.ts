@@ -183,7 +183,7 @@ export function useConversation(
       console.debug("[Parlons latency] chat_ms", Math.round(performance.now() - started));
       if (current !== generation.current) return null;
       setSession(updated);
-      if (feedbackFailed) setError("本轮回复已保存，但纠错暂未完成。 / Reply saved; feedback unavailable this turn.");
+      if (feedbackFailed) console.warn("[Parlons feedback] unavailable for this turn");
       setInput("");
       setTranscript(null);
       return result.reply;
