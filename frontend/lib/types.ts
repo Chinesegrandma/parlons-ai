@@ -41,6 +41,8 @@ export type Health = {
   stt_ready: boolean;
   mock_ai: boolean;
   private_site?: boolean;
+  stream_chat?: boolean;
+  realtime_stt?: boolean;
 };
 export type Transcript = { id: string; original_text: string };
 export const topics = catalog.map((scene) => ({
