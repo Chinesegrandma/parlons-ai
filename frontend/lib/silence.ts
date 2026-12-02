@@ -15,6 +15,10 @@ export function releaseSilence() {
   prepared = null;
   if (old && old.state !== "closed") void old.close().catch(() => {});
 }
+// Short turns and hesitant speech keep the full pause; fluent longer turns can end sooner.
+export function endSilenceMs(voiced: number, longestPause: number): number {
+  return voiced >= 1800 && longestPause < 550 ? 1100 : 1400;
+}
 export function watchSilence(
   stream: MediaStream,
   onEnd: () => void,
@@ -30,6 +34,7 @@ export function watchSilence(
   const started = performance.now();
   let lastVoice = started,
     voiced = 0,
+    longestPause = 0,
     previous = started,
     done = false,
     frame = 0;
@@ -52,11 +57,12 @@ export function watchSilence(
       samples.reduce((sum, value) => sum + value * value, 0) / samples.length,
     );
     if (rms > 0.015) {
+      if (voiced > 0) longestPause = Math.max(longestPause, now - lastVoice);
       voiced += Math.min(now - previous, 100);
       lastVoice = now;
     }
     previous = now;
-    if (voiced >= 300 && now - lastVoice >= 1400) {
+    if (voiced >= 300 && now - lastVoice >= endSilenceMs(voiced, longestPause)) {
       cleanup();
       onEnd();
       return;
