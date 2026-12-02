@@ -65,7 +65,7 @@ export const api = {
     transcript_id?: string,
     preferences?: { partner?: Partner; language: Language; practice_mode: PracticeMode; surprise?: boolean },
   ) =>
-    request<{ reply: string; correction: string; mode: string }>(
+    request<{ reply: string; correction: string; mode: string; session?: Session }>(
       "/chat",
       json({ session_id, message, transcript_id, ...preferences }),
     ),
