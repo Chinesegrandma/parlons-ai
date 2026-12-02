@@ -1,16 +1,21 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { watchSilence, releaseSilence } from "../lib/silence";
-import { api, ApiError } from "../lib/api";
+import { api, ApiError, saveRealtimeTranscript } from "../lib/api";
+import { openRealtime, supportsRealtime, type LiveSTT } from "../lib/realtimeSTT";
 import type { Transcript } from "../lib/types";
 
 export function useRecorder(
   onTranscript: (value: Transcript) => void,
   onError: (message: string) => void,
   automatic = false,
+  realtime = false,
 ) {
   const silenceCleanup = useRef<(() => void) | null>(null);
   const [listening, setListening] = useState(false);
+  const [liveText, setLiveText] = useState("");
+  const live = useRef<LiveSTT | null>(null);
+  const realtimeUnavailable = useRef(false);
   const [transcribing, setTranscribing] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -27,6 +32,9 @@ export function useRecorder(
     generation.current++;
     if (timer.current) clearTimeout(timer.current);
     controller.current?.abort();
+    live.current?.close();
+    live.current = null;
+    setLiveText("");
     if (recorder.current) {
       recorder.current.onstop = null;
       recorder.current.ondataavailable = null;
@@ -65,6 +73,14 @@ export function useRecorder(
         return;
       }
       stream.current = mic;
+      setLiveText("");
+      if (realtime && !realtimeUnavailable.current && supportsRealtime()) {
+        try {
+          live.current = openRealtime(mic, sessionId, languageCode, text => {
+            if (current === generation.current) setLiveText(text);
+          });
+        } catch { realtimeUnavailable.current = true; }
+      }
       const mimeType = [
         "audio/webm;codecs=opus",
         "audio/webm",
@@ -89,6 +105,10 @@ export function useRecorder(
         silenceCleanup.current?.();
         silenceCleanup.current = null;
         if (timer.current) clearTimeout(timer.current);
+        const liveTurn = live.current;
+        live.current = null;
+        const finalText = liveTurn?.finish();
+        void finalText?.catch(() => {});
         mic.getTracks().forEach((track) => track.stop());
         stream.current = null;
         setListening(false);
@@ -96,13 +116,30 @@ export function useRecorder(
           type: rec.mimeType || "audio/webm",
         });
         chunks.current = []; // No recording stored in localStorage or the database.
-        if (!blob.size || current !== generation.current) return;
+        if (!blob.size || current !== generation.current) {
+          liveTurn?.close();
+          return;
+        }
         setTranscribing(true);
         const abort = new AbortController();
         controller.current = abort;
+        abort.signal.addEventListener("abort", () => liveTurn?.close(), { once: true });
         const started = performance.now();
         try {
-          const result = languageCode === "auto"
+          let result: Transcript | undefined;
+          if (liveTurn && finalText) {
+            try {
+              const text = await finalText;
+              if (abort.signal.aborted || current !== generation.current) return;
+              result = await saveRealtimeTranscript(sessionId, text, abort.signal);
+            } catch (error) {
+              // No duplicate paid STT after live audio has already been sent.
+              realtimeUnavailable.current = true;
+              if (liveTurn.sentAudio() || abort.signal.aborted) throw error;
+            }
+          }
+          if (abort.signal.aborted || current !== generation.current) return;
+          result ??= languageCode === "auto"
             ? await api.transcribe(sessionId, blob, abort.signal, "auto")
             : await api.transcribe(sessionId, blob, abort.signal);
           console.debug("[Parlons latency] stt_ms", Math.round(performance.now() - started));
@@ -114,7 +151,11 @@ export function useRecorder(
                 "转写失败，请重试或使用文字输入。 / Transcription failed.",
             );
         } finally {
-          if (current === generation.current) setTranscribing(false);
+          liveTurn?.close();
+          if (current === generation.current) {
+            setTranscribing(false);
+            setLiveText("");
+          }
         }
       };
       rec.start(1000);
@@ -152,5 +193,5 @@ export function useRecorder(
     }
     return false;
   }
-  return { listening, transcribing, toggle, cancel, finish };
+  return { listening, transcribing, liveText, toggle, cancel, finish };
 }
