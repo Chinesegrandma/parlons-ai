@@ -192,8 +192,9 @@ export function MessageList({
           </div>
           {messages.map((message, index) => (
             <article
-              className={`message ${message.role}`}
+              className={`message ${message.role}${message.id < 0 ? " pending-message" : ""}`}
               key={message.id}
+              aria-busy={message.id < 0 || undefined}
               style={
                 {
                   "--message-stagger": `${Math.min(index, 4) * 50}ms`,
@@ -230,7 +231,7 @@ export function MessageList({
                   {message.content}
                 </div>
                 {index === 0 && message.role === "assistant" && openingCard}
-                {message.role === "assistant" && (
+                {message.role === "assistant" && message.id >= 0 && (
                   <div className="reply-actions">
                     <button
                       className="speak"
@@ -332,6 +333,7 @@ export function MessageList({
                 )}
               </div>
               {!hideCorrections &&
+                message.id >= 0 &&
                 message.role === "user" &&
                 feedbackBelongs(messages, index) && (
                   <div className="learner-feedback">
