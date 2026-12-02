@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError } from "../lib/api";
+import { api, ApiError, chatStream } from "../lib/api";
 import {
   topics,
   type Session,
@@ -44,11 +44,15 @@ export function useConversation(
   const [transcript, setTranscript] = useState<Transcript | null>(null);
   const [busy, setBusy] = useState(autoStart);
   const [error, setError] = useState("");
+  const [streamText, setStreamText] = useState("");
+  const chatAbort = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const sending = useRef(false);
 
   const start = useCallback(
     async (topic?: Topic, options?: PracticeOptions) => {
+      chatAbort.current?.abort();
+      setStreamText("");
       const current = ++generation.current;
       const saved = topic ? null : storedSession(storageKey);
       const selection = saved || {
@@ -85,6 +89,7 @@ export function useConversation(
     const activeGeneration = generation;
     return () => {
       activeGeneration.current++;
+      chatAbort.current?.abort();
     };
   }, [start, autoStart]);
 
@@ -122,6 +127,8 @@ export function useConversation(
     partner?: Partner;
     practice_mode?: PracticeMode;
     surprise?: boolean;
+    streaming?: boolean;
+    onEarlyReply?: (text: string) => void;
   }): Promise<string | null> {
     if (
       !session ||
@@ -147,7 +154,19 @@ export function useConversation(
             ...(override.surprise === undefined ? {} : {surprise: override.surprise}),
           }
         : undefined;
-      const result = preferences
+      const abort = new AbortController();
+      chatAbort.current = abort;
+      let feedbackFailed = false;
+      const result = override?.streaming && client === api
+        ? await chatStream(session.id, value, transcriptId, preferences, abort.signal,
+            text => { if (current === generation.current) setStreamText(text); },
+            text => {
+              if (current !== generation.current) return;
+              setStreamText(text);
+              override.onEarlyReply?.(text);
+            },
+          ).then(result => { feedbackFailed = Boolean(result.feedback_pending_failed); return result; })
+        : preferences
         ? await client.chat(
             session.id,
             value,
@@ -164,6 +183,7 @@ export function useConversation(
       console.debug("[Parlons latency] chat_ms", Math.round(performance.now() - started));
       if (current !== generation.current) return null;
       setSession(updated);
+      if (feedbackFailed) setError("本轮回复已保存，但纠错暂未完成。 / Reply saved; feedback unavailable this turn.");
       setInput("");
       setTranscript(null);
       return result.reply;
@@ -181,7 +201,10 @@ export function useConversation(
       return null;
     } finally {
       sending.current = false;
-      if (current === generation.current) setBusy(false);
+      if (current === generation.current) {
+        setBusy(false);
+        setStreamText("");
+      }
     }
   }
 
@@ -195,6 +218,7 @@ export function useConversation(
   }
   return {
     session,
+    streamText,
     input,
     setInput,
     transcript,
