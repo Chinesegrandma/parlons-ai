@@ -334,28 +334,33 @@ async def tutor_reply_stream(app, messages, emit) -> tuple[TutorReply, bool]:
     last = ""
     announced = False
     spoken = ""
-    async with provider_http(app) as http:
-        client = AsyncOpenAI(api_key=configured_openai_key(), http_client=http, max_retries=0)
-        stream = await client.chat.completions.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
-            messages=messages, response_format={"type": "json_object"},
-            temperature=0.6, max_completion_tokens=1600, timeout=25, stream=True,
-        )
-        async with stream:
-            async for chunk in stream:
-                if not chunk.choices:
-                    continue
-                raw += chunk.choices[0].delta.content or ""
-                if len(raw) > 40000:
-                    raise ValueError("Oversized response")
-                prefix, complete = reply_prefix(raw)
-                if prefix and prefix != last:
-                    last = prefix
-                    await emit("delta", prefix)
-                if complete and prefix.strip() and not announced:
-                    announced = True
-                    spoken = prefix
-                    await emit("reply", prefix)
+    try:
+        async with provider_http(app) as http:
+            client = AsyncOpenAI(api_key=configured_openai_key(), http_client=http, max_retries=0)
+            stream = await client.chat.completions.create(
+                model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+                messages=messages, response_format={"type": "json_object"},
+                temperature=0.6, max_completion_tokens=1600, timeout=25, stream=True,
+            )
+            async with stream:
+                async for chunk in stream:
+                    if not chunk.choices:
+                        continue
+                    raw += chunk.choices[0].delta.content or ""
+                    if len(raw) > 40000:
+                        raise ValueError("Oversized response")
+                    prefix, complete = reply_prefix(raw)
+                    if prefix and prefix != last:
+                        last = prefix
+                        await emit("delta", prefix)
+                    if complete and prefix.strip() and not announced:
+                        announced = True
+                        spoken = prefix
+                        await emit("reply", prefix)
+    except Exception:
+        if not spoken:
+            raise
+        return TutorReply(reply=spoken, correction=""), True
     try:
         result = TutorReply.model_validate_json(raw)
         if not result.reply.strip():
