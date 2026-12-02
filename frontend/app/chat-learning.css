@@ -972,3 +972,22 @@ html.parlons-chat-open, html.parlons-chat-open body {
 .partner-choices button { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem; color: var(--sage-ink); background: white; border: 1px solid var(--sage-border); border-radius: .85rem; font: inherit; text-align: left; cursor: pointer; }
 .partner-choices button[aria-pressed=true] { border-color: var(--sage-deep); background: #e5eddc; }
 .partner-choices small { display: block; font-size: .8rem; }
+
+/* Keep the microphone turn in a single composer; restore optional aids after capture. */
+.sage-conversation .focused-chat.is-capturing .practice-aid,
+.sage-conversation .focused-chat.is-capturing .menu-reopen { display: none; }
+.sage-conversation .focused-chat .composer .composer-discard {
+  flex: 0 0 36px;
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--sage-muted);
+  border-radius: 50%;
+  padding: 0;
+}
+.sage-conversation .focused-chat .composer textarea[readonly] {
+  opacity: 1;
+  -webkit-text-fill-color: var(--sage-ink);
+}
