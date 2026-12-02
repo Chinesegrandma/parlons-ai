@@ -504,3 +504,26 @@ it("uses the committed chat snapshot without a follow-up history request", async
   await screen.findByText("Réponse rapide.");
   expect(api.history).not.toHaveBeenCalled();
 });
+
+it("moves the submitted draft into the chat immediately while the reply is pending", async () => {
+  const user = await enter();
+  let resolve!: (value: Awaited<ReturnType<typeof api.chat>>) => void;
+  vi.mocked(api.chat).mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  const field = screen.getByRole("textbox", { name: /^(Message|输入内容)$/ });
+  await user.type(field, "Un chocolat chaud, merci.");
+  await user.click(screen.getByRole("button", { name: /^(Send|发送)$/ }));
+  expect(field).toHaveValue("");
+  expect(screen.getByText("Un chocolat chaud, merci.")).toBeInTheDocument();
+  expect(screen.queryByText("Voilà !")).not.toBeInTheDocument();
+  const id = vi.mocked(api.chat).mock.calls.at(-1)![0];
+  await act(async () => resolve({
+    reply: "Voilà !", correction: "", mode: "mock",
+    session: { id, topic: selectedTopic, messages: [
+      { id: 1, role: "assistant", content: assistantOpening(catalog[0].opening) },
+      { id: 2, role: "user", content: "Un chocolat chaud, merci." },
+      { id: 3, role: "assistant", content: "Voilà !" },
+    ] },
+  }));
+  expect(await screen.findByText("Voilà !")).toBeInTheDocument();
+  expect(screen.getAllByText("Un chocolat chaud, merci.")).toHaveLength(1);
+});
