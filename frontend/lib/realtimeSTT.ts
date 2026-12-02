@@ -68,7 +68,10 @@ export function openRealtime(
     lastFrame = null;
     stopCapture();
     if (ws) {
-      ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+      ws.onopen = null;
+      ws.onmessage = null;
+      ws.onerror = null;
+      ws.onclose = null;
       ws.close();
     }
     reject(failure || new Error("Realtime recording closed"));
