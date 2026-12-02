@@ -1,4 +1,6 @@
 import json
+import logging
+import time
 import os
 import sqlite3
 import uuid
@@ -166,7 +168,8 @@ async def lifespan(_app: FastAPI):
     if cloud_auth.enabled():
         cloud_auth.config()
     init_db()
-    yield
+    async with providers.live_http_pool(_app):
+        yield
 
 
 app = FastAPI(title="Parlons AI API", version="0.3.0", lifespan=lifespan)
@@ -383,6 +386,7 @@ def get_messages(session_id: str):
 
 @app.post("/chat")
 async def chat(payload: MessageCreate):
+    started = time.perf_counter()
     with connect() as db:
         session = require_session(db, payload.session_id)
         opening = db.execute(
@@ -616,7 +620,11 @@ async def chat(payload: MessageCreate):
                 payload.partner,
             ),
         )
+    # Return the authoritative snapshot with the committed turn, avoiding a second HTTP trip.
+    snapshot = get_session(payload.session_id)
+    logging.getLogger(__name__).info("latency stage=chat_total ms=%.1f", (time.perf_counter() - started) * 1000)
     return {
+        "session": snapshot,
         "reply": reply,
         "correction": correction,
         "mode": mode,
