@@ -227,7 +227,9 @@ async def provider_http(app):
         async with _provider_http(app) as http:
             yield http
     finally:
-        logging.getLogger("uvicorn.error").info("latency stage=provider_call ms=%.1f", (time.perf_counter() - started) * 1000)
+        logging.getLogger("uvicorn.error").info(
+            "latency stage=provider_call ms=%.1f", (time.perf_counter() - started) * 1000
+        )
 
 
 @asynccontextmanager
@@ -303,7 +305,11 @@ def configured_openai_key() -> str:
 
 def reply_prefix(raw: str) -> tuple[str, bool]:
     """Decode only a leading JSON reply field; never stream correction text."""
-    match = re.match(r'^\s*\{\s*"reply"\s*:\s*"((?:[^"\\]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*)("?)', raw)
+    match = re.match(
+        r'^\s*\{\s*"reply"\s*:\s*"'
+        r'((?:[^"\\]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*)("?)',
+        raw,
+    )
     if not match:
         return "", False
     try:
@@ -315,18 +321,19 @@ def reply_prefix(raw: str) -> tuple[str, bool]:
     return text[:1200], bool(match.group(2)) and len(text) <= 1200
 
 
-async def tutor_reply_stream(app, messages, emit) -> TutorReply:
+async def tutor_reply_stream(app, messages, emit) -> tuple[TutorReply, bool]:
     if mock_enabled():
         result = await tutor_reply(app, messages)
         await emit("delta", result.reply)
         await emit("reply", result.reply)
-        return result
+        return result, False
     messages = [*messages, {"role": "system", "content":
         'Output the JSON key "reply" FIRST, then every other required field. '
         'Finish the reply string before generating any correction fields.'}]
     raw = ""
     last = ""
     announced = False
+    spoken = ""
     async with provider_http(app) as http:
         client = AsyncOpenAI(api_key=configured_openai_key(), http_client=http, max_retries=0)
         stream = await client.chat.completions.create(
@@ -347,13 +354,22 @@ async def tutor_reply_stream(app, messages, emit) -> TutorReply:
                     await emit("delta", prefix)
                 if complete and prefix.strip() and not announced:
                     announced = True
+                    spoken = prefix
                     await emit("reply", prefix)
-    result = TutorReply.model_validate_json(raw)
-    if not result.reply.strip():
-        raise ValueError("Empty reply")
+    try:
+        result = TutorReply.model_validate_json(raw)
+        if not result.reply.strip():
+            raise ValueError("Empty reply")
+    except ValueError:
+        if not spoken:
+            raise
+        # The completed reply was already announced. Do not lose it because of bad feedback.
+        return TutorReply(reply=spoken, correction=""), True
     if not announced:
         await emit("reply", result.reply)
-    return result
+    elif result.reply != spoken:
+        return TutorReply(reply=spoken, correction=""), True
+    return result, False
 
 
 async def realtime_scribe_token(app):
@@ -461,7 +477,8 @@ async def stream_text_to_speech(app, text: str, voice: str = "default"):
     async with provider_http(app) as http:
         async with http.stream(
             "POST",
-            f"https://api.elevenlabs.io/v1/text-to-speech/{voice_catalog()[voice]['provider_id']}/stream",
+            f"https://api.elevenlabs.io/v1/text-to-speech/"
+            f"{voice_catalog()[voice]['provider_id']}/stream",
             headers={"xi-api-key": eleven_key(), "Accept": "audio/mpeg"},
             json={
                 "text": text,
