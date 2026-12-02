@@ -4,7 +4,7 @@ import time
 import os
 import sqlite3
 import uuid
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -13,6 +13,8 @@ from urllib.parse import quote
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.background import BackgroundTask
+from starlette.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app import cloud_auth, providers, security
@@ -622,7 +624,7 @@ async def chat(payload: MessageCreate):
         )
     # Return the authoritative snapshot with the committed turn, avoiding a second HTTP trip.
     snapshot = get_session(payload.session_id)
-    logging.getLogger(__name__).info("latency stage=chat_total ms=%.1f", (time.perf_counter() - started) * 1000)
+    logging.getLogger("uvicorn.error").info("latency stage=chat_total ms=%.1f", (time.perf_counter() - started) * 1000)
     return {
         "session": snapshot,
         "reply": reply,
@@ -814,11 +816,46 @@ def voices():
 
 
 @app.post("/speech/synthesize")
-async def synthesize(payload: SpeechRequest):
+async def synthesize(payload: SpeechRequest, stream: bool = False):
     if not providers.eleven_key() or not providers.voice_id():
         raise HTTPException(503, "Speech playback is not configured.")
     if payload.voice not in providers.voice_catalog():
         raise HTTPException(422, "Voice is not configured")
+    if stream and not providers.mock_enabled():
+        stack = AsyncExitStack()
+        started = time.perf_counter()
+        try:
+            upstream, mime = await stack.enter_async_context(
+                providers.stream_text_to_speech(app, payload.text, payload.voice)
+            )
+            chunks = upstream.aiter_bytes()
+            first = await anext(chunks)
+            if not first:
+                raise ValueError("Empty audio response")
+        except Exception as exc:
+            await stack.aclose()
+            raise HTTPException(502, providers.failure_detail("ElevenLabs", "synthesize", exc)) from exc
+        except BaseException:
+            await stack.aclose()
+            raise
+
+        logging.getLogger("uvicorn.error").info(
+            "latency stage=tts_first_chunk ms=%.1f", (time.perf_counter() - started) * 1000
+        )
+
+        async def audio_chunks():
+            try:
+                yield first
+                async for chunk in chunks:
+                    yield chunk
+            finally:
+                await stack.aclose()
+
+        return StreamingResponse(
+            audio_chunks(), media_type=mime,
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+            background=BackgroundTask(stack.aclose),
+        )
     try:
         audio, mime = await providers.text_to_speech(app, payload.text, payload.voice)
     except Exception as exc:
