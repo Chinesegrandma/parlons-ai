@@ -89,6 +89,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
     receivedTranscript,
     recordingError,
     mode === "conversation",
+    !!health?.realtime_stt && !demo,
   );
   const session = conversation.session;
   const [menuSession, setMenuSession] = useState<string | null>(null);
@@ -296,6 +297,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
     const current = epoch.current;
     setPhase("thinking");
     conversation.acceptTranscript(value);
+    let earlyPlayback: Promise<boolean> | undefined;
     const request = conversation.send({
       ...(partner === "noe" && {partner}),
       text: value.original_text,
@@ -303,6 +305,12 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
       language,
       practice_mode: feedbackMode,
       surprise: surprise,
+      streaming: !!health?.stream_chat,
+      onEarlyReply: (text) => {
+        if (current !== epoch.current || !running.current || earlyPlayback) return;
+        setPhase("speaking");
+        earlyPlayback = speech.speakAndWait(text);
+      },
     });
     pending.current = request;
     const reply = await request;
@@ -312,7 +320,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
       return;
     }
     setPhase("speaking");
-    const played = await speech.speakAndWait(reply);
+    const played = await (earlyPlayback ?? speech.speakAndWait(reply));
     if (current !== epoch.current || !running.current) return;
     if (!played) {
       running.current = false;
@@ -372,6 +380,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
     speech.unlock();
     speech.stop();
     const current = epoch.current;
+    let earlyPlayback: Promise<void> | undefined;
     const request = conversation.send({
       ...(partner === "noe" && {partner}),
       text: suggestion ?? conversation.input,
@@ -379,11 +388,17 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
       language,
       practice_mode: feedbackMode,
       surprise: surprise,
+      streaming: !!health?.stream_chat,
+      onEarlyReply: (text) => {
+        if (current !== epoch.current || earlyPlayback) return;
+        earlyPlayback = speech.playResponse(text, speechReady);
+      },
     });
     pending.current = request;
     const reply = await request;
     if (reply && current === epoch.current)
-      await speech.playResponse(reply, speechReady);
+      await (earlyPlayback ?? speech.playResponse(reply, speechReady));
+    else if (!reply && current === epoch.current && earlyPlayback) speech.stop();
   }
   function record() {
     if (aidBusy) return;
@@ -926,6 +941,16 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
                 return result.translation;
               }}
             />
+            {conversation.streamText && (
+              <div className="transcription-status" role="status">
+                <strong>{partnerName} · </strong>{conversation.streamText}
+              </div>
+            )}
+            {recorder.listening && recorder.liveText && (
+              <div className="transcription-status" role="status">
+                <strong>{t("实时字幕", "Live transcript")} · </strong>{recorder.liveText}
+              </div>
+            )}
             {speech.blocked && (
               <button
                 className="retry-audio"
