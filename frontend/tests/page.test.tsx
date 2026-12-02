@@ -486,3 +486,21 @@ it("retains a directly sent suggestion as an editable draft if the API fails", a
   await waitFor(() => expect(screen.getByRole("textbox", { name: "输入内容" })).toHaveValue("Un café, merci."));
   expect(api.chat).toHaveBeenCalledOnce();
 });
+
+
+it("uses the committed chat snapshot without a follow-up history request", async () => {
+  const user = await enter();
+  vi.mocked(api.chat).mockImplementationOnce(async (id, text) => ({
+    reply: "Réponse rapide.", correction: "", mode: "ai",
+    session: { id, topic: selectedTopic, messages: [
+      { id: 1, role: "assistant", content: "Bonjour !" },
+      { id: 2, role: "user", content: text },
+      { id: 3, role: "assistant", content: "Réponse rapide." },
+    ] },
+  }));
+  vi.mocked(api.history).mockClear();
+  await user.type(screen.getByRole("textbox", { name: /^(Message|输入内容)$/ }), "Bonjour");
+  await user.click(screen.getByRole("button", { name: /^(Send|发送)$/ }));
+  await screen.findByText("Réponse rapide.");
+  expect(api.history).not.toHaveBeenCalled();
+});
