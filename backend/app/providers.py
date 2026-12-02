@@ -301,6 +301,75 @@ def configured_openai_key() -> str:
     )
 
 
+def reply_prefix(raw: str) -> tuple[str, bool]:
+    """Decode only a leading JSON reply field; never stream correction text."""
+    match = re.match(r'^\s*\{\s*"reply"\s*:\s*"((?:[^"\\]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*)("?)', raw)
+    if not match:
+        return "", False
+    try:
+        text = json.loads('"' + match.group(1) + '"')
+        # A partial surrogate pair must not reach UTF-8 transport.
+        text.encode("utf-8")
+    except (ValueError, UnicodeError):
+        return "", False
+    return text[:1200], bool(match.group(2)) and len(text) <= 1200
+
+
+async def tutor_reply_stream(app, messages, emit) -> TutorReply:
+    if mock_enabled():
+        result = await tutor_reply(app, messages)
+        await emit("delta", result.reply)
+        await emit("reply", result.reply)
+        return result
+    messages = [*messages, {"role": "system", "content":
+        'Output the JSON key "reply" FIRST, then every other required field. '
+        'Finish the reply string before generating any correction fields.'}]
+    raw = ""
+    last = ""
+    announced = False
+    async with provider_http(app) as http:
+        client = AsyncOpenAI(api_key=configured_openai_key(), http_client=http, max_retries=0)
+        stream = await client.chat.completions.create(
+            model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+            messages=messages, response_format={"type": "json_object"},
+            temperature=0.6, max_completion_tokens=1600, timeout=25, stream=True,
+        )
+        async with stream:
+            async for chunk in stream:
+                if not chunk.choices:
+                    continue
+                raw += chunk.choices[0].delta.content or ""
+                if len(raw) > 40000:
+                    raise ValueError("Oversized response")
+                prefix, complete = reply_prefix(raw)
+                if prefix and prefix != last:
+                    last = prefix
+                    await emit("delta", prefix)
+                if complete and prefix.strip() and not announced:
+                    announced = True
+                    await emit("reply", prefix)
+    result = TutorReply.model_validate_json(raw)
+    if not result.reply.strip():
+        raise ValueError("Empty reply")
+    if not announced:
+        await emit("reply", result.reply)
+    return result
+
+
+async def realtime_scribe_token(app):
+    async with provider_http(app) as http:
+        response = await http.post(
+            "https://api.elevenlabs.io/v1/single-use-token/realtime_scribe",
+            params={"max_session_duration_seconds": 75},
+            headers={"xi-api-key": eleven_key()},
+        )
+        response.raise_for_status()
+        token = response.json().get("token")
+        if not isinstance(token, str) or not token or len(token) > 4096:
+            raise ValueError("Invalid realtime token")
+        return token
+
+
 async def tutor_reply(app, messages: list[dict]) -> TutorReply:
     async with provider_http(app) as http:
         client = AsyncOpenAI(
