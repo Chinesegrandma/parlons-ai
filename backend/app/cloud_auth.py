@@ -131,7 +131,8 @@ class CloudAuthMiddleware:
                     b"content-security-policy": (
                         b"default-src 'self'; script-src 'self' 'unsafe-inline'; "
                         b"style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-                        b"media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://api.elevenlabs.io; "
+                        b"media-src 'self' blob:; connect-src 'self' https://*.supabase.co "
+                        b"wss://api.elevenlabs.io; "
                         b"frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
                     ),
                 }
