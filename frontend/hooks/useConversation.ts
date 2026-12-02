@@ -137,6 +137,7 @@ export function useConversation(
     const transcriptId = override?.transcriptId === null ? undefined : override?.transcriptId ?? transcript?.id;
     setBusy(true);
     setError("");
+    const started = performance.now();
     try {
       const preferences = override?.language
         ? {
@@ -158,7 +159,9 @@ export function useConversation(
             value,
             transcriptId,
           );
-      const updated = await client.history(session.id);
+      // The live API returns committed history; older servers and demo mode retain compatibility.
+      const updated = result.session ?? await client.history(session.id);
+      console.debug("[Parlons latency] chat_ms", Math.round(performance.now() - started));
       if (current !== generation.current) return null;
       setSession(updated);
       setInput("");
