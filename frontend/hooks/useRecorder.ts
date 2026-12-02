@@ -100,10 +100,12 @@ export function useRecorder(
         setTranscribing(true);
         const abort = new AbortController();
         controller.current = abort;
+        const started = performance.now();
         try {
           const result = languageCode === "auto"
             ? await api.transcribe(sessionId, blob, abort.signal, "auto")
             : await api.transcribe(sessionId, blob, abort.signal);
+          console.debug("[Parlons latency] stt_ms", Math.round(performance.now() - started));
           if (current === generation.current) onTranscript(result);
         } catch (error) {
           if (current === generation.current)
