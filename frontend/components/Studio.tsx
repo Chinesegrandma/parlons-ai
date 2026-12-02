@@ -264,6 +264,13 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
     recorder.cancel();
     speech.stop();
   }
+  function interruptSpeech() {
+    if (!running.current || phase !== "speaking" || pausing) return;
+    // Invalidate the previous speakAndWait continuation before stopping audio.
+    epoch.current++;
+    speech.stop();
+    setPhase("idle");
+  }
   function requestPause() {
     if (pausing) {
       pauseVoice();
@@ -865,6 +872,11 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
                     : t("暂停", "Pause")
                   : t("开启连续对话", "Start conversation")}
               </button>
+              {voiceActive && phase === "speaking" && !pausing && (
+                <button type="button" className="retry-audio" onClick={interruptSpeech}>
+                  {t("打断并继续说话", "Interrupt and speak")}
+                </button>
+              )}
             </section>
           )}
           <section
