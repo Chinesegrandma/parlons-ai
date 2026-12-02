@@ -51,6 +51,20 @@ const json = (body: unknown): RequestInit => ({
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
+// Same authenticated and rate-limited endpoint as the buffered fallback.
+export async function synthesizeStream(text: string, signal: AbortSignal, voice = "default") {
+  const token = await accessToken();
+  const response = await fetch(`${API}/speech/synthesize?stream=true`, {
+    ...json({ text, voice }),
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    signal,
+  });
+  if (!response.ok) throw await failure(response);
+  return response;
+}
 export const api = {
   health: () => request<Health>("/health"),
   session: (id: string, topic: Topic, options?: PracticeOptions) =>
