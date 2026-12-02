@@ -1,9 +1,9 @@
 import asyncio
 import json
 import logging
-import time
 import os
 import sqlite3
+import time
 import uuid
 from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
 from datetime import datetime, timezone
@@ -14,9 +14,9 @@ from urllib.parse import quote
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field, field_validator
 from starlette.background import BackgroundTask
 from starlette.responses import StreamingResponse
-from pydantic import BaseModel, Field, field_validator
 
 from app import cloud_auth, providers, security
 from app.challenges import BY_TOPIC, challenge_opening, challenge_prompt, review_guidance
@@ -288,8 +288,14 @@ def health():
         "mock_ai": mock,
     }
     if not mock:
-        result["stream_chat"] = bool(providers.configured_openai_key()) and os.getenv("PARLONS_STREAM_CHAT", "true").lower() == "true"
-        result["realtime_stt"] = bool(providers.eleven_key()) and os.getenv("PARLONS_REALTIME_STT", "true").lower() == "true"
+        result["stream_chat"] = (
+            bool(providers.configured_openai_key())
+            and os.getenv("PARLONS_STREAM_CHAT", "true").lower() == "true"
+        )
+        result["realtime_stt"] = (
+            bool(providers.eleven_key())
+            and os.getenv("PARLONS_REALTIME_STT", "true").lower() == "true"
+        )
     if security.public_enabled():
         result["private_site"] = True
     return result
@@ -565,10 +571,12 @@ async def run_chat(payload: MessageCreate, emit=None):
     feedback_failed = False
     if providers.mock_enabled() or providers.configured_openai_key():
         try:
-            result = await (providers.tutor_reply_stream(app, messages, emit) if emit
-                            else providers.tutor_reply(app, messages))
+            if emit:
+                result, feedback_failed = await providers.tutor_reply_stream(app, messages, emit)
+            else:
+                result = await providers.tutor_reply(app, messages)
             spoken_reply = result.reply
-            if payload.practice_mode != "conversation":
+            if payload.practice_mode != "conversation" and not feedback_failed:
                 try:
                     validate_feedback(result, payload.message, previous_feedback)
                 except ValueError:
@@ -591,7 +599,10 @@ async def run_chat(payload: MessageCreate, emit=None):
                         # Once the streamed reply was heard, only repair feedback, never replace it.
                         result = (result.model_copy(update={
                             key: getattr(repaired_result, key)
-                            for key in ("correction", "corrected_text", "review_prompt", "correction_source", "correction_details")
+                            for key in (
+                                "correction", "corrected_text", "review_prompt",
+                                "correction_source", "correction_details",
+                            )
                         }) if emit else repaired_result)
                     except Exception:
                         if not emit:
@@ -599,7 +610,10 @@ async def run_chat(payload: MessageCreate, emit=None):
                         feedback_failed = True
         except Exception as exc:
             raise HTTPException(502, providers.failure_detail("OpenAI", "chat", exc)) from exc
-        if payload.practice_mode != "conversation" and language_name == "English":
+        if (
+            payload.practice_mode != "conversation" and language_name == "English"
+            and not feedback_failed
+        ):
             try:
                 result = await providers.ensure_english_feedback(app, result)
             except Exception as exc:
@@ -683,7 +697,9 @@ async def run_chat(payload: MessageCreate, emit=None):
         )
     # Return the authoritative snapshot with the committed turn, avoiding a second HTTP trip.
     snapshot = get_session(payload.session_id)
-    logging.getLogger("uvicorn.error").info("latency stage=chat_total ms=%.1f", (time.perf_counter() - started) * 1000)
+    logging.getLogger("uvicorn.error").info(
+        "latency stage=chat_total ms=%.1f", (time.perf_counter() - started) * 1000
+    )
     return {
         "session": snapshot,
         **({"feedback_pending_failed": True} if feedback_failed else {}),
@@ -832,7 +848,10 @@ class RealtimeTranscriptRequest(RealtimeSessionRequest):
 async def realtime_token(payload: RealtimeSessionRequest):
     with connect() as db:
         require_session(db, payload.session_id)
-    if providers.mock_enabled() or not providers.eleven_key() or os.getenv("PARLONS_REALTIME_STT", "true").lower() != "true":
+    if (
+        providers.mock_enabled() or not providers.eleven_key()
+        or os.getenv("PARLONS_REALTIME_STT", "true").lower() != "true"
+    ):
         raise HTTPException(503, "Realtime transcription unavailable")
     try:
         token = await providers.realtime_scribe_token(app)
@@ -848,6 +867,11 @@ def realtime_transcript(payload: RealtimeTranscriptRequest):
     # Preserve it immutably, just as the editable learner draft is kept separately.
     if not payload.text.strip():
         raise HTTPException(422, "Blank transcript")
+    with connect() as db:
+        require_session(db, payload.session_id)
+    retry = security.take_limits(connect, [(f"realtime-save:{payload.session_id}", 60, 30)])
+    if retry:
+        raise HTTPException(429, "Transcript save rate limit reached")
     transcript_id = str(uuid.uuid4())
     with connect() as db:
         require_session(db, payload.session_id)
@@ -930,7 +954,9 @@ async def synthesize(payload: SpeechRequest, stream: bool = False):
                 raise ValueError("Empty audio response")
         except Exception as exc:
             await stack.aclose()
-            raise HTTPException(502, providers.failure_detail("ElevenLabs", "synthesize", exc)) from exc
+            raise HTTPException(
+                502, providers.failure_detail("ElevenLabs", "synthesize", exc)
+            ) from exc
         except BaseException:
             await stack.aclose()
             raise
