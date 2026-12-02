@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../lib/api";
+import { api, synthesizeStream } from "../lib/api";
+import { canStreamMp3, prepareAudioSource } from "../lib/streamAudio";
 
 export function useSpeech(client = api, voice = "default") {
   const [autoplay, setAutoplay] = useState(true);
@@ -121,12 +122,27 @@ export function useSpeech(client = api, voice = "default") {
     const abort = new AbortController();
     controller.current = abort;
     try {
-      const blob =
-        playbackVoice === "default"
-          ? await client.synthesize(text, abort.signal)
-          : await client.synthesize(text, abort.signal, playbackVoice);
-      if (current !== generation.current) return false;
-      const url = URL.createObjectURL(blob);
+      const started = performance.now();
+      const source = client === api && canStreamMp3()
+        ? await prepareAudioSource(await synthesizeStream(text, abort.signal, playbackVoice), abort.signal)
+        : { url: URL.createObjectURL(
+            playbackVoice === "default"
+              ? await client.synthesize(text, abort.signal)
+              : await client.synthesize(text, abort.signal, playbackVoice)
+          ), ready: Promise.resolve(), done: Promise.resolve() };
+      const url = source.url;
+      // Observe stream errors immediately, including while waiting for sourceopen.
+      const failed = source.done.catch(() => {
+        if (generation.current === current && !abort.signal.aborted) {
+          stop();
+          setNotice("语音加载失败，可继续文字对话。 / Audio failed; text chat is available.");
+        }
+      });
+      void failed;
+      if (current !== generation.current) {
+        URL.revokeObjectURL(url);
+        return false;
+      }
       objectUrl.current = url;
       const audio = reusable.current || new Audio(url);
       audio.src = url;
@@ -150,7 +166,10 @@ export function useSpeech(client = api, voice = "default") {
           "语音加载失败，可继续文字对话。 / Audio failed; text chat is available.",
         );
       };
+      await source.ready;
+      if (current !== generation.current) return false;
       await playCurrent(current);
+      if (current === generation.current) console.debug("[Parlons latency] tts_to_play_ms", Math.round(performance.now() - started));
       if (wait) return await ended;
       return current === generation.current;
     } catch (error) {
