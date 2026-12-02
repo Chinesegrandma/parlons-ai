@@ -109,6 +109,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
   const roles: Partial<Record<Topic,[string,string]>> = {bank_card:["银行顾问","Bank adviser"],bank_transfer:["银行顾问","Bank adviser"],doctor:["前台","Receptionist"],symptoms:["问诊角色","Consultation partner"],cafe:["店员","Barista"],restaurant:["服务员","Server"],transport:["售票员","Ticket agent"],shopping:["店员","Shop assistant"],renting:["房产顾问","Agent"],post:["邮局职员","Postal clerk"],customer_service:["客服","Support agent"],teacher:["老师","Teacher"],course:["教务","Academic adviser"],report:["同事","Colleague"],interview:["招聘经理","Interviewer"],friends:["朋友","Friend"],invite:["朋友","Friend"],decline:["朋友","Friend"]};
   const role = session && !session.options?.situation ? roles[session.topic] : undefined;
   const busy = conversation.busy || recorder.transcribing;
+  const capturing = recorder.listening || recorder.transcribing || demoListening;
   const speechReady = health?.speech_ready ?? false;
   const turns =
     session?.messages.filter((message) => message.role === "user").length || 0;
@@ -844,7 +845,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
                 <AudioLines size={28} />
               </div>
               <div>
-                <strong role="status">{status}</strong>
+                <strong role="status">{(recorder.listening || recorder.transcribing) && recorder.liveText ? recorder.liveText : status}</strong>
                 <small>
                   {demo
                     ? t(
@@ -896,7 +897,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
             </section>
           )}
           <section
-            className="focused-chat"
+            className={`focused-chat${capturing ? " is-capturing" : ""}`}
             aria-label={t("法语对话", "French conversation")}
           >
             {narrowMenu && menuPanel}
@@ -904,12 +905,8 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
               openingCard={dining && session ? <MenuInvitation cafe={cafe} open={()=>setMenuSession(session.id)} /> : undefined}
               key={"history-" + (session?.id ?? "empty")}
               messages={session?.messages || []}
-              busy={busy}
-              busyLabel={
-                recorder.transcribing
-                  ? t("正在转写…", "Transcribing…")
-                  : t("正在准备回复…", "Preparing a reply…")
-              }
+              busy={conversation.busy}
+              busyLabel={t("正在准备回复…", "Preparing a reply…")}
               speechReady={speechReady && !voiceActive}
               language={language}
               registerContext={scene?.category==="admin" || scene?.category==="study" || scene?.category==="interview" ? "formal" : scene?.category==="social" ? "casual" : "neutral"}
@@ -942,11 +939,6 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
                 return result.translation;
               }}
             />
-            {recorder.listening && recorder.liveText && (
-              <div className="transcription-status" role="status">
-                <strong>{t("实时字幕", "Live transcript")} · </strong>{recorder.liveText}
-              </div>
-            )}
             {speech.blocked && (
               <button
                 className="retry-audio"
@@ -991,6 +983,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
                 language={language}
                 transcribing={recorder.transcribing}
                 input={conversation.input}
+                liveText={recorder.liveText}
                 transcript={conversation.transcript}
                 disabled={busy || aidBusy || !session}
                 listening={demo ? demoListening : recorder.listening}
