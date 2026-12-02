@@ -9,7 +9,9 @@ type AudioSource = { url: string; ready: Promise<void>; done: Promise<void> };
 
 function waitFor(target: EventTarget, name: string, signal: AbortSignal, action?: () => void): Promise<void> {
   return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => fail(), 15000);
     const cleanup = () => {
+      clearTimeout(timeout);
       target.removeEventListener(name, ok);
       target.removeEventListener("error", fail);
       target.removeEventListener("abort", fail);
