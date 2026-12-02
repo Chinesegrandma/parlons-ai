@@ -61,8 +61,6 @@ export function Composer({
       : hasDraft || hideMicrophone
         ? t("发送", "Send")
         : t("录制法语", "Record French");
-  return () => window.clearInterval(timer);
-  }, [listening]);
   return (
     <div className="composerarea">
       {error && (
