@@ -17,6 +17,7 @@ COOKIE = "parlons_session"
 BILLABLE_PATHS = {
     "/chat",
     "/speech/transcribe",
+    "/speech/realtime-token",
     "/speech/synthesize",
     "/translate",
     "/rewrite",
@@ -175,7 +176,7 @@ def secure_headers(response):
             "Content-Security-Policy": (
                 "default-src 'self'; script-src 'self' 'unsafe-inline'; "
                 "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-                "media-src 'self' blob:; connect-src 'self'; "
+                "media-src 'self' blob:; connect-src 'self' wss://api.elevenlabs.io; "
                 "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
             ),
         }
