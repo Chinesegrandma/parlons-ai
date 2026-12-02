@@ -227,7 +227,7 @@ async def provider_http(app):
         async with _provider_http(app) as http:
             yield http
     finally:
-        logging.getLogger(__name__).info("latency stage=provider_call ms=%.1f", (time.perf_counter() - started) * 1000)
+        logging.getLogger("uvicorn.error").info("latency stage=provider_call ms=%.1f", (time.perf_counter() - started) * 1000)
 
 
 @asynccontextmanager
@@ -384,6 +384,27 @@ async def speech_to_text(
         if not isinstance(text, str) or not text.strip() or len(text) > 2000:
             raise ValueError("Invalid transcript")
         return text  # Preserve the provider's exact text, including whitespace.
+
+
+@asynccontextmanager
+async def stream_text_to_speech(app, text: str, voice: str = "default"):
+    """Keep the upstream stream open only for the lifetime of the downstream response."""
+    async with provider_http(app) as http:
+        async with http.stream(
+            "POST",
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice_catalog()[voice]['provider_id']}/stream",
+            headers={"xi-api-key": eleven_key(), "Accept": "audio/mpeg"},
+            json={
+                "text": text,
+                "model_id": os.getenv("ELEVENLABS_TTS_MODEL", "eleven_multilingual_v2"),
+                "voice_settings": {"stability": 0.55, "similarity_boost": 0.75},
+            },
+        ) as response:
+            response.raise_for_status()
+            mime = response.headers.get("content-type", "").split(";")[0]
+            if mime not in {"audio/mpeg", "audio/wav"}:
+                raise ValueError("Invalid audio response")
+            yield response, mime
 
 
 async def text_to_speech(app, text: str, voice: str = "default") -> tuple[bytes, str]:
