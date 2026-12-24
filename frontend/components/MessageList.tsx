@@ -25,6 +25,7 @@ export function MessageList({
   registerContext,
   onSaveCorrection,
   savedCorrectionIds = [],
+  uncheckedIds = [],
   hideCorrections = false,
   messages,
   busy,
@@ -45,6 +46,7 @@ export function MessageList({
   registerContext?: "formal" | "casual" | "neutral";
   onSaveCorrection?: (id: number) => void;
   savedCorrectionIds?: number[];
+  uncheckedIds?: number[];
   hideCorrections?: boolean;
   messages: Message[];
   busy: boolean;
@@ -97,6 +99,7 @@ export function MessageList({
       speechReady={speechReady}
       corrected={selectedFeedback.corrected_text || ""}
       explanation={selectedFeedback.correction || ""}
+      unchecked={uncheckedIds.includes(selectedUser.id)}
       saved={savedCorrectionIds.includes(selectedFeedback.id)}
       onSave={() => onSaveCorrection?.(selectedFeedback.id)}
       canSave={Boolean(onSaveCorrection)}
@@ -384,7 +387,9 @@ export function MessageList({
                         <span>
                           {messages[index + 1].correction
                             ? t("查看错误解释", "View explanation")
-                            : t("表达选项 · 查看", "Expression options · View")}
+                            : uncheckedIds.includes(message.id)
+                              ? t("这句的纠错没生成 · 查看", "Not checked · View")
+                              : t("表达选项 · 查看", "Expression options · View")}
                         </span>
                       )}
                       <ChevronDown size={15} aria-hidden="true" />

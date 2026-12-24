@@ -59,6 +59,8 @@ export function useConversation(
   }, [session, pendingUser, streamText]);
   const chatAbort = useRef<AbortController | null>(null);
   const generation = useRef(0);
+  // Learner messages whose correction could not be produced: never present them as error-free.
+  const [uncheckedIds, setUncheckedIds] = useState<number[]>([]);
   const sending = useRef(false);
 
   const start = useCallback(
@@ -194,7 +196,7 @@ export function useConversation(
               setStreamText(text);
               override.onEarlyReply?.(text);
             },
-          ).then(result => { feedbackFailed = Boolean(result.feedback_pending_failed); return result; })
+          )
         : preferences
         ? await client.chat(
             session.id,
@@ -207,12 +209,14 @@ export function useConversation(
             value,
             transcriptId,
           );
+      feedbackFailed = "feedback_pending_failed" in result && Boolean(result.feedback_pending_failed);
       // The live API returns committed history; older servers and demo mode retain compatibility.
       const updated = result.session ?? await client.history(session.id);
       console.debug("[Parlons latency] chat_ms", Math.round(performance.now() - started));
       if (current !== generation.current) return null;
       setSession(updated);
-      if (feedbackFailed) console.warn("[Parlons feedback] unavailable for this turn");
+      const checked = [...updated.messages].reverse().find((message) => message.role === "user");
+      if (feedbackFailed && checked) setUncheckedIds((ids) => [...ids, checked.id]);
       setPendingUser(null);
       setStreamText("");
       return result.reply;
@@ -249,6 +253,7 @@ export function useConversation(
   return {
     session,
     visibleMessages,
+    uncheckedIds,
     streamText,
     input,
     setInput,

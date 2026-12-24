@@ -36,7 +36,11 @@ def test_stream_preserves_spoken_reply_when_feedback_cannot_be_validated(api, se
         await emit("reply", "Bonjour !")
         return providers.TutorReply(reply="Bonjour !", correction=""), True
 
+    async def still_broken(_app, _messages):
+        raise ValueError("invalid")
+
     monkeypatch.setattr(providers, "tutor_reply_stream", invalid_feedback)
+    monkeypatch.setattr(providers, "tutor_reply", still_broken)
     response = api.post("/chat?stream=true", json={"session_id": session, "message": "Bonjour"})
     result = events(response)[-1]["value"]
     assert result["reply"] == "Bonjour !"

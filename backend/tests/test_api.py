@@ -88,7 +88,6 @@ def test_openai_success(api, session, transport):
         '{"reply":"","correction":""}',
         '{"reply":"   ","correction":""}',
         '{"reply":123,"correction":""}',
-        '{"reply":"Bonjour","correction":null}',
         '{"reply":"Bonjour","correction":{},"extra":true}',
     ],
 )

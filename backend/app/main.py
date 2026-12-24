@@ -20,7 +20,7 @@ from starlette.responses import StreamingResponse
 
 from app import cloud_auth, providers, roleplay, security
 from app.challenges import BY_TOPIC, challenge_opening, challenge_prompt, review_guidance
-from app.feedback import FEEDBACK_CONTRACT, numbered_feedback, validate_feedback
+from app.feedback import FEEDBACK_CONTRACT, complete_feedback, numbered_feedback
 from app.learning import PracticeOptions, load_options
 from app.levels import REPLY
 from app.persona import introduce
@@ -596,11 +596,15 @@ async def run_chat(payload: MessageCreate, emit=None):
             else:
                 result = await providers.tutor_reply(app, messages)
             spoken_reply = result.reply
-            if payload.practice_mode != "conversation" and not feedback_failed:
-                try:
-                    validate_feedback(result, payload.message, previous_feedback)
-                except ValueError:
-                    # One bounded retry, only for an invalid current-turn feedback contract.
+            if payload.practice_mode != "conversation":
+                async def complete(reply):
+                    return await complete_feedback(
+                        app, reply, payload.message, previous_feedback, language_name
+                    )
+
+                completed = None if feedback_failed else await complete(result)
+                if completed is None:
+                    # One bounded retry, when the feedback was unusable or about another message.
                     repaired = [
                         *messages,
                         {
@@ -614,20 +618,22 @@ async def run_chat(payload: MessageCreate, emit=None):
                         },
                     ]
                     try:
-                        repaired_result = await providers.tutor_reply(app, repaired)
-                        validate_feedback(repaired_result, payload.message, previous_feedback)
-                        # Once the streamed reply was heard, only repair feedback, never replace it.
-                        result = (result.model_copy(update={
-                            key: getattr(repaired_result, key)
-                            for key in (
-                                "correction", "corrected_text", "review_prompt",
-                                "correction_source", "correction_details",
-                            )
-                        }) if emit else repaired_result)
+                        completed = await complete(await providers.tutor_reply(app, repaired))
+                        if completed is None:
+                            raise ValueError("Feedback could not be completed")
                     except Exception:
                         if not emit:
                             raise
-                        feedback_failed = True
+                feedback_failed = completed is None
+                if completed:
+                    # Once the streamed reply was heard, only repair feedback, never replace it.
+                    result = result.model_copy(update={
+                        key: getattr(completed, key)
+                        for key in (
+                            "correction", "corrected_text", "review_prompt",
+                            "correction_source", "correction_details",
+                        )
+                    }) if emit else completed
         except Exception as exc:
             raise HTTPException(502, providers.failure_detail("OpenAI", "chat", exc)) from exc
         if (
@@ -641,7 +647,8 @@ async def run_chat(payload: MessageCreate, emit=None):
                     raise HTTPException(
                         502, providers.failure_detail("OpenAI", "feedback_language", exc)
                     ) from exc
-                feedback_failed = True
+                # A correction explained in the wrong language still beats no correction.
+                providers.failure_detail("OpenAI", "feedback_language", exc)
         if emit and feedback_failed:
             result = result.model_copy(update={
                 "reply": spoken_reply, "correction": "", "corrected_text": "",

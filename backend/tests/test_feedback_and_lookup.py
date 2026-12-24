@@ -72,7 +72,7 @@ def test_previous_turn_correction_is_repaired_once_not_attached_to_confirmation(
     assert "FEEDBACK_REPAIR" in calls[-1]["messages"][-1]["content"]
 
 
-@pytest.mark.parametrize("failure", ["source", "missing_detail", "unrelated", "legacy_repeat"])
+@pytest.mark.parametrize("failure", ["source", "legacy_repeat"])
 def test_invalid_feedback_retry_is_bounded_and_not_persisted(api, session, transport, failure):
     transport(lambda request: response(request, corrected()))
     assert api.post("/chat", json={"session_id": session, "message": SOURCE}).status_code == 200
@@ -81,12 +81,6 @@ def test_invalid_feedback_retry_is_bounded_and_not_persisted(api, session, trans
     message = SOURCE
     if failure == "source":
         data["correction_source"] = "Un ancien message."
-    elif failure == "missing_detail":
-        data["correction_details"] = DETAILS[:1]
-    elif failure == "unrelated":
-        data["correction_details"] = [
-            {"original": "café", "suggestion": "un café", "explanation": "说明"}
-        ]
     else:
         data.pop("correction_source")
         data.pop("correction_details")
@@ -207,7 +201,7 @@ def test_custom_guessing_validation(api, topic, config):
     )
 
 
-def test_missing_error_list_is_rejected_even_on_the_first_turn(api, session, transport):
+def test_missing_error_list_never_hides_the_correction(api, session, transport):
     calls = []
 
     def handler(request):
@@ -218,9 +212,12 @@ def test_missing_error_list_is_rejected_even_on_the_first_turn(api, session, tra
         return response(request, data)
 
     transport(handler)
-    assert api.post("/chat", json={"session_id": session, "message": SOURCE}).status_code == 502
-    assert len(calls) == 2
-    assert len(api.get(f"/sessions/{session}").json()["messages"]) == 1
+    assert api.post("/chat", json={"session_id": session, "message": SOURCE}).status_code == 200
+    assert len(calls) == 2  # The explanation request is unusable here; the errors still show.
+    stored = api.get(f"/sessions/{session}").json()["messages"][-1]
+    assert [(item["original"], item["suggestion"]) for item in stored["correction_details"]] == [
+        (item["original"], item["suggestion"]) for item in DETAILS
+    ]
 
 
 @pytest.mark.parametrize("drop_detail", [False, True])
@@ -249,3 +246,74 @@ def test_english_localization_must_preserve_every_error(api, session, transport,
     if not drop_detail:
         assert result.json()["correction_details"] == english
         assert "\n2. pluie" in result.json()["correction"]
+
+
+def test_gaps_in_the_error_list_are_completed_not_dropped(api, session, transport):
+    """Seen live: a right corrected sentence whose list misses edits, or is empty."""
+    message = "il est marqué que il manque un papier. Je comprends pas."
+    fixed = "il est marqué qu'il manque un papier. Je ne comprends pas."
+    known = {
+        "original": "Je comprends pas", "suggestion": "Je ne comprends pas", "explanation": "否定",
+    }
+    noop = {"original": "un papier", "suggestion": "un papier", "explanation": "没变"}
+    for details, source, gaps in [([known, noop], message, 1), ([], "", 2), (None, None, 2)]:
+        calls = []
+
+        def handler(request, details=details, source=source, gaps=gaps, calls=calls):
+            body = json.loads(request.content)
+            calls.append(body)
+            if "EXPLAIN_CHANGES" in body["messages"][0]["content"]:
+                asked = json.loads(body["messages"][1]["content"])["changes"]
+                assert len(asked) == gaps
+                return response(request, {"explanations": [
+                    {"explanation": f"原因{i}", "category": "syntax"} for i in range(len(asked))
+                ]})
+            return response(request, {
+                "reply": "D’accord.", "correction": None, "corrected_text": fixed,
+                "correction_source": source, "correction_details": details,
+            })
+
+        transport(handler)
+        new = api.post("/sessions", json={"topic": "caf"}).json()["id"]
+        result = api.post("/chat", json={"session_id": new, "message": message}).json()
+        assert result["corrected_text"] == fixed
+        assert len(calls) == 2
+        found = {(item["original"], item["suggestion"]) for item in result["correction_details"]}
+        assert ("que il", "qu'il") in found and len(found) == 2
+
+
+def test_correction_survives_when_even_its_explanation_fails(api, session, transport):
+    def handler(request):
+        if "EXPLAIN_CHANGES" in request.content.decode():
+            return httpx.Response(500)
+        return response(request, {
+            "reply": "Bien.", "correction": "", "corrected_text": "Je voudrais un café.",
+        })
+
+    transport(handler)
+    result = api.post(
+        "/chat", json={"session_id": session, "message": "Je voudrais une café."}
+    ).json()
+    assert result["corrected_text"] == "Je voudrais un café."
+    assert "解释暂时没有生成" in result["correction"]
+
+
+def test_unchanged_sentence_is_never_shown_as_a_mistake(api, session, transport):
+    text = "Je voudrais un café."
+    transport(lambda request: response(request, {
+        "reply": "Bien.", "correction": "", "corrected_text": text, "review_prompt": "再说",
+    }))
+    result = api.post("/chat", json={"session_id": session, "message": text}).json()
+    assert not result["corrected_text"] and not result["correction"]
+
+
+@pytest.mark.parametrize(("current", "corrected", "expected"), [
+    ("je mange pas", "je ne mange pas", [("mange", "ne mange")]),
+    ("je vais a Paris", "Je vais à Paris.", [("a", "à")]),
+    ("je mange", "je mange bien", [("mange", "mange bien")]),
+    ("Bonjour !", "bonjour", []),
+])
+def test_every_edit_is_quoted_from_both_sentences(current, corrected, expected):
+    from app.feedback import changed_fragments
+
+    assert changed_fragments(current, corrected) == expected

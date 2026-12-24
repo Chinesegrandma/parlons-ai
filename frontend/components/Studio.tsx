@@ -1134,6 +1134,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
               openingCard={dining && session ? <MenuInvitation cafe={cafe} open={()=>setMenuSession(session.id)} /> : undefined}
               key={"history-" + (session?.id ?? "empty")}
               messages={conversation.visibleMessages}
+              uncheckedIds={conversation.uncheckedIds}
               busy={conversation.busy && !conversation.streamText}
               busyLabel={t("正在准备回复…", "Preparing a reply…")}
               speechReady={speechReady && !voiceActive}

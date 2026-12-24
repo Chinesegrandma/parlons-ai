@@ -61,7 +61,10 @@ export function CorrectionCard({
   speechReady = false,
   inline = false,
   registerContext,
+  unchecked = false,
 }: {
+  /** The correction failed, so its absence says nothing about the sentence. */
+  unchecked?: boolean;
   registerContext?: "formal" | "casual" | "neutral";
   inline?: boolean;
   onSpeak?: (text: string, rate?: 0.8 | 1) => void;
@@ -265,10 +268,15 @@ export function CorrectionCard({
           </>
         ) : (
           <p className="correction-explanation">
-            {t(
-              "本轮没有提供纠错反馈。你可以按需探索其他表达方式。",
-              "No correction was provided for this turn. You can explore other ways to say it.",
-            )}
+            {unchecked
+              ? t(
+                  "这句的纠错没有生成，不代表没有错误。结束对话后的总结会再检查一遍。",
+                  "This sentence could not be checked, so it may contain mistakes. The final review checks it again.",
+                )
+              : t(
+                  "本轮没有提供纠错反馈。你可以按需探索其他表达方式。",
+                  "No correction was provided for this turn. You can explore other ways to say it.",
+                )}
           </p>
         )}
       </section>

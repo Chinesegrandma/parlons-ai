@@ -272,3 +272,12 @@ it("places slow playback after Listen and sends per-message rates, respecting sp
     screen.getByRole("button", { name: "Slow listen (0.8×)" }),
   ).toBeDisabled();
 });
+
+it("never presents an unchecked sentence as error-free", () => {
+  const unchecked = [messages[0], { ...messages[1], correction: "", corrected_text: "" }];
+  const { rerender } = render(<MessageList {...defaults} messages={unchecked} uncheckedIds={[1]} />);
+  fireEvent.click(screen.getByText("这句的纠错没生成 · 查看"));
+  expect(screen.getByText(/不代表没有错误/)).toBeVisible();
+  rerender(<MessageList {...defaults} messages={unchecked} />);
+  expect(screen.getByText("表达选项 · 查看")).toBeVisible();
+});
