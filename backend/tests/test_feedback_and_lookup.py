@@ -225,7 +225,7 @@ def test_missing_error_list_never_hides_the_correction(api, session, transport):
 
     transport(handler, handler)
     assert api.post("/chat", json={"session_id": session, "message": SOURCE}).status_code == 200
-    assert len(calls) == 3  # The explanation request is unusable here; the errors still show.
+    assert len(calls) == 4  # The explanation request is unusable here; the errors still show.
     stored = api.get(f"/sessions/{session}").json()["messages"][-1]
     assert [(item["original"], item["suggestion"]) for item in stored["correction_details"]] == [
         (item["original"], item["suggestion"]) for item in DETAILS
@@ -324,8 +324,43 @@ def test_unchanged_sentence_is_never_shown_as_a_mistake(api, session, transport)
     ("je vais a Paris", "Je vais à Paris.", [("a", "à")]),
     ("je mange", "je mange bien", [("mange", "mange bien")]),
     ("Bonjour !", "bonjour", []),
+    ("Pas le mesh. It's not about dyeing.", "Pas de mèches. Ce n'est pas la couleur.", [
+        ("le mesh", "de mèches"), ("It's not about dyeing", "Ce n'est pas la couleur"),
+    ]),
 ])
 def test_every_edit_is_quoted_from_both_sentences(current, corrected, expected):
     from app.feedback import changed_fragments
 
     assert changed_fragments(current, corrected) == expected
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Euh, je veux ça.", "Je veux ça."),
+    ("C’est petit, euh, parce que oui.", "C’est petit, parce que oui."),
+    ("Oui, euh.", "Oui."),
+])
+def test_corrected_sentence_drops_hesitations(text, expected):
+    from app.feedback import without_fillers
+
+    assert without_fillers(text) == expected
+
+
+def test_french_explanation_is_rewritten_for_a_chinese_interface(api, session, transport):
+    """Seen live with the real model, even though the prompt asks for Chinese."""
+
+    def handler(request):
+        if "EXPLAIN_CHANGES" in request.content.decode():
+            return response(request, {"explanations": [{"explanation": "café 是阳性名词。"}]})
+        return response(request, {"corrected_text": "Je voudrais un café.", "correction_details": [
+            {"original": "une", "suggestion": "un", "explanation": "Le mot est masculin."},
+        ]})
+
+    def scene(request):
+        return handler(request) if b"EXPLAIN" in request.content else providers.mock_response(
+            request
+        )
+
+    transport(scene, handler)
+    body = {"session_id": session, "message": "Je voudrais une café."}
+    [detail] = api.post("/chat", json=body).json()["correction_details"]
+    assert detail["explanation"] == "café 是阳性名词。"

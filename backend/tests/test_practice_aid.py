@@ -58,7 +58,7 @@ def test_category_is_retained_and_unknown_category_is_not_fatal(api, session, tr
             "correction_details": [{
                 "original": "une",
                 "suggestion": "un",
-                "explanation": "café est masculin.",
+                "explanation": "café 是阳性名词。",
                 "category": "article",
             }],
         })

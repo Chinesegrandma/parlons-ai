@@ -90,7 +90,7 @@ def test_english_feedback_repairs_french_without_translating_reply(api, session,
     assert result.json()["review_prompt"] == ""
     assert len(seen) == 3
     checks = [m for m in seen if "CORRECT_MESSAGE" in m["messages"][0]["content"]]
-    assert "review_prompt in English" in checks[0]["messages"][0]["content"]
+    assert "ALWAYS written in English" in checks[0]["messages"][0]["content"]
     stored = api.get(f"/sessions/{session}").json()["messages"][-1]
     assert stored["correction"] == result.json()["correction"]
 

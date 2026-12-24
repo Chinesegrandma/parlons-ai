@@ -20,9 +20,12 @@ CORRECT_MESSAGE = (
     "here. Work out what they are trying to say from partner_said. Parts said in English, Chinese "
     "or another language must be put into French, because that is what they could not say yet. "
     "Drop hesitations and false starts (euh, je… je). Keep correct wording as it is: no optional "
-    "style changes, no more formal register, no added ideas. "
+    "style changes, no added ideas. Normal spoken French is CORRECT and stays untouched: ça "
+    "(not cela), questions by intonation or with est-ce que (« Vous pouvez m’aider ? », "
+    "« Combien de temps ça prend ? », never changed to an inversion), on for nous. "
     "correction_details:[{original,suggestion,explanation,category}], one entry per error, empty "
-    "when nothing is wrong: original quotes the exact fragment of message, suggestion the exact "
+    "when nothing is wrong: original quotes the exact fragment of message, as short as "
+    "possible and never overlapping another entry, suggestion the exact "
     "fragment of corrected_text, explanation says in one short sentence why. "
     "review_prompt: one short instruction to reuse the corrected structure in a new sentence, "
     "without giving the answer; empty when nothing is wrong. "
@@ -30,7 +33,8 @@ CORRECT_MESSAGE = (
 DICTATED = (
     "The message was transcribed from speech: ignore punctuation, capitals and spelling of words "
     "that sound the same. A word that makes no sense here may have been misheard (« un groupe » "
-    "for « une coupe »): correct it from the context and say so in its explanation. "
+    "for « une coupe », « le mesh » for « les mèches »): correct it from the "
+    "context and say so in its explanation. "
 )
 FOCUS = {
     "fluency": "Only correct errors that make the message hard to understand. ",
@@ -44,6 +48,14 @@ FILLERS = {"euh", "heu", "hum", "hmm"}  # Dropping one is not an error to explai
 
 def spoken(text):
     return [match for match in re.finditer(WORD, text) if match[0].casefold() not in FILLERS]
+
+
+def without_fillers(text):
+    """The sentence worth repeating, whatever hesitations the AI copied over."""
+    names = "|".join(FILLERS)
+    text = re.sub(rf",?\s*\b(?:{names})\b[\s,]*(?=[.!?…]|$)", "", text, flags=re.IGNORECASE)
+    text = re.sub(rf"\b(?:{names})\b[\s,…]*", "", text, flags=re.IGNORECASE).strip()
+    return text[:1].upper() + text[1:] if text[:1].islower() else text
 
 
 def words(text):
@@ -60,24 +72,13 @@ def validate_feedback(reply: TutorReply, current: str):
             raise ValueError("Correction detail is not grounded in this utterance")
         if not detail.explanation.strip() or detail.original == detail.suggestion:
             raise ValueError("Empty or unchanged correction detail")
-    if reply.correction_details:
-        a, b = words(current), words(reply.corrected_text)
-        covered = set()
-        suggestions = set()
-        for detail in reply.correction_details:
-            covered.update(words(detail.original))
-            suggestions.update(words(detail.suggestion))
-        for tag, start, end, b_start, b_end in SequenceMatcher(
-            None, a, b, autojunk=False
-        ).get_opcodes():
-            if tag != "equal" and any(word not in covered for word in a[start:end]):
-                raise ValueError("A changed fragment has no error explanation")
-            if tag != "equal" and any(word not in suggestions for word in b[b_start:b_end]):
-                raise ValueError("An inserted fragment has no error explanation")
 
 
 def changed_fragments(current: str, corrected: str) -> list[tuple[str, str]]:
     """Every edit as exact quotes of both sentences; insertions borrow a neighbouring word."""
+    pairs = [re.split(r"(?<=[^.…][.!?])\s+", text.strip()) for text in (current, corrected)]
+    if len(pairs[0]) == len(pairs[1]) > 1:  # Heavy edits stay readable sentence by sentence.
+        return [edit for pair in zip(*pairs, strict=True) for edit in changed_fragments(*pair)]
     a, b = (spoken(text) for text in (current, corrected))
     matcher = SequenceMatcher(
         None, [w[0].casefold() for w in a], [w[0].casefold() for w in b], autojunk=False
@@ -104,6 +105,8 @@ def changed_fragments(current: str, corrected: str) -> list[tuple[str, str]]:
 def salvage_feedback(reply: TutorReply, current: str) -> TutorReply | None:
     """Keep what is usable of imperfect feedback; None when the message was not checked."""
     corrected = reply.corrected_text.strip()
+    if words(corrected) and len(words(corrected)) < len(re.findall(WORD, corrected)):
+        corrected = without_fillers(corrected)
     if not corrected:
         return None  # Silence is not a verdict: a correct message comes back unchanged.
     # A different apostrophe is not a mistake.
@@ -124,6 +127,11 @@ def salvage_feedback(reply: TutorReply, current: str) -> TutorReply | None:
             details.append(item)
     if words(current) == words(corrected):
         return without_feedback(reply)
+    # One entry quoting everything repeats the precise ones.
+    details = [
+        item for item in details
+        if sum(smaller.original in item.original for smaller in details if smaller is not item) < 2
+    ]
     return reply.model_copy(update={
         "corrected_text": corrected, "correction_source": current, "correction_details": details,
     })
@@ -152,15 +160,27 @@ async def complete_feedback(app, reply, current, language) -> TutorReply | None:
     result = salvage_feedback(reply, current)
     if result is None:
         return None
-    missing = unexplained(result, current)
+    if language == "Chinese":
+        # An explanation in another language is written again below.
+        result = result.model_copy(update={"correction_details": [
+            item for item in result.correction_details
+            if re.search(r"[\u4e00-\u9fff]", item.explanation)
+        ]})
+    missing = [
+        (before, after) for before, after in unexplained(result, current)
+        # The precise entries say more than one that quotes half the message again.
+        if sum(item.original in before for item in result.correction_details) < 2
+    ]
     if missing:
-        try:
-            explained = await providers.explain_changes(
-                app, current, result.corrected_text, missing, language
-            )
-        except Exception as exc:
-            providers.failure_detail("OpenAI", "explain_changes", exc)
-            explained = []
+        explained = []
+        for _ in range(2):
+            try:
+                explained = await providers.explain_changes(
+                    app, current, result.corrected_text, missing, language
+                )
+                break
+            except Exception as exc:
+                providers.failure_detail("OpenAI", "explain_changes", exc)
         unavailable = (
             "This was corrected, but no explanation could be generated."
             if language == "English" else "这里已改正，但解释暂时没有生成。"
@@ -192,8 +212,9 @@ async def check_message(
         CORRECT_MESSAGE
         + (DICTATED if dictated else "")
         + FOCUS.get(focus, "")
-        + f"Write explanation and review_prompt in {written_in}."
         + MISTAKE_CATEGORY_GUIDANCE
+        + f" LANGUAGE: explanation and review_prompt are ALWAYS written in {written_in}, "
+        "whatever language the message is in; only quoted words stay in the original."
     )
     for _ in range(2):
         try:

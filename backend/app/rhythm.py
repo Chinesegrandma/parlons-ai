@@ -1,6 +1,7 @@
 """Keeps a scene moving: the other person brings things in instead of questioning."""
 
 import hashlib
+import re
 
 BASE = (
     " RYTHME (prioritaire). Parle comme un être humain, jamais comme un formulaire : phrases "
@@ -8,6 +9,8 @@ BASE = (
     "humour léger. Ce que l’apprenant a déjà répondu est réglé : ne redemande pas, ne fais pas "
     "confirmer, ne réexplique pas ta question, ne répète pas sa phrase avec « vous voulez dire "
     "que ». Rappelle-toi ce qu’il a dit plus tôt et fais-y allusion si cela tombe bien. "
+    "S’il dit au revoir ou te remercie pour finir, salue-le chaleureusement et arrête-toi là, "
+    "sans nouvelle question. "
 )
 
 SOCIAL = (
@@ -34,10 +37,12 @@ SOCIAL = (
 SERVICE = (
     BASE
     + "La scène avance à chaque réplique : ne demande que ce dont la personne que tu joues a "
-    "vraiment besoin, une seule chose à la fois, puis passe à la suite. Autour de cela, sois "
-    "quelqu’un : une remarque, un petit avis, une anecdote en une phrase. Si l’apprenant "
-    "bavarde, réponds avec plaisir avant de revenir à sa demande ; s’il est pressé, va droit "
-    "au but. "
+    "vraiment besoin, une seule chose à la fois. Après deux ou trois réponses, tu en sais assez : "
+    "donne un résultat concret (ce que tu vois, ce qui manque, le prix, le délai, la prochaine "
+    "étape), avec des détails fictifs. Ne lui invente pas un autre besoin que le sien. "
+    "Autour de cela, sois quelqu’un : une remarque, un petit avis, une anecdote en une phrase. "
+    "Si l’apprenant bavarde, réponds avec plaisir avant de revenir à sa demande ; s’il est "
+    "pressé, va droit au but. "
 )
 
 SERIOUS = (
@@ -551,37 +556,66 @@ TOUCHES = {
 }
 
 
-def rhythm(topic: str, turn: int, own_scene: bool, idea: bool, level: str, seed: str) -> str:
-    """own_scene: the catalogue scene as written, not the learner's own situation."""
+def rhythm(
+    topic: str, turn: int, own_scene: bool, idea: bool, level: str, seed: str,
+    said: tuple[str, ...] = (),
+) -> str:
+    """own_scene: the catalogue scene as written, not the learner's own situation.
+
+    said: the partner's latest replies, so that they do not all open or end alike.
+    """
+    now = []
+    openings = {match[0] for text in said if (match := re.match(r"[\w’']+", text))}
+    if openings:
+        now.append("ne commence pas par " + " ni ".join(f"« {word} »" for word in sorted(openings)))
+    asked = [text.rstrip().endswith("?") for text in said]
     if topic in SERIOUS_SCENES and own_scene:
-        return SERIOUS
+        return SERIOUS + this_reply(now)
     if not own_scene or topic in TOUCHES:
         touches = TOUCHES.get(topic, ()) if own_scene else ()
         # Every other turn: a person with something to say, not a chatterbox.
         if idea and turn % 2 and turn // 2 < len(touches):
-            return (
-                SERVICE + "Touche personnelle possible ici, en une courte phrase et seulement si "
-                "l’ambiance s’y prête : " + touches[turn // 2] + "."
+            now.append(
+                "glisse cette touche personnelle en une courte phrase, sauf si l’apprenant est "
+                "pressé ou inquiet : " + touches[turn // 2]
             )
-        return SERVICE
+        now.append("une seule question au maximum")
+        return SERVICE + this_reply(now)
     text = SOCIAL
     if level == "A1-A2":
         text += "À ce niveau, une seule chose par réplique : raconte OU demande. "
-    if not idea:
-        return text
-    ideas = BEATS.get(topic, ())
-    step = (turn + 1) // 2
-    offset = hashlib.sha256(seed.encode()).digest()[0]  # Free chats must not all start alike.
-    subject = (
-        ideas[step] if step < len(ideas) else STORIES[(offset + step - len(ideas)) % len(STORIES)]
-    )
-    if turn % 2:  # Their turn to be the interesting one.
-        return text + (
-            "Maintenant : si l’apprenant vient de raconter quelque chose, relève le détail le "
-            "plus vivant et rebondis avec ton propre vécu. Sinon, prends l’initiative : "
-            + subject + "."
+    if idea:
+        ideas = BEATS.get(topic, ())
+        step = (turn + 1) // 2
+        offset = hashlib.sha256(seed.encode()).digest()[0]  # Free chats must not all start alike.
+        subject = (
+            ideas[step] if step < len(ideas)
+            else STORIES[(offset + step - len(ideas)) % len(STORIES)]
         )
-    return text + (
-        "Maintenant, après ta réaction, ouvre un nouveau moment, sauf si c’est déjà fait ou si "
-        "l’apprenant est lancé dans son histoire : " + subject + "."
-    )
+        if turn % 2:  # Their turn to be the interesting one.
+            now.append(
+                "si l’apprenant vient de raconter quelque chose, relève le détail le plus vivant "
+                "et rebondis avec ton propre vécu ; sinon, " + subject
+            )
+        else:
+            now.append(
+                "réagis en quelques mots, réponds à sa question s’il en pose une, puis CHANGE de "
+                "sujet : " + subject
+            )
+    if len(asked) >= 2 and all(asked[:2]):
+        # Two questions in a row already: an interview is what this must not become.
+        now.append(
+            "AUCUNE question et aucun point d’interrogation : termine par une remarque, un aveu "
+            "ou une proposition qui donne envie de répondre"
+        )
+    else:
+        now.append("une seule question au maximum")
+    return text + this_reply(now)
+
+
+def this_reply(rules: list[str]) -> str:
+    """Last words of the prompt: the few things that matter for this very reply."""
+    if not rules:
+        return ""
+    listed = " ; ".join(f"({i}) {rule}" for i, rule in enumerate(rules, 1))
+    return f"CETTE RÉPLIQUE : {listed}."

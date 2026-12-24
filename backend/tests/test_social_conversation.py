@@ -124,7 +124,7 @@ def test_a_finished_scene_and_free_chat_still_have_something_to_talk_about(api, 
 def test_errands_come_first_and_emergencies_stay_serious(api, transport, topic, options, rule):
     first, second = closing_messages(api, transport, topic, 2, options=options)
     assert rule.strip() in first and rule.strip() in second
-    assert ("Touche personnelle" in second) == (topic == "bank_card")
+    assert ("touche personnelle" in second) == (topic == "bank_card")
     assert "humour" not in SERIOUS
 
 
@@ -135,3 +135,15 @@ def test_every_scene_has_its_own_rhythm_and_challenges_keep_their_rules(api, tra
     groups = [set(BEATS), set(TOUCHES), SERIOUS_SCENES, {"daily"}]
     assert set.union(*groups) == scenes
     assert sum(map(len, groups)) == len(scenes)
+
+
+def test_replies_do_not_all_open_or_end_alike():
+    from app.rhythm import rhythm
+
+    def closing(topic, *said):
+        return rhythm(topic, 2, True, True, "B1-B2", "x", said)
+
+    assert "AUCUNE question" in closing("apero", "Ah, super ! Et toi ?", "Tu bois quoi ?")
+    assert "AUCUNE question" not in closing("apero", "Ah, super.", "Tu bois quoi ?")
+    assert "« Ah »" in closing("apero", "Ah, super.") and "« Ah »" in closing("caf", "Ah, bon ?")
+    assert "AUCUNE question" not in closing("caf", "Votre nom ?", "Le bail ?")

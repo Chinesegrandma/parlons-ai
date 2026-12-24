@@ -557,7 +557,11 @@ async def run_chat(payload: MessageCreate, emit=None):
     if session["topic"] not in BY_TOPIC:
         own_scene = not options.situation and not options.review_targets
         closing += rhythm(session["topic"], count, own_scene, idea=not event_prompt,
-                          level=options.level, seed=payload.session_id)
+                          level=options.level, seed=payload.session_id,
+                          said=tuple(
+                              row["content"] for row in [*recent, opening]
+                              if row["role"] == "assistant"
+                          )[:2])
     context = [dict(opening)] + [dict(row) for row in reversed(recent)]
     messages = [
         {"role": "system", "content": instructions},
