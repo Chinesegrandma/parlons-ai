@@ -24,6 +24,7 @@ from app.feedback import FEEDBACK_CONTRACT, complete_feedback, numbered_feedback
 from app.learning import PracticeOptions, load_options
 from app.levels import REPLY
 from app.persona import introduce
+from app.rhythm import rhythm
 from app.scenario_events import scenario_event_prompt
 from app.social import SOCIAL_CONVERSATION
 
@@ -496,8 +497,8 @@ async def run_chat(payload: MessageCreate, emit=None):
         "Tu es un partenaire de français chaleureux. "
         f"Le sujet est {TOPICS[session['topic']]}. Réponds en français, avec la longueur "
         "et la difficulté fixées par le NIVEAU ci-dessous. "
-        "Prends l’initiative : réponds à ce qui vient d’être dit puis pose UNE question "
-        "concrète qui fait avancer la situation quand cela est naturel. Ne termine pas chaque "
+        "Prends l’initiative : réponds à ce qui vient d’être dit puis fais avancer la situation, "
+        "avec au plus UNE question. Ne termine pas chaque "
         "réplique par une question mécanique; laisse aussi de la place à des réactions naturelles. "
         "N’attends pas que l’apprenant invente tous les sujets. "
         "Corrige toutes les erreurs identifiées dans le dernier message, sans inventer de faute. "
@@ -535,12 +536,12 @@ async def run_chat(payload: MessageCreate, emit=None):
         })
     event_active = options.scenario_variant == "surprise" and not options.review_targets
     event_prompt = ""
+    with connect() as db:
+        count = db.execute(
+            "SELECT COUNT(*) FROM messages WHERE session_id=? AND role='user'",
+            (payload.session_id,),
+        ).fetchone()[0]
     if event_active:
-        with connect() as db:
-            count = db.execute(
-                "SELECT COUNT(*) FROM messages WHERE session_id=? AND role='user'",
-                (payload.session_id,),
-            ).fetchone()[0]
         event_prompt = scenario_event_prompt(
             session["topic"], payload.session_id, count, options.level, session["event_status"]
         )
@@ -582,13 +583,17 @@ async def run_chat(payload: MessageCreate, emit=None):
             " Mode conversation : continue le jeu de rôle sans interrompre pour enseigner. "
             "Garde toute correction pour le bilan final ; correction doit être une chaîne vide."
         )
+    closing = REPLY[options.level]
+    if session["topic"] not in BY_TOPIC:
+        own_scene = not options.situation and not options.review_targets
+        closing += rhythm(session["topic"], count, own_scene, beat=not event_prompt)
     context = [dict(opening)] + [dict(row) for row in reversed(recent)]
     messages = [
         {"role": "system", "content": instructions},
         *context,
         {"role": "user", "content": payload.message},
         # Closest to the answer, so that no scene or persona instruction dilutes it.
-        {"role": "system", "content": REPLY[options.level].strip()},
+        {"role": "system", "content": closing.strip()},
     ]
     event_update = None
     feedback_failed = False

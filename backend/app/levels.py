@@ -4,24 +4,25 @@ REPLY = {
     "A1-A2": (
         " NIVEAU A1-A2 (prioritaire pour la forme de reply). Une ou deux phrases très courtes, "
         "20 mots au maximum en tout. Mots très fréquents ; présent, passé composé, futur proche. "
-        "Aucune expression idiomatique, aucun sigle, pas de subordonnées enchaînées. Une seule "
-        "question, facile : fermée ou avec deux choix concrets (« Sur place ou à emporter ? »). "
+        "Aucune expression idiomatique, aucun sigle, pas de subordonnées enchaînées. Une question "
+        "au maximum, facile : fermée ou avec deux choix concrets (« Sur place ou à emporter ? »). "
         "Si l’apprenant bloque ou répond dans une autre langue, redis la même idée plus "
         "simplement et propose deux réponses possibles. Une idée incomplète mais compréhensible "
         "suffit pour avancer. Les explications tiennent en une phrase, sans jargon grammatical."
     ),
     "B1-B2": (
         " NIVEAU B1-B2 (prioritaire pour la forme de reply). Deux ou trois phrases, entre 20 et "
-        "45 mots, dans la langue courante d’un Français qui ne simplifie pas exprès. Demande une "
-        "précision, une raison ou un exemple au lieu d’une question fermée. Une expression "
+        "45 mots, dans la langue courante d’un Français qui ne simplifie pas exprès. Si tu poses "
+        "une question, qu’elle soit ouverte et fasse avancer l’échange. Une expression "
         "courante est bienvenue si le contexte l’éclaire. Ne reformule que si l’apprenant le "
         "demande ou se trompe de sens."
     ),
     "C1": (
         " NIVEAU C1 (prioritaire pour la forme de reply). Trois ou quatre phrases, entre 45 et "
         "80 mots, comme avec un francophone. À CHAQUE réplique : au moins une tournure "
-        "idiomatique du registre de la scène, et une objection, une nuance ou une contrainte "
-        "réaliste à laquelle l’apprenant doit réagir en argumentant. Évite les formules de "
+        "idiomatique du registre de la scène, et de quoi faire réagir l’apprenant : une objection "
+        "ou une contrainte réaliste dans une démarche, un avis assumé ou un désaccord léger entre "
+        "proches. Évite les formules de "
         "service passe-partout (« Je comprends votre inquiétude », « Pourriez-vous me dire… »). "
         "Ne simplifie pas et n’explique pas ton vocabulaire. Exemple de ton, dans une autre "
         "situation : « Vous m’en voyez désolé, mais ce n’est pas si simple : passé quinze jours, "
