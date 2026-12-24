@@ -58,8 +58,9 @@ def test_opening_in_llm_context_and_long_history(api, session, transport):
         context = request["messages"]
         assert context[1] == {"role": "assistant", "content": main.OPENERS["cafe"]}
         assert sum(m["content"] == main.OPENERS["cafe"] for m in context) == 1
-        assert context[-1] == {"role": "user", "content": "Bonjour"}
-    assert len(requests[-1]["messages"]) == 15
+        assert context[-2] == {"role": "user", "content": "Bonjour"}
+        assert context[-1]["role"] == "system" and "NIVEAU" in context[-1]["content"]
+    assert len(requests[-1]["messages"]) == 16  # system, opening, 12 recent, user, level
     assert len(api.get(f"/sessions/{session}/messages").json()["messages"]) == 17
 
 

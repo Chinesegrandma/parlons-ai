@@ -8,6 +8,8 @@ export type Review = {
   goal_results?: {goal:string;quote:string}[];
   strengths: { quote: string; reason: string }[];
   corrections: { original: string; suggestion: string; explanation: string; category?: MistakeCategory | null }[];
+  /** Correct sentences a native speaker would phrase differently; never logged as mistakes. */
+  upgrades?: { original: string; suggestion: string; explanation: string }[];
 };
 export type Partner = "camille" | "noe";
 export type Message = {

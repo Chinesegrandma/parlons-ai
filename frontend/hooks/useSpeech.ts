@@ -3,9 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, synthesizeStream } from "../lib/api";
 import { canStreamMp3, prepareAudioSource } from "../lib/streamAudio";
 
-export function useSpeech(client = api, voice = "default") {
+export function useSpeech(client = api, voice = "default", slowByDefault = false) {
   const [autoplay, setAutoplay] = useState(true);
-  const [slow, setSlow] = useState(false);
+  // null until the learner chooses; the level decides meanwhile.
+  const [chosenSlow, setSlow] = useState<boolean | null>(null);
+  const slow = chosenSlow ?? slowByDefault;
   const [notice, setNotice] = useState("");
   const [working, setWorking] = useState(false);
   const reusable = useRef<HTMLAudioElement | null>(null);
@@ -44,7 +46,8 @@ export function useSpeech(client = api, voice = "default") {
       autoplayEnabled.current =
         localStorage.getItem("parlons-autoplay") !== "false";
       setAutoplay(autoplayEnabled.current);
-      setSlow(localStorage.getItem("parlons-slow") === "true");
+      const saved = localStorage.getItem("parlons-slow");
+      setSlow(saved === null ? null : saved === "true");
     } catch {
       // Preferences remain usable for this page when storage is unavailable.
     }

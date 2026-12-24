@@ -22,7 +22,8 @@ def prompts(transport):
     seen = []
 
     def handler(request):
-        seen.append(json.loads(request.content)["messages"][0]["content"])
+        messages = json.loads(request.content)["messages"]
+        seen.append("\n".join(m["content"] for m in messages if m["role"] == "system"))
         return providers.mock_response(request)
 
     transport(handler)
@@ -150,3 +151,50 @@ def test_new_challenges_open_with_their_prompt_and_state_the_goal():
             options = PracticeOptions(challenge={"seed": seed})
             assert item["fr"] in challenge_opening(topic, options)
             assert item["en"] in challenge_prompt(topic, options)
+
+
+@pytest.mark.parametrize("level", ["A1-A2", "B1-B2", "C1"])
+def test_tutor_gets_exactly_one_level_and_nothing_that_contradicts_it(api, prompts, level):
+    session = api.post("/sessions", json={"topic": "caf", "options": {"level": level}}).json()
+    api.post("/chat", json={"session_id": session["id"], "message": "Bonjour."})
+    assert prompts[-1].count("NIVEAU A1-A2") == (level == "A1-A2")
+    assert prompts[-1].count("NIVEAU B1-B2") == (level == "B1-B2")
+    assert prompts[-1].count("NIVEAU C1") == (level == "C1")
+    for leftover in ("phrases courtes et accessibles", "niveau observé", "1 à 3 phrases"):
+        assert leftover not in prompts[-1]
+
+
+@pytest.mark.parametrize(("level", "shown", "upgrades"), [("A1-A2", 3, None), ("C1", 5, 1)])
+def test_review_depth_follows_the_level(api, transport, level, shown, upgrades):
+    fix = [
+        {"original": word, "suggestion": word + "x", "explanation": "解释"}
+        for word in ("jamais écrit", "un", "deux", "trois", "quatre", "cinq")
+    ]
+    polish = [
+        {"original": "Je veux ce café", "suggestion": "Je prends ce café", "explanation": "自然"},
+        {"original": "jamais dit", "suggestion": "inventé", "explanation": "编造"},
+        {"original": "un", "suggestion": "une", "explanation": "重复"},
+    ]
+    seen = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        if "SESSION_REVIEW" not in body["messages"][0]["content"]:
+            return providers.mock_response(request)
+        seen.append(body["messages"][0]["content"])
+        answer = {"summary": "总结", "strengths": [], "corrections": fix, "upgrades": polish}
+        return httpx.Response(200, json={
+            "id": "x", "object": "chat.completion", "created": 0, "model": "mock",
+            "choices": [{"index": 0, "finish_reason": "stop", "message": {
+                "role": "assistant", "content": json.dumps(answer)}}],
+        })
+
+    transport(handler)
+    created = api.post("/sessions", json={"topic": "cafe", "options": {"level": level}})
+    session = created.json()["id"]
+    text = "Je veux ce café et un deux trois quatre cinq."
+    api.post("/chat", json={"session_id": session, "message": text})
+    review = api.post(f"/sessions/{session}/review", json={"language": "zh"}).json()
+    assert f"NIVEAU {level}" in seen[0]
+    assert len(review["corrections"]) == shown
+    assert (len(review["upgrades"]) if upgrades else review.get("upgrades")) == upgrades

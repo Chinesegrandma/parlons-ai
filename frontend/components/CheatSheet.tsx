@@ -5,14 +5,15 @@ import {
   saveOfflineAudio,
   saveOfflineSheet,
 } from "../lib/offline";
-import { meaning, survival, type Sheet } from "../lib/prep";
+import { meaning, phrasesAtHand, survival, type Sheet } from "../lib/prep";
 import { ApiError } from "../lib/api";
-import type { Language, Phrase } from "../lib/types";
+import type { Language, Phrase, PracticeOptions } from "../lib/types";
 import { PhraseList } from "./PhraseList";
 
 /** Large, glanceable text for the queue outside the counter. */
 export function CheatSheet({
   language,
+  level = "B1-B2",
   sheet,
   mine,
   speechReady,
@@ -22,6 +23,7 @@ export function CheatSheet({
   onDebrief,
 }: {
   language: Language;
+  level?: PracticeOptions["level"];
   sheet: Sheet;
   /** Sentences the learner saved while practising this scene. */
   mine: Phrase[];
@@ -42,7 +44,7 @@ export function CheatSheet({
     meaning: meaning(line, language),
   }));
   const sections = [
-    { heading: t("我要说的", "What I say"), lines: sheet.phrases },
+    { heading: t("我要说的", "What I say"), lines: phrasesAtHand(sheet, level) },
     { heading: t("我收藏的", "Sentences I saved"), lines: mine },
     { heading: t("他们可能会问", "What they may ask"), lines: sheet.questions },
     { heading: t("没听懂时", "If I don’t understand"), lines: rescue },

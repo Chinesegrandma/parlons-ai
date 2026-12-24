@@ -93,6 +93,27 @@ export function ReviewPanel({
               <p>{item.explanation}</p>
             </article>
           ))}
+          {!!review.upgrades?.length && (
+            <section className="review-upgrades">
+              <h3>
+                <Sparkles size={18} />
+                {t("说得对，还可以更地道", "Correct, but a local might say")}
+              </h3>
+              {review.upgrades.map((item, i) => (
+                <article className="review-correction" key={i}>
+                  <div>
+                    <span>{t("你说的", "You said")}</span>
+                    <p lang="fr">{item.original}</p>
+                  </div>
+                  <div>
+                    <span>{t("更地道", "More natural")}</span>
+                    <p lang="fr">{item.suggestion}</p>
+                  </div>
+                  <p>{item.explanation}</p>
+                </article>
+              ))}
+            </section>
+          )}
           {(review.corrections.length>3 || review.strengths.length>2) && <button className="text-button" onClick={()=>setShowAll(!showAll)}>{showAll?t("收起","Show less"):t("查看完整反馈","Full feedback")}</button>}
           {onRecall && <div className="review-next-actions"><h3>{t("这次能独立说出来吗？","Could you say it independently?")}</h3><div className="notebook-actions"><button onClick={()=>onRecall(false)}>{t("还需练习","Keep practicing")}</button><button onClick={()=>onRecall(true)}>{t("记住了","Remembered")}</button></div></div>}
           <div className="review-next-actions">

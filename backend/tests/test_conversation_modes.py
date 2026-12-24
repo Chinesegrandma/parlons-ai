@@ -58,7 +58,7 @@ def test_review_uses_entire_history_not_only_recent_turns(api, session, monkeypa
         )
     seen = []
 
-    async def review(_app, turns, language):
+    async def review(_app, turns, language, **_):
         seen.extend(turns)
         assert language == "en"
         return providers.SessionReview(summary="A review", strengths=[], corrections=[])

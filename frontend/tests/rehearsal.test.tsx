@@ -39,7 +39,7 @@ it("goes from preparation to rehearsal, cheat sheet, debrief and the next rehear
   expect(screen.queryByText("先告诉我你的法语大概怎么样")).toBeNull();
   await click("办事");
   await click(/CAF 房补.*看准备/);
-  expect(screen.getByText("你会用到的句子")).toBeVisible();
+  expect(screen.getByText("先记住这几句")).toBeVisible();
   await userEvent.click(screen.getByRole("checkbox", { name: /突发情况/ }));
   await click("开始演练");
   await screen.findByRole("textbox", { name: "输入内容" });

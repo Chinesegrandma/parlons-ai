@@ -22,6 +22,7 @@ from app import cloud_auth, providers, roleplay, security
 from app.challenges import BY_TOPIC, challenge_opening, challenge_prompt, review_guidance
 from app.feedback import FEEDBACK_CONTRACT, numbered_feedback, validate_feedback
 from app.learning import PracticeOptions, load_options
+from app.levels import REPLY
 from app.persona import introduce
 from app.scenario_events import scenario_event_prompt
 from app.social import SOCIAL_CONVERSATION
@@ -489,9 +490,9 @@ async def run_chat(payload: MessageCreate, emit=None):
         "Ta présentation est faite ; ne la répète pas. "
         "Dans un jeu de rôle, incarne le personnage de la situation, "
         "pas une professeure de français. Ne te présente pas comme une IA à chaque échange. "
-        "Tu es un partenaire de français chaleureux. Adapte le vocabulaire au niveau observé "
-        "et utilise des phrases courtes et accessibles. "
-        f"Le sujet est {TOPICS[session['topic']]}. Réponds en français en 1 à 3 phrases "
+        "Tu es un partenaire de français chaleureux. "
+        f"Le sujet est {TOPICS[session['topic']]}. Réponds en français, avec la longueur "
+        "et la difficulté fixées par le NIVEAU ci-dessous. "
         "Prends l’initiative : réponds à ce qui vient d’être dit puis pose UNE question "
         "concrète qui fait avancer la situation quand cela est naturel. Ne termine pas chaque "
         "réplique par une question mécanique; laisse aussi de la place à des réactions naturelles. "
@@ -583,6 +584,8 @@ async def run_chat(payload: MessageCreate, emit=None):
         {"role": "system", "content": instructions},
         *context,
         {"role": "user", "content": payload.message},
+        # Closest to the answer, so that no scene or persona instruction dilutes it.
+        {"role": "system", "content": REPLY[options.level].strip()},
     ]
     event_update = None
     feedback_failed = False
@@ -829,13 +832,15 @@ async def review(session_id: str, payload: ReviewRequest):
         raise HTTPException(
             413, "Conversation too long for one review; no partial review generated."
         )
+    options = load_options(session["options"])
+    level = options.level
     try:
         if session["topic"] in BY_TOPIC:
             result = await providers.review_session(
-                app, context, payload.language, guidance=review_guidance(session["topic"])
+                app, context, payload.language, guidance=review_guidance(session["topic"]),
+                level=level,
             )
         else:
-            options = load_options(session["options"])
             goals = list(options.goals)
             if options.scenario_variant == "surprise" and session["event_status"] == "resolved":
                 event_goal = (
@@ -844,10 +849,12 @@ async def review(session_id: str, payload: ReviewRequest):
                 goals = goals[:2] + [event_goal]
             if goals:
                 result = await providers.review_session(
-                    app, context, payload.language, goals=goals
+                    app, context, payload.language, goals=goals, level=level
                 )
             else:
-                result = await providers.review_session(app, context, payload.language)
+                result = await providers.review_session(
+                    app, context, payload.language, level=level
+                )
     except Exception as exc:
         raise HTTPException(502, providers.failure_detail("OpenAI", "review", exc)) from exc
     return result.model_dump(exclude_none=True)

@@ -22,6 +22,10 @@ tests, builds, or the included offline evaluations.**
   official page. Re-read the linked pages regularly; rules change.
 - `backend/app/catalog.json` is the source of truth for scenes; run
   `python scripts/sync_catalog.py` after editing it.
+- The level shapes everything: `backend/app/levels.py` sets reply length and difficulty, generated
+  sentences and review depth (A1-A2: at most three corrections; C1: also more idiomatic wording).
+  The preparation page orders its sentences by level, and beginners get slow playback and a 4 s
+  pause until they choose otherwise.
 - Scenes are grouped by where the learner is going (nine categories, one level of groups). The
   catalog's `category`, `group`, `register` and order drive the menus; group names are in
   `frontend/lib/practice-navigation.ts`. A new scene also needs a sheet (`prep-more.ts`), key

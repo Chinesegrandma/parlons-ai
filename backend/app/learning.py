@@ -43,9 +43,7 @@ class PracticeOptions(BaseModel):
                     "partner": True,
                 }
             )
-            + " La situation choisie prime sur le sujet général. Respecte le niveau. "
-            "A1-A2 : phrases simples, indices et une question à la fois. "
-            "B1-B2 : demandes de précisions et raisons. C1 : objections et nuances. "
+            + " La situation choisie prime sur le sujet général. "
             "Le persona patient attend et reformule ; realistic reste concis et naturel ; "
             "challenging demande des précisions sans être agressif. "
             "Priorité fluency : ne relève que les erreurs qui gênent le sens ; grammar : "

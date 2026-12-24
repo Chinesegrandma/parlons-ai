@@ -23,7 +23,7 @@ def test_social_interest_guidance_is_present_in_both_modes(api, transport, topic
     result = api.post("/chat", json={"session_id": session, "message": text, "practice_mode": mode})
     assert result.status_code == 200
     assert SOCIAL_CONVERSATION in calls[0]["messages"][0]["content"]
-    assert calls[0]["messages"][-1] == {"role": "user", "content": text}
+    assert calls[0]["messages"][-2] == {"role": "user", "content": text}
 
 
 @pytest.mark.parametrize("topic", ["bank_card", "doctor", "teacher", "interview"])
@@ -78,4 +78,4 @@ def test_followup_context_preserves_personal_detail_and_original_agenda(api, tra
         == 200
     )
     assert any(item["role"] == "user" and item["content"] == first for item in calls[1]["messages"])
-    assert calls[1]["messages"][-1]["content"] == "Un poste d’ingénieur."
+    assert calls[1]["messages"][-2]["content"] == "Un poste d’ingénieur."

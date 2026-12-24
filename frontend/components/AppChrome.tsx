@@ -142,11 +142,17 @@ export function PracticeSettings({
                 })
               }
             >
-              <option value="A1-A2">A1–A2</option>
-              <option value="B1-B2">B1–B2</option>
-              <option value="C1">C1</option>
+              <option value="A1-A2">A1–A2 · {t("刚起步", "Starting out")}</option>
+              <option value="B1-B2">B1–B2 · {t("能交流", "Getting by")}</option>
+              <option value="C1">C1 · {t("挺流利", "Fluent")}</option>
             </select>
           </label>
+          <p className="setting-note">
+            {t(
+              "水平会改变 AI 说话的难度、准备页、总结和默认语速；你手动改过的语速和停顿会保留。",
+              "Your level changes how the AI speaks, the preparation, the review and the default pace. A pace you set yourself is kept.",
+            )}
+          </p>
           <label>
             {t("练习重点", "Practice focus")}
             <select

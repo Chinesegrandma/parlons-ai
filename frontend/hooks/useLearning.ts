@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   collectMemories,
   defaults,
+  paceFor,
   type Notebook,
   type Memory,
   reviewMemory,
@@ -36,7 +37,9 @@ export function useLearning(
   const [options, setOptions] = useState<PracticeOptions>(defaults);
   const [voice, setVoice] = useState("default");
   const [levelChosen, setLevelChosen] = useState(false);
-  const [pauseMs, setPauseMs] = useState(2500);
+  // null until the learner picks a pause; the level decides meanwhile.
+  const [chosenPause, setPauseMs] = useState<number | null>(null);
+  const pauseMs = chosenPause ?? paceFor(options.level).pauseMs;
   const [outing, setOuting] = useState<Outing | null>(null);
   const [book, setBook] = useState<Notebook>({ cards: [], seen: [] });
   const [ready, setReady] = useState(false);
@@ -52,7 +55,9 @@ export function useLearning(
         setBook(saved.book);
       if (saved?.options) setOptions({ ...defaults, ...saved.options });
       setLevelChosen(Boolean(saved?.levelChosen));
-      if (PAUSES.includes(saved?.pauseMs)) setPauseMs(saved.pauseMs);
+      // Earlier versions always stored 2500, whether or not it had been chosen.
+      const pause = saved?.chosenPause ?? (saved?.pauseMs === 2500 ? null : saved?.pauseMs);
+      if (PAUSES.includes(pause)) setPauseMs(pause);
       if (saved?.outing && saved.outing.topic in prep) setOuting(saved.outing);
       if (typeof saved?.voice === "string") setVoice(saved.voice);
     } catch {
@@ -69,13 +74,13 @@ export function useLearning(
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem(prefix, JSON.stringify({ options, voice, book, levelChosen, pauseMs, outing }));
+      localStorage.setItem(prefix, JSON.stringify({ options, voice, book, levelChosen, chosenPause, outing }));
     } catch {
       setStorageError(
         "Your browser could not save the notebook. Keep this page open or export your notes.",
       );
     }
-  }, [ready, prefix, options, voice, book, levelChosen, pauseMs, outing]);
+  }, [ready, prefix, options, voice, book, levelChosen, chosenPause, outing]);
   const update = (id: string, change: Partial<Memory>) =>
     setBook((b) => ({
       ...b,

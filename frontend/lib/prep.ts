@@ -1,5 +1,6 @@
-import type { Language, Topic } from "./types";
+import type { Language, PracticeOptions, Topic } from "./types";
 import { morePrep } from "./prep-more";
+import { naturalPhrases } from "./prep-natural";
 import { sceneWords } from "./scene-words";
 
 /** [French, Chinese, English] */
@@ -2230,6 +2231,8 @@ export type Sheet = {
   questions: { fr: string; meaning: string }[];
   /** Key words; absent from sheets saved before they existed and from generated ones. */
   words?: { fr: string; meaning: string }[];
+  /** More idiomatic ways to say it; curated scenes only. */
+  natural?: { fr: string; meaning: string }[];
   bring: string[];
   tip: string;
   sources: readonly { label: string; url: string }[];
@@ -2254,8 +2257,27 @@ export function sceneSheet(
     phrases: lines(scene.phrases),
     questions: lines(scene.questions),
     words: lines(sceneWords[topic].words),
+    natural: topic === "daily" ? [] : lines(naturalPhrases[topic]),
     bring: (scene.bring || []).map((item) => label(item, language)),
     tip: scene.tip ? label(scene.tip, language) : "",
     sources: scene.sources || [],
   };
+}
+
+type Level = PracticeOptions["level"];
+/** What to learn first at this level, and what stays one tap away. Nothing is hidden for good. */
+export function phrasesFor(sheet: Sheet, level: Level) {
+  const natural = sheet.natural || [];
+  if (level === "C1" && natural.length) return { first: natural, more: sheet.phrases };
+  if (level !== "A1-A2" || sheet.phrases.length <= 3) return { first: sheet.phrases, more: natural };
+  // The opening sentence states the errand; then the two shortest ones.
+  const [opening, ...rest] = sheet.phrases;
+  const short = [...rest].sort((a, b) => a.fr.length - b.fr.length).slice(0, 2);
+  const first = sheet.phrases.filter((line) => line === opening || short.includes(line));
+  return { first, more: sheet.phrases.filter((line) => !first.includes(line)) };
+}
+/** Everything worth having at hand during the conversation, easiest or most idiomatic first. */
+export function phrasesAtHand(sheet: Sheet, level: Level) {
+  const { first, more } = phrasesFor(sheet, level);
+  return level === "B1-B2" ? first : [...first, ...more];
 }

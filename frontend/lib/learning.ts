@@ -275,6 +275,9 @@ export function reviewMemory(
   return { ...card, reviews, due: now + days * 86400000 };
 }
 
+/** Pace follows the level until the learner sets it themselves. */
+export const paceFor = (level: PracticeOptions["level"]) =>
+  level === "A1-A2" ? { slow: true, pauseMs: 4000 } : { slow: false, pauseMs: 2500 };
 export type PracticeRecord = { id: string; topic: Topic; scene: string; day: string; updated: number; turns: number; spokenTurns: number; messages: Session["messages"]; };
 export function localDay(date = new Date()) {
   return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");

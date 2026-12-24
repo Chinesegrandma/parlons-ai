@@ -15,7 +15,7 @@ import { ReviewPanel } from "./ReviewPanel";
 import { CheatSheet } from "./CheatSheet";
 import { DebriefPage } from "./DebriefPage";
 import { PrepPage } from "./PrepPage";
-import { hasPrep, sceneSheet, type Sheet } from "../lib/prep";
+import { hasPrep, phrasesAtHand, sceneSheet, type Sheet } from "../lib/prep";
 import { useLearning } from "../hooks/useLearning";
 import { NotebookPanel } from "./NotebookPanel";
 import { useConversation } from "../hooks/useConversation";
@@ -27,7 +27,7 @@ import { useLanguage } from "../lib/language";
 import { api } from "../lib/api";
 import { demoApi } from "../lib/demo";
 import { catalog } from "../lib/catalog";
-import { goalsFor } from "../lib/learning";
+import { goalsFor, paceFor } from "../lib/learning";
 import type {
   Health,
   PracticeMode,
@@ -64,6 +64,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
     partner === "noe" || voices.some((item) => item.id === learning.voice)
       ? learning.voice
       : "default",
+    paceFor(learning.options.level).slow,
   );
   const [canResume, setCanResume] = useState(false);
   const [page, setPage] = useState<Page>("home");
@@ -778,6 +779,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
         <PrepPage
           key={activeSheet?.title || "loading"}
           language={language}
+          level={learning.options.level}
           sheet={activeSheet}
           loading={preparing}
           error={prepError}
@@ -805,6 +807,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
       ) : page === "sheet" && activeSheet ? (
         <CheatSheet
           language={language}
+          level={learning.options.level}
           sheet={activeSheet}
           mine={activeSheet.situation ? [] : learning.book.cards
             .filter((card) => card.accepted && card.topic === activeSheet.topic && card.corrected &&
@@ -1194,7 +1197,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
               <PracticeAid
                 key={session.id}
                 goals={session.options?.goals}
-                phrases={chatSheet?.phrases}
+                phrases={chatSheet ? phrasesAtHand(chatSheet, learning.options.level) : undefined}
                 language={language}
                 sessionId={session.id}
                 client={client}

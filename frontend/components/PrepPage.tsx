@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, NotebookText } from "lucide-react";
-import { CHECKED_ON, type Sheet } from "../lib/prep";
-import type { Language, Phrase, PracticeMode } from "../lib/types";
+import { CHECKED_ON, phrasesFor, type Sheet } from "../lib/prep";
+import type { Language, Phrase, PracticeMode, PracticeOptions } from "../lib/types";
 import { PhraseList } from "./PhraseList";
 
 /** One minute of preparation before the rehearsal. */
 export function PrepPage({
   language,
+  level = "B1-B2",
   sheet,
   loading,
   error,
@@ -25,6 +26,7 @@ export function PrepPage({
   onBack,
 }: {
   language: Language;
+  level?: PracticeOptions["level"];
   sheet: Sheet | null;
   loading: boolean;
   error: string;
@@ -43,6 +45,7 @@ export function PrepPage({
   onBack: () => void;
 }) {
   const t = (zh: string, en: string) => (language === "en" ? en : zh);
+  const lines = sheet ? phrasesFor(sheet, level) : { first: [], more: [] };
   const [twist, setTwist] = useState(twistDefault);
   return (
     <main className="practice-home prep-page">
@@ -117,15 +120,40 @@ export function PrepPage({
             </section>
           )}
           <section className="prep-card">
-            <h2>{t("你会用到的句子", "Sentences you will need")}</h2>
+            <h2>
+              {level === "A1-A2"
+                ? t("先记住这几句", "Learn these first")
+                : level === "C1" && sheet.natural?.length
+                  ? t("更地道的说法", "Sound like a local")
+                  : t("你会用到的句子", "Sentences you will need")}
+            </h2>
             <PhraseList
               language={language}
-              lines={sheet.phrases}
+              lines={lines.first}
               speechReady={speechReady}
               onSpeak={onSpeak}
               onSave={onSave}
               isSaved={isSaved}
             />
+            {lines.more.length > 0 && (
+              <details className="more-phrases">
+                <summary>
+                  {level === "B1-B2"
+                    ? t("想说得更地道", "Sound like a local")
+                    : level === "C1"
+                      ? t("常规说法", "Standard phrases")
+                      : t("还有余力？再看几句", "Ready for more?")}
+                </summary>
+                <PhraseList
+                  language={language}
+                  lines={lines.more}
+                  speechReady={speechReady}
+                  onSpeak={onSpeak}
+                  onSave={onSave}
+                  isSaved={isSaved}
+                />
+              </details>
+            )}
           </section>
           <section className="prep-card">
             <h2>{t("对方可能会问你", "What they may ask you")}</h2>
