@@ -243,6 +243,7 @@ Back up any valuable database before a version upgrade.
 | `PARLONS_OPENAI_API_KEY` | Preferred server-side key name, supported by cloud network secrets; used only with mock mode disabled. Without either key, live-mode text chat uses canned demo replies. |
 | `OPENAI_API_KEY` | Legacy local configuration fallback. A nonblank `PARLONS_OPENAI_API_KEY` takes priority. The cloud secret configuration reserves the `OPENAI_` prefix. |
 | `OPENAI_MODEL` | Text model; default `gpt-4.1-mini`. |
+| `OPENAI_CHAT_MODEL` | Optional model for the conversation partner only; default `OPENAI_MODEL`. |
 | `ELEVENLABS_API_KEY` | Server-side key for real STT/TTS, ignored in mock mode. |
 | `ELEVENLABS_VOICE_ID` | Default TTS voice; the launcher supplies the project default when absent. |
 | `ELEVENLABS_VOICES_JSON` | Optional JSON object of voice aliases to `{name, voice_id}`; up to 61 custom entries. |

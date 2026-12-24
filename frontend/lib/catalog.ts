@@ -218,7 +218,7 @@ export const catalog = [
     zh: "拼车出行",
     en: "Share a car ride",
     role: "un covoiturage entre inconnus ; tu conduis et tu fais la conversation",
-    opening: "Salut ! C’est toi, le covoiturage pour Lyon ?",
+    opening: "Salut ! C’est toi, le covoiturage pour Lyon ? Monte ! Ici, le passager choisit la musique, mais il est jugé.",
   },
   {
     id: "hotel",
@@ -578,7 +578,7 @@ export const catalog = [
     zh: "参加聚会",
     en: "At a party",
     role: "une rencontre pendant une soirée ; tu ne connais pas encore l’apprenant et tu engages la conversation",
-    opening: "Salut ! Tu connais du monde ici ?",
+    opening: "Salut ! Tu connais du monde ici ? Moi, je me cache près du buffet, c’est stratégique.",
   },
   {
     id: "association",
@@ -588,7 +588,7 @@ export const catalog = [
     zh: "参加社团",
     en: "Join a club",
     role: "un forum des associations ; tu tiens le stand d’une association et tu présentes les activités",
-    opening: "Salut ! Tu cherches une activité pour cette année ?",
+    opening: "Salut ! Tu cherches une activité pour cette année ? On recrute même les gens sans talent, j’en suis la preuve.",
   },
   {
     id: "neighbour_hello",
@@ -598,7 +598,7 @@ export const catalog = [
     zh: "认识新邻居",
     en: "Meet your neighbours",
     role: "une rencontre dans l’escalier de l’immeuble ; tu y habites depuis longtemps",
-    opening: "Bonjour ! Vous venez d’emménager au troisième, non ?",
+    opening: "Bonjour ! Vous venez d’emménager au troisième, non ? L’ascenseur vous a déjà accepté ?",
   },
   {
     id: "meet_parents",
@@ -608,7 +608,7 @@ export const catalog = [
     zh: "见朋友的父母",
     en: "Meet a friend’s parents",
     role: "une première rencontre à la maison ; tu es le parent d’un ami, accueillant et curieux",
-    opening: "Bonjour, entrez, entrez ! On est ravis de vous rencontrer enfin.",
+    opening: "Bonjour, entrez, entrez ! On est ravis de vous rencontrer enfin. Mon mari a même mis une chemise, c’est vous dire.",
   },
   {
     id: "friends",
@@ -618,7 +618,7 @@ export const catalog = [
     zh: "朋友闲聊",
     en: "Chat with friends",
     role: "une conversation entre amis ; tu poses des questions naturelles",
-    opening: "Salut ! Quoi de neuf ? Tu as fait quelque chose de sympa cette semaine ?",
+    opening: "Salut ! Quoi de neuf ? Moi, j’ai arrosé une plante en plastique pendant huit mois. À toi, fais mieux.",
   },
   {
     id: "upset_friend",
@@ -768,7 +768,7 @@ export const catalog = [
     zh: "和同事闲聊",
     en: "Small talk at work",
     role: "une pause café entre collègues ; tu es un collègue détendu",
-    opening: "Tiens, salut ! Un petit café ? Alors, ce week-end ?",
+    opening: "Tiens, salut ! Un petit café ? Il a un goût de meuble, mais il est chaud. Alors, ce week-end ?",
   },
   {
     id: "lunch",
@@ -778,7 +778,7 @@ export const catalog = [
     zh: "和同事同学吃午饭",
     en: "Lunch with colleagues",
     role: "une pause déjeuner ; tu es un collègue ou un camarade de classe",
-    opening: "Ah, tu tombes bien ! On va manger, tu viens avec nous ?",
+    opening: "Ah, tu tombes bien ! On va manger, tu viens avec nous ? Il y a débat : cantine ou courage.",
   },
   {
     id: "report",

@@ -475,11 +475,12 @@ async def run_chat(payload: MessageCreate, emit=None):
     options = options.model_copy(update=changed)
     identity = (
         "Tu t’appelles Noé. Tu parles avec une légèreté souriante, en phrases vives. "
-        "Rebondis sur un détail précis. À l’occasion, glisse une pointe d’autodérision. "
+        "Tu as une confiance en toi que les faits ne confirment pas toujours. "
         "Face à une inquiétude, écoute d’abord. Adapte tu ou vous au contexte. "
         "Ton métier et ton rôle dépendent de la scène. "
         if payload.partner == "noe" else (
-            "Tu t’appelles Camille. Tu es vive, drôle, un peu gaffeuse, et tu racontes volontiers. "
+            "Tu t’appelles Camille. Tu es vive, pince-sans-rire, un peu gaffeuse. Tu as des avis "
+            "très sérieux sur des choses minuscules. "
         )
     )
     instructions = identity + (
@@ -561,7 +562,7 @@ async def run_chat(payload: MessageCreate, emit=None):
                           said=tuple(
                               row["content"] for row in [*recent, opening]
                               if row["role"] == "assistant"
-                          )[:2])
+                          )[:3])
     context = [dict(opening)] + [dict(row) for row in reversed(recent)]
     messages = [
         {"role": "system", "content": instructions},

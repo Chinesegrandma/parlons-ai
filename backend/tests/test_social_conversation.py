@@ -103,7 +103,8 @@ def test_a_host_shares_then_picks_up_the_learners_story(api, transport):
     closings = closing_messages(api, transport, "dinner_guest", 5)
     assert all(SOCIAL.strip() in text for text in closings)
     assert [beat for beat in beats if beat in closings[0]] == [beats[0]]
-    assert "si l’apprenant vient de raconter" in closings[1]
+    assert "ne parle QUE de ce qu’il vient de dire" in closings[1]
+    assert not any(beat in closings[1] for beat in beats)
     assert beats[1] in closings[2] and beats[2] in closings[4]
 
 
@@ -137,13 +138,46 @@ def test_every_scene_has_its_own_rhythm_and_challenges_keep_their_rules(api, tra
     assert sum(map(len, groups)) == len(scenes)
 
 
-def test_replies_do_not_all_open_or_end_alike():
+def test_replies_do_not_all_open_alike_and_leave_room_between_questions():
     from app.rhythm import rhythm
 
-    def closing(topic, *said):
-        return rhythm(topic, 2, True, True, "B1-B2", "x", said)
+    def closing(topic, turn, *said):
+        return rhythm(topic, turn, True, True, "B1-B2", "x", said)
 
-    assert "AUCUNE question" in closing("apero", "Ah, super ! Et toi ?", "Tu bois quoi ?")
-    assert "AUCUNE question" not in closing("apero", "Ah, super.", "Tu bois quoi ?")
-    assert "« Ah »" in closing("apero", "Ah, super.") and "« Ah »" in closing("caf", "Ah, bon ?")
-    assert "AUCUNE question" not in closing("caf", "Votre nom ?", "Le bail ?")
+    assert "AUCUNE question" in closing("apero", 1, "Ah, super ! Et toi ?")
+    assert "AUCUNE question" not in closing("apero", 2, "Ah, super ! Et toi ?")
+    assert "« Ah »" in closing("apero", 1, "Ah, super.") and "« Ah »" in closing("caf", 1, "Ah.")
+    assert "AUCUNE question" in closing("market", 3, "Combien ?", "Des pommes ?")
+    assert "AUCUNE question" not in closing("caf", 3, "Votre nom ?", "Le bail ?")
+
+
+def test_a_running_joke_rests_and_only_the_partner_uses_the_chat_model(
+    api, session, transport, monkeypatch
+):
+    from app.rhythm import rhythm
+
+    worn = rhythm("daily", 2, True, True, "B1-B2", "x", ("Bon.", "Gérard me juge."))
+    assert "ne mentionne pas Gérard" in worn
+    monkeypatch.setenv("OPENAI_CHAT_MODEL", "lively")
+    models = {}
+
+    def scene(request):
+        models["scene"] = json.loads(request.content)["model"]
+        return providers.mock_response(request)
+
+    def check(request):
+        models["check"] = json.loads(request.content)["model"]
+        return providers.mock_response(request)
+
+    transport(scene, check)
+    assert api.post("/chat", json={"session_id": session, "message": "Oui."}).status_code == 200
+    assert models["scene"] == "lively" and models["check"] != "lively"
+
+
+def test_every_reply_is_reminded_of_the_register_of_the_scene():
+    from app.rhythm import rhythm
+
+    for topic, rule in (("hairdresser", "vouvoie-le"), ("friends", "tutoie-le")):
+        assert rule in rhythm(topic, 1, True, True, "B1-B2", "x")
+    own = rhythm("friends", 1, False, True, "B1-B2", "x")
+    assert "vouvoie-le" not in own and "tutoie-le" not in own

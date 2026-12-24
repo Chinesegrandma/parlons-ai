@@ -361,6 +361,13 @@ def reply_prefix(raw: str) -> tuple[str, bool]:
     return text[:1200], bool(match.group(2)) and len(text) <= 1200
 
 
+def chat_model() -> str:
+    """The partner alone may use a livelier model; corrections and tools keep OPENAI_MODEL."""
+    return (
+        os.getenv("OPENAI_CHAT_MODEL", "").strip() or os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+    )
+
+
 async def tutor_reply_stream(app, messages, emit) -> tuple[TutorReply, bool]:
     if mock_enabled():
         result = await tutor_reply(app, messages)
@@ -377,9 +384,9 @@ async def tutor_reply_stream(app, messages, emit) -> tuple[TutorReply, bool]:
         async with provider_http(app) as http:
             client = AsyncOpenAI(api_key=configured_openai_key(), http_client=http, max_retries=0)
             stream = await client.chat.completions.create(
-                model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+                model=chat_model(),
                 messages=messages, response_format={"type": "json_object"},
-                temperature=0.6, max_completion_tokens=1600, timeout=25, stream=True,
+                temperature=0.9, max_completion_tokens=1600, timeout=25, stream=True,
             )
             async with stream:
                 async for chunk in stream:
@@ -438,10 +445,10 @@ async def tutor_reply(app, messages: list[dict]) -> TutorReply:
             max_retries=0,
         )
         result = await client.chat.completions.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+            model=chat_model(),
             messages=messages,
             response_format={"type": "json_object"},
-            temperature=0.6,
+            temperature=0.9,
             max_completion_tokens=1600,
             timeout=25,
         )
