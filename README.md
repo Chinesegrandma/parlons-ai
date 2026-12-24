@@ -26,6 +26,9 @@ tests, builds, or the included offline evaluations.**
   sentences and review depth (A1-A2: at most three corrections; C1: also more idiomatic wording).
   The preparation page orders its sentences by level, and beginners get slow playback and a 4 s
   pause until they choose otherwise.
+- In guided practice each message is corrected by its own request, parallel to the partner's reply
+  (two AI calls a turn). It must return the whole corrected sentence, so silence is retried
+  instead of passing for "no mistake"; words said in English or Chinese are put into French.
 - Turn corrections are completed, not dropped: the server compares both sentences itself and asks
   the AI only for explanations that are missing. A sentence that could not be checked says so.
 - "My sentences" holds mistakes and saved phrases together, one thing to recall per card: a chunk

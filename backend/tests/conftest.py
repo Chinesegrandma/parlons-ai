@@ -46,7 +46,13 @@ def session(api):
 
 @pytest.fixture
 def transport():
-    def set_handler(handler):
-        main.app.state.provider_transport = httpx.MockTransport(handler)
+    def set_handler(handler, corrections=providers.mock_response):
+        """Each guided turn also checks the message; that request goes to corrections."""
+
+        def route(request):
+            checks = b"CORRECT_MESSAGE. " in request.content
+            return (corrections if checks else handler)(request)
+
+        main.app.state.provider_transport = httpx.MockTransport(route)
 
     return set_handler

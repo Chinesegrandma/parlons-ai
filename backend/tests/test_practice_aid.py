@@ -64,7 +64,7 @@ def test_category_is_retained_and_unknown_category_is_not_fatal(api, session, tr
         })
         return httpx.Response(200, json=body)
 
-    transport(handler)
+    transport(handler, handler)
     result = api.post(
         "/chat", json={"session_id": session, "message": "Je voudrais une café."}
     )

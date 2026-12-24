@@ -75,7 +75,7 @@ def test_english_feedback_repairs_french_without_translating_reply(api, session,
         )
         return httpx.Response(200, json=body)
 
-    transport(handler)
+    transport(handler, handler)
     result = api.post(
         "/chat", json={"session_id": session, "message": "Je voudrais une café.", "language": "en"}
     )
@@ -88,8 +88,9 @@ def test_english_feedback_repairs_french_without_translating_reply(api, session,
         == "Use un café: café is a masculine noun."
     )
     assert result.json()["review_prompt"] == ""
-    assert len(seen) == 2
-    assert "LANGUAGE CONTRACT" in seen[0]["messages"][0]["content"]
+    assert len(seen) == 3
+    checks = [m for m in seen if "CORRECT_MESSAGE" in m["messages"][0]["content"]]
+    assert "review_prompt in English" in checks[0]["messages"][0]["content"]
     stored = api.get(f"/sessions/{session}").json()["messages"][-1]
     assert stored["correction"] == result.json()["correction"]
 
@@ -137,12 +138,12 @@ def test_failed_language_repair_is_bounded_and_does_not_store_french_feedback(
         body["choices"][0]["message"]["content"] = json.dumps(feedback)
         return httpx.Response(200, json=body)
 
-    transport(handler)
+    transport(handler, handler)
     response = api.post(
         "/chat", json={"session_id": session, "message": "Une café", "language": "en"}
     )
     assert response.status_code == 502
-    assert len(requests) == 2
+    assert len(requests) == 3  # Scene, correction, one translation.
     assert len(api.get(f"/sessions/{session}").json()["messages"]) == 1
 
 
@@ -162,7 +163,7 @@ def test_conversation_mode_does_not_translate_hidden_feedback(api, session, tran
         )
         return httpx.Response(200, json=body)
 
-    transport(handler)
+    transport(handler, handler)
     response = api.post(
         "/chat",
         json={

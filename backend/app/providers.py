@@ -145,6 +145,17 @@ def mock_response(request: httpx.Request) -> httpx.Response:
                     ],
                 },
             )
+        if "CORRECT_MESSAGE" in payload.get("messages", [{}])[0].get("content", ""):
+            message = json.loads(payload["messages"][-1]["content"])["message"]
+            return httpx.Response(200, json={
+                "id": "mock-correction", "object": "chat.completion", "created": 0,
+                "model": "mock", "choices": [{
+                    "index": 0, "finish_reason": "stop",
+                    "message": {"role": "assistant", "content": json.dumps(
+                        {"corrected_text": message, "correction_details": []}
+                    )},
+                }],
+            })
         if "SESSION_REVIEW" in payload.get("messages", [{}])[0].get("content", ""):
             return httpx.Response(
                 200,
@@ -285,7 +296,7 @@ class CorrectionDetail(CategorizedMistake):
 class TutorReply(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     reply: str = Field(min_length=1, max_length=1200)
-    correction: str = Field(max_length=2000)
+    correction: str = Field(default="", max_length=2000)
     corrected_text: str = Field(default="", max_length=1200)
     review_prompt: str = Field(default="", max_length=500)
     correction_source: str = Field(default="", max_length=2000)
@@ -357,8 +368,7 @@ async def tutor_reply_stream(app, messages, emit) -> tuple[TutorReply, bool]:
         await emit("reply", result.reply)
         return result, False
     messages = [*messages, {"role": "system", "content":
-        'Output the JSON key "reply" FIRST, then every other required field. '
-        'Finish the reply string before generating any correction fields.'}]
+        'Output the JSON key "reply" FIRST.'}]
     raw = ""
     last = ""
     announced = False
@@ -1084,6 +1094,32 @@ async def suggest_answer(app, context, mode, text, language, level) -> Expressio
 
 class AIUnavailable(RuntimeError):
     """Live mode without a text key: there is nothing honest to return."""
+
+
+async def correct_message(app, instructions: str, message: str, partner_said: str) -> TutorReply:
+    async with provider_http(app) as http:
+        client = AsyncOpenAI(
+            api_key="mock-not-a-secret" if mock_enabled() else configured_openai_key(),
+            http_client=http,
+            max_retries=0,
+        )
+        result = await client.chat.completions.create(
+            model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+            messages=[
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": json.dumps(
+                    {"partner_said": partner_said, "message": message}, ensure_ascii=False
+                )},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0,
+            max_completion_tokens=2000,
+            timeout=25,
+        )
+    data = json.loads(result.choices[0].message.content or "")
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object")
+    return parse_tutor_reply(json.dumps({**data, "reply": message[:1200]}))
 
 
 async def structured(app, model, instructions: str, data: dict, max_tokens: int = 1400):

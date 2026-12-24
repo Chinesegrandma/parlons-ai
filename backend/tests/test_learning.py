@@ -29,7 +29,7 @@ def test_preferences_persist_and_reach_provider(api, transport):
         )
         return httpx.Response(200, json=data)
 
-    transport(handler)
+    transport(handler, handler)
     options = {
         "scene": "Project update",
         "situation": "Meeting with a manager",

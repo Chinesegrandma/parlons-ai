@@ -31,22 +31,17 @@ def test_mock_stream_saves_turn_and_emits_reply_before_feedback(api, session):
 
 
 def test_stream_preserves_spoken_reply_when_feedback_cannot_be_validated(api, session, monkeypatch):
-    async def invalid_feedback(_app, _messages, emit):
-        await emit("delta", "Bonjour !")
-        await emit("reply", "Bonjour !")
-        return providers.TutorReply(reply="Bonjour !", correction=""), True
-
-    async def still_broken(_app, _messages):
+    async def broken(*_args):
         raise ValueError("invalid")
 
-    monkeypatch.setattr(providers, "tutor_reply_stream", invalid_feedback)
-    monkeypatch.setattr(providers, "tutor_reply", still_broken)
+    monkeypatch.setattr(providers, "correct_message", broken)
     response = api.post("/chat?stream=true", json={"session_id": session, "message": "Bonjour"})
-    result = events(response)[-1]["value"]
-    assert result["reply"] == "Bonjour !"
+    received = events(response)
+    spoken, result = received[1]["value"], received[-1]["value"]
+    assert result["reply"] == spoken
     assert result["feedback_pending_failed"] is True
     assert result["correction"] == ""
-    assert result["session"]["messages"][-1]["content"] == "Bonjour !"
+    assert result["session"]["messages"][-1]["content"] == spoken
 
 
 def test_realtime_token_and_transcript_session_ownership(api, session, monkeypatch):

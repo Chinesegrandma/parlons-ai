@@ -46,16 +46,13 @@ class PracticeOptions(BaseModel):
             + " La situation choisie prime sur le sujet général. "
             "Le persona patient attend et reformule ; realistic reste concis et naturel ; "
             "challenging demande des précisions sans être agressif. "
-            "Priorité fluency : ne relève que les erreurs qui gênent le sens ; grammar : "
-            "explique toutes les erreurs grammaticales corrigées ; natural : privilégie "
-            "collocations et registre. "
             "Reste dans la situation choisie et avance vers les objectifs sans donner toutes "
             "les réponses. Si review_targets existe, crée un NOUVEAU contexte invitant à "
             "réutiliser une expression ; ne récite pas simplement la réponse. "
             "S’il y en a plusieurs, amène-les une par une au fil de la scène, sans les citer "
             "ni les demander mot pour mot, puis termine naturellement. "
-            "Explique dans explanation_language. Continue le jeu de rôle dans reply ; "
-            "place les explications uniquement dans correction. Ne déclare pas un objectif "
+            "Continue le jeu de rôle dans reply. "
+            "Ne déclare pas un objectif "
             "acquis ni une prononciation correcte sur la seule base du texte."
         )
 

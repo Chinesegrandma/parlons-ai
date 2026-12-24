@@ -33,75 +33,87 @@ def corrected():
 
 
 def test_all_errors_are_numbered_persisted_and_bound_to_the_learner(api, session, transport):
-    calls = []
+    calls, checks = [], []
 
     def handler(request):
         calls.append(json.loads(request.content))
+        return providers.mock_response(request)
+
+    def corrections(request):
+        checks.append(json.loads(request.content))
         return response(request, corrected())
 
-    transport(handler)
+    transport(handler, corrections)
     reply = api.post("/chat", json={"session_id": session, "message": SOURCE})
     assert reply.status_code == 200
     assert reply.json()["correction_details"] == DETAILS
     assert "1. utilise" in reply.json()["correction"]
     assert "\n2. pluie" in reply.json()["correction"]
-    assert len(calls) == 1
-    assert "CHAQUE erreur" in calls[0]["messages"][0]["content"]
+    assert len(calls) == len(checks) == 1
+    assert "corrected_text" not in json.dumps(calls)  # The partner only plays the scene.
     history = api.get(f"/sessions/{session}").json()["messages"]
     assert history[-1]["correction_details"] == DETAILS
     assert history[-1]["feedback_for"] == history[-2]["id"]
+    assert json.loads(checks[0]["messages"][-1]["content"]) == {
+        "partner_said": history[0]["content"], "message": SOURCE,
+    }
 
 
-def test_previous_turn_correction_is_repaired_once_not_attached_to_confirmation(
-    api, session, transport
-):
-    replies = [corrected(), corrected(), {"reply": "À toi !", "correction": ""}]
+def test_silence_is_not_a_verdict(api, session, transport):
+    """Seen live: a message full of mistakes came back with empty feedback and looked correct."""
+    message = "Je voudrais un groupe qui peut prendre mon visage plus petit."
+    fixed = "Je voudrais une coupe qui peut rendre mon visage plus petit."
+    details = [
+        {"original": "un groupe", "suggestion": "une coupe", "explanation": "理发说 une coupe。"},
+        {"original": "prendre", "suggestion": "rendre", "explanation": "使变得用 rendre。"},
+    ]
+    answers = [{"corrected_text": ""}, {"corrected_text": fixed, "correction_details": details}]
+    transport(providers.mock_response, lambda request: response(request, answers.pop(0)))
+    result = api.post("/chat", json={"session_id": session, "message": message}).json()
+    assert result["corrected_text"] == fixed and result["correction_details"] == details
+    assert not answers
+
+
+def test_words_from_another_language_become_french(api, session, transport):
+    message = "Euh, non, pas le mesh. I want it to cover my face a little bit."
+    fixed = "Non, pas de mèches. Je veux qu'elle couvre un peu mon visage."
+
+    def corrections(request):
+        return response(request, {"corrected_text": fixed, "correction_details": []})
+
+    transport(providers.mock_response, corrections)
+    result = api.post("/chat", json={"session_id": session, "message": message}).json()
+    assert result["corrected_text"] == fixed
+    assert result["correction_details"]
+
+
+@pytest.mark.parametrize("text", ["Euh, j'aime le café.", "J’aime, euh, le café !"])
+def test_hesitations_and_apostrophes_are_not_mistakes(api, session, transport, text):
+    fixed = "J’aime le café." if "'" in text else "J'aime le café."
+    transport(providers.mock_response, lambda request: response(request, {"corrected_text": fixed}))
+    result = api.post("/chat", json={"session_id": session, "message": text}).json()
+    assert not result["corrected_text"] and not result["correction_details"]
+
+
+def test_unchecked_message_is_reported_after_one_retry(api, session, transport):
     calls = []
 
-    def handler(request):
-        calls.append(json.loads(request.content))
-        return response(request, replies.pop(0))
-
-    transport(handler)
-    assert api.post("/chat", json={"session_id": session, "message": SOURCE}).status_code == 200
-    result = api.post("/chat", json={"session_id": session, "message": "oui exactement"})
-    assert result.status_code == 200
-    assert not result.json()["corrected_text"]
-    assert not result.json()["correction_details"]
-    assert len(calls) == 3
-    assert "FEEDBACK_REPAIR" in calls[-1]["messages"][-1]["content"]
-
-
-@pytest.mark.parametrize("failure", ["source", "legacy_repeat"])
-def test_invalid_feedback_retry_is_bounded_and_not_persisted(api, session, transport, failure):
-    transport(lambda request: response(request, corrected()))
-    assert api.post("/chat", json={"session_id": session, "message": SOURCE}).status_code == 200
-    calls = []
-    data = corrected()
-    message = SOURCE
-    if failure == "source":
-        data["correction_source"] = "Un ancien message."
-    else:
-        data.pop("correction_source")
-        data.pop("correction_details")
-        message = "oui exactement"
-
-    def handler(request):
+    def corrections(request):
         calls.append(request)
-        return response(request, data)
+        return response(request, {"corrected_text": ""})
 
-    transport(handler)
-    result = api.post("/chat", json={"session_id": session, "message": message})
+    transport(providers.mock_response, corrections)
+    result = api.post("/chat", json={"session_id": session, "message": SOURCE})
     assert result.status_code == 502
     assert len(calls) == 2
-    assert len(api.get(f"/sessions/{session}").json()["messages"]) == 3
+    assert len(api.get(f"/sessions/{session}").json()["messages"]) == 1
 
 
 def test_two_current_utterances_can_legitimately_have_the_same_corrected_version(
     api, session, transport
 ):
     data = corrected()
-    transport(lambda request: response(request, data))
+    transport(providers.mock_response, lambda request: response(request, data))
     assert api.post("/chat", json={"session_id": session, "message": SOURCE}).status_code == 200
     data = {
         **corrected(),
@@ -211,9 +223,9 @@ def test_missing_error_list_never_hides_the_correction(api, session, transport):
         data.pop("correction_source")
         return response(request, data)
 
-    transport(handler)
+    transport(handler, handler)
     assert api.post("/chat", json={"session_id": session, "message": SOURCE}).status_code == 200
-    assert len(calls) == 2  # The explanation request is unusable here; the errors still show.
+    assert len(calls) == 3  # The explanation request is unusable here; the errors still show.
     stored = api.get(f"/sessions/{session}").json()["messages"][-1]
     assert [(item["original"], item["suggestion"]) for item in stored["correction_details"]] == [
         (item["original"], item["suggestion"]) for item in DETAILS
@@ -240,7 +252,7 @@ def test_english_localization_must_preserve_every_error(api, session, transport,
             )
         return response(request, corrected())
 
-    transport(handler)
+    transport(handler, handler)
     result = api.post("/chat", json={"session_id": session, "message": SOURCE, "language": "en"})
     assert result.status_code == (502 if drop_detail else 200)
     if not drop_detail:
@@ -273,11 +285,11 @@ def test_gaps_in_the_error_list_are_completed_not_dropped(api, session, transpor
                 "correction_source": source, "correction_details": details,
             })
 
-        transport(handler)
+        transport(handler, handler)
         new = api.post("/sessions", json={"topic": "caf"}).json()["id"]
         result = api.post("/chat", json={"session_id": new, "message": message}).json()
         assert result["corrected_text"] == fixed
-        assert len(calls) == 2
+        assert len(calls) == 3
         found = {(item["original"], item["suggestion"]) for item in result["correction_details"]}
         assert ("que il", "qu'il") in found and len(found) == 2
 
@@ -290,7 +302,7 @@ def test_correction_survives_when_even_its_explanation_fails(api, session, trans
             "reply": "Bien.", "correction": "", "corrected_text": "Je voudrais un café.",
         })
 
-    transport(handler)
+    transport(handler, handler)
     result = api.post(
         "/chat", json={"session_id": session, "message": "Je voudrais une café."}
     ).json()
@@ -300,7 +312,7 @@ def test_correction_survives_when_even_its_explanation_fails(api, session, trans
 
 def test_unchanged_sentence_is_never_shown_as_a_mistake(api, session, transport):
     text = "Je voudrais un café."
-    transport(lambda request: response(request, {
+    transport(providers.mock_response, lambda request: response(request, {
         "reply": "Bien.", "correction": "", "corrected_text": text, "review_prompt": "再说",
     }))
     result = api.post("/chat", json={"session_id": session, "message": text}).json()
