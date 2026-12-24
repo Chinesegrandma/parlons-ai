@@ -7,11 +7,12 @@ from app import providers
 
 
 def test_persona_opening_is_stored_once_and_sent_in_context(api, transport):
-    session = api.post("/sessions", json={"topic": "daily"}).json()
+    session = api.post("/sessions", json={"topic": "cafe"}).json()
     for _ in range(3):
         history = api.get(f"/sessions/{session['id']}").json()["messages"]
         assert len(history) == 1
-        assert history[0]["content"].count("Camille") == 1
+        assert "assistante de français" not in history[0]["content"]
+        assert "sers" in history[0]["content"]
     seen = []
 
     def handler(request):
@@ -23,24 +24,8 @@ def test_persona_opening_is_stored_once_and_sent_in_context(api, transport):
         api.post("/chat", json={"session_id": session["id"], "message": "Bonjour"}).status_code
         == 200
     )
-    assert "Camille" in seen[0]["messages"][1]["content"]
-    assert "ne la répète pas" in seen[0]["messages"][0]["content"]
-
-
-def test_scenes_open_in_character_without_the_assistant_introduction(api, transport):
-    seen = []
-
-    def handler(request):
-        seen.append(json.loads(request.content))
-        return providers.mock_response(request)
-
-    transport(handler)
-    session = api.post("/sessions", json={"topic": "bank_card"}).json()
-    assert "Camille" not in session["messages"][0]["content"]
-    api.post("/chat", json={"session_id": session["id"], "message": "Bonjour"})
-    prompt = seen[0]["messages"][0]["content"]
-    assert "conseiller bancaire" in prompt and "Vouvoie" in prompt
-    assert "Camille" not in prompt
+    assert "sers" in seen[0]["messages"][1]["content"]
+    assert "Camille" in seen[0]["messages"][0]["content"]
 
 
 @pytest.mark.parametrize(
@@ -77,6 +62,14 @@ def test_english_feedback_repairs_french_without_translating_reply(api, session,
                 "reply": "Et avec ça ?",
                 "correction": "Le nom café est masculin. Il faut utiliser un café.",
                 "corrected_text": "Je voudrais un café.",
+                "correction_source": "Je voudrais une café.",
+                "correction_details": [
+                    {
+                        "original": "une",
+                        "suggestion": "un",
+                        "explanation": "Le nom café est masculin.",
+                    }
+                ],
                 "review_prompt": "",
             }
         )
@@ -89,7 +82,11 @@ def test_english_feedback_repairs_french_without_translating_reply(api, session,
     assert result.status_code == 200
     assert result.json()["reply"] == "Et avec ça ?"
     assert result.json()["corrected_text"] == "Je voudrais un café."
-    assert result.json()["correction"] == "Use un café: café is a masculine noun."
+    assert result.json()["correction"] == "1. une → un : Use un café: café is a masculine noun."
+    assert (
+        result.json()["correction_details"][0]["explanation"]
+        == "Use un café: café is a masculine noun."
+    )
     assert result.json()["review_prompt"] == ""
     assert len(seen) == 2
     assert "LANGUAGE CONTRACT" in seen[0]["messages"][0]["content"]
@@ -125,7 +122,18 @@ def test_failed_language_repair_is_bounded_and_does_not_store_french_feedback(
         body = providers.mock_response(request).json()
         feedback = {"correction": "Le nom café est masculin.", "review_prompt": ""}
         if "LOCALIZE_FEEDBACK" not in payload["messages"][0]["content"]:
-            feedback.update(reply="Et avec ça ?", corrected_text="Un café.")
+            feedback.update(
+                reply="Et avec ça ?",
+                corrected_text="Un café.",
+                correction_source="Une café",
+                correction_details=[
+                    {
+                        "original": "Une",
+                        "suggestion": "Un",
+                        "explanation": "Le nom café est masculin.",
+                    }
+                ],
+            )
         body["choices"][0]["message"]["content"] = json.dumps(feedback)
         return httpx.Response(200, json=body)
 
@@ -167,3 +175,41 @@ def test_conversation_mode_does_not_translate_hidden_feedback(api, session, tran
     assert response.status_code == 200
     assert not response.json()["correction"]
     assert len(requests) == 1
+
+
+def test_noe_switch_preserves_history_and_routes_to_selected_voice(api, transport):
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return providers.mock_response(request)
+
+    transport(handler)
+    session = api.post("/sessions", json={"topic": "cafe", "options": {"partner": "noe"}}).json()
+    assert session["messages"][0]["partner"] == "noe"
+    for partner in ("noe", "camille"):
+        response = api.post("/chat", json={
+            "session_id": session["id"], "message": "Bonjour", "partner": partner,
+        })
+        assert response.status_code == 200
+        prompt = json.loads(requests[-1].content)["messages"][0]["content"]
+        assert ("Tu t’appelles Noé" in prompt) == (partner == "noe")
+    history = api.get(f"/sessions/{session['id']}").json()["messages"]
+    assert [m["partner"] for m in history if m["role"] == "assistant"] == ["noe", "noe", "camille"]
+    assert api.post("/speech/synthesize", json={"voice": "noe", "text": "Bonjour"}).is_success
+    assert requests[-1].url.path.endswith("/vCsptCe91UKbZe2sIB2T")
+
+
+def test_partner_greetings_survive_reload_and_retries(api):
+    import uuid
+
+    session = api.post("/sessions", json={"topic": "cafe"}).json()
+    path = f"/sessions/{session['id']}"
+    for partner in ("noe", "camille", "noe"):
+        switch = {"partner": partner, "switch_id": str(uuid.uuid4())}
+        first = api.post(path + "/partner", json=switch)
+        assert first.is_success
+        assert api.post(path + "/partner", json=switch).json() == first.json()
+        assert first.json()["partner"] == partner
+    history = api.get(path).json()["messages"]
+    assert [m["partner"] for m in history] == ["camille", "noe", "camille", "noe"]

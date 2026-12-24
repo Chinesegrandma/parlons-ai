@@ -1,4 +1,4 @@
-/* Preparation, cheat sheet, debrief, in-chat help and the review dialog. */
+/* Preparation, cheat sheet, debrief and the phrases kept at hand during a scene. */
 .parlons-app .home-card,
 .parlons-app .prep-card {
   position: relative;
@@ -78,25 +78,15 @@
   justify-content: center;
   gap: 7px;
 }
-.home-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-.parlons-app .custom-practice {
-  margin: 18px 0;
-}
 .parlons-app .prep-page,
 .parlons-app .cheat-sheet,
-.parlons-app .debrief-page,
-.parlons-app .history-page {
+.parlons-app .debrief-page {
   max-width: 760px;
   padding-top: 28px;
 }
 .prep-page h1,
 .cheat-sheet h1,
-.debrief-page h1,
-.history-page h1 {
+.debrief-page h1 {
   font-size: 30px;
   font-weight: 500;
   line-height: 1.35;
@@ -232,9 +222,7 @@
 .prep-start .primary-action {
   flex: 1;
 }
-.debrief-page textarea,
-.scene-aid-panel input,
-.delete-account input {
+.debrief-page textarea {
   display: block;
   width: 100%;
   margin: 8px 0 14px;
@@ -265,185 +253,6 @@
   padding: 12px;
 }
 
-/* Conversation: the page fits the screen and only the messages scroll. */
-.parlons-app .conversation-page {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100dvh - 76px);
-}
-.parlons-app .conversation-page > * {
-  flex: none;
-}
-.parlons-app .conversation-page > .focused-chat {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-}
-.parlons-app .focused-chat > * {
-  flex: none;
-}
-.parlons-app .focused-chat .conversation {
-  flex: 1 0 auto;
-  /* Its messages never make the page taller; it takes the room that is left. */
-  contain: size;
-  height: auto;
-  max-height: none;
-  min-height: 150px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.parlons-app .focused-chat .conversation > * {
-  flex-shrink: 0;
-}
-.conversation-page.started .assistant-identity,
-.conversation-page.started .mode-description,
-.conversation-page.started .chat-heading .eyebrow,
-.conversation-page.started .practice-footnote {
-  display: none;
-}
-.parlons-app .started .chat-heading h1 {
-  font-size: 21px;
-}
-.chat-partner {
-  color: var(--sage-muted);
-  font-size: 12px;
-}
-.partner-mark {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--sage-deep);
-  color: #fff;
-  font-size: 11px;
-}
-.parlons-app .correction-peek {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 8px;
-  padding: 8px 14px;
-  text-align: left;
-  border: 1px solid #ecd9c2;
-  border-radius: 16px;
-  background: #fff5e4;
-  color: #513923;
-}
-.correction-peek span {
-  flex: none;
-  font-size: 12px;
-}
-.correction-peek strong {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: 500;
-}
-.correction-peek svg {
-  flex: none;
-  transform: rotate(180deg);
-}
-.scene-aids {
-  display: flex;
-  flex-direction: column;
-  padding-top: 8px;
-}
-.scene-aid-tabs {
-  display: flex;
-  gap: 8px;
-}
-.scene-aid-tabs button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: 1;
-  padding: 0 10px;
-  border: 1px solid var(--sage-border);
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--sage-ink);
-  font-size: 13px;
-  white-space: nowrap;
-}
-.scene-aid-tabs button[aria-expanded="true"] {
-  background: #fff;
-}
-.scene-aid-tabs .rescue-button,
-.scene-aid-tabs .rescue-button[aria-expanded="true"] {
-  background: var(--sage-peach);
-  color: #513923;
-  font-weight: 600;
-}
-.scene-aid-panel {
-  position: relative;
-  order: -1;
-  max-height: 38dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin-bottom: 8px;
-  padding: 16px 18px;
-  border-radius: 22px;
-  border: 1px solid var(--sage-border);
-  background: #fbfcf8;
-  box-shadow: var(--sage-shadow);
-}
-.scene-aid-panel label {
-  font-size: 14px;
-  display: block;
-  padding-right: 34px;
-}
-.scene-aid-panel label input {
-  width: calc(100% + 34px);
-}
-.scene-aid-panel h3 {
-  font-size: 14px;
-  margin: 18px 0 0;
-}
-.parlons-app .close-aid {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: none;
-}
-.aid-goals {
-  list-style: none;
-  margin: 0 0 8px;
-  padding: 0 36px 0 0;
-}
-.aid-goals button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  border: 0;
-  background: none;
-  text-align: left;
-  font-size: 15px;
-}
-.aid-goals button > span {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid #a9bba0;
-  font-size: 12px;
-}
-.aid-goals button[aria-pressed="true"] > span {
-  background: var(--sage-deep);
-  color: #fff;
-}
 .parlons-app .stuck-hint {
   background: #fff5e4;
   color: #513923;
@@ -452,168 +261,43 @@
   margin: 0 0 8px;
   font-size: 14px;
 }
-.review-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: #1b2f2799;
+.aid-goals ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+  line-height: 1.6;
+  font-size: 13px;
 }
-.parlons-app .review-backdrop .session-review {
-  width: 100%;
-  max-width: 680px;
-  max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin: 0;
-  background: #fbfaf4;
+.aid-goals strong {
+  font-size: 13px;
 }
-.parlons-app .session-review:focus {
-  outline: none;
+.practice-aid .phrase-list p {
+  font-size: 16px;
 }
-.session-review > header {
-  position: sticky;
-  top: -27px;
-  z-index: 1;
-  margin: -27px -27px 0;
-  padding: 16px 27px 8px;
-  background: #fbfaf4;
-}
-.review-correction .prep-buttons {
-  display: flex;
-  gap: 10px;
+.practice-aid .phrase-list li {
+  padding: 6px 0;
 }
 @media (max-width: 700px) {
   .level-choices {
     grid-template-columns: 1fr;
   }
-  .parlons-app .category-card {
-    min-height: 0;
-    padding: 16px;
-  }
-  .parlons-app .category-card h2 {
-    font-size: 18px;
-    margin: 12px 0 4px;
-  }
-  .parlons-app .category-card p {
-    margin: 0;
-    font-size: 12px;
-  }
-  .category-card .category-footer {
-    display: none;
-  }
-  .parlons-app .conversation-page {
-    min-height: calc(100dvh - 64px);
-    padding-top: 12px;
-  }
-  .parlons-app .chat-heading {
-    margin-bottom: 8px;
-  }
-  .parlons-app .assistant-identity {
-    margin: 4px 0 10px;
-  }
-  .parlons-app .mode-description {
-    margin: 8px 0;
-  }
-  .parlons-app .focused-chat .composerarea {
-    padding-top: 8px;
-  }
-  .parlons-app .focused-chat .composer-hint,
-  .conversation-page .practice-footnote {
-    display: none;
-  }
-  .conversation-page.started .mode-switch button {
-    min-height: 44px;
-    padding-block: 0;
-  }
-  .review-backdrop {
-    align-items: flex-end;
-    padding: 24px 0 0;
-  }
-  .parlons-app .review-backdrop .session-review {
-    border-radius: 24px 24px 0 0;
-    padding-bottom: max(27px, env(safe-area-inset-bottom));
-  }
-  .scene-aid-panel .phrase-list li {
-    flex-wrap: wrap;
-  }
-  .scene-aid-panel .phrase-list li > div:first-child {
-    flex: 1 1 100%;
+  .parlons-app .home-card,
+  .parlons-app .prep-card {
+    padding: 18px;
+    margin: 14px 0;
   }
 }
-/* While help is open, it takes the room of the messages instead of covering the composer. */
-.focused-chat:has(.scene-aid-panel) .correction-peek {
-  display: none;
-}
-.parlons-app .focused-chat:has(.scene-aid-panel) .conversation {
-  min-height: 56px;
-}
-.parlons-app .focused-chat:has(.scene-aid-panel) .scene-aid-panel {
-  max-height: min(34dvh, 340px);
-}
-.parlons-app .session-review .review-correction .prep-buttons {
-  flex-direction: row;
-  margin-top: 8px;
-}
-.history-page small {
-  display: block;
-  margin-bottom: 12px;
-}
-.parlons-app .back-scenes,
-.parlons-app .end-review {
-  font-size: 13px;
-  padding: 8px 16px;
+/* Open phrases never push the conversation or the composer off the screen. */
+.practice-aid-body:has(.phrase-list) {
+  max-height: 36dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 @media (max-width: 700px) {
-  .parlons-app .chat-heading .back-scenes,
-  .parlons-app .chat-heading .end-review {
-    font-size: 12px;
-    padding: 8px 11px;
-  }
-}
-.back-scenes svg,
-.chat-heading .back-scenes,
-.chat-heading .end-review {
-  flex: none;
-}
-@media (max-width: 700px) {
-  .parlons-app .voice-session {
-    flex-wrap: wrap;
-    gap: 10px 14px;
-    margin-bottom: 8px;
-  }
-  .parlons-app .voice-session .voice-orb {
-    width: 40px;
-    height: 40px;
-  }
-  .parlons-app .voice-session > button {
-    flex: 1;
-    justify-content: center;
-    white-space: nowrap;
-  }
-  .parlons-app .voice-session small {
-    margin-top: 0;
-    line-height: 1.5;
-  }
-}
-@media (max-width: 700px) and (max-height: 720px) {
-  .parlons-app .mode-description {
-    display: none;
-  }
-  .parlons-app .mode-switch {
-    margin-bottom: 8px;
-  }
-  .parlons-app .chat-heading h1 {
-    font-size: 19px;
-  }
-  .parlons-app .chat-heading .eyebrow,
-  .parlons-app .voice-session:not(.active) small {
-    display: none;
-  }
-  .parlons-app .focused-chat .conversation {
-    min-height: 110px;
+  .chat-heading .scene-role {
+    display: inline-block;
+    max-width: 74px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
   }
 }

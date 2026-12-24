@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
-import { ArrowUp, Mic, Square, ScanText, X } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import { ArrowUp, Mic, Square, X, LoaderCircle } from "lucide-react";
 import type { Transcript, Language } from "../lib/types";
 export function Composer({
   language = "zh",
   hideMicrophone = false,
   input,
+  liveText = "",
   transcribing = false,
   transcript,
   disabled,
@@ -20,6 +21,7 @@ export function Composer({
   language?: Language;
   hideMicrophone?: boolean;
   input: string;
+  liveText?: string;
   transcribing?: boolean;
   transcript: Transcript | null;
   disabled: boolean;
@@ -33,116 +35,51 @@ export function Composer({
   demo?: boolean;
 }) {
   const t = (zh: string, en: string) => (language === "en" ? en : zh);
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    setSeconds(0);
-    if (!listening) return;
-    const timer = window.setInterval(
-      () => setSeconds((value) => Math.min(value + 1, 60)),
-      1000,
-    );
-    return () => window.clearInterval(timer);
-  }, [listening]);
+  const capturing = listening || transcribing;
+  const visibleText = capturing ? liveText : input;
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const field = inputRef.current;
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = `${Math.max(44, Math.min(88, field.scrollHeight))}px`;
+    if (capturing) field.scrollTop = field.scrollHeight;
+  }, [visibleText, capturing]);
+  const hasDraft = Boolean(input.trim());
+  const canRecord = !hideMicrophone && sttReady;
+  const action = listening
+    ? "stop"
+    : transcribing
+      ? "transcribing"
+      : hasDraft || hideMicrophone
+        ? "send"
+        : "record";
+  const actionLabel = listening
+    ? t("停止录音", "Stop recording")
+    : transcribing
+      ? t("正在转写", "Transcribing")
+      : hasDraft || hideMicrophone
+        ? t("发送", "Send")
+        : t("录制法语", "Record French");
   return (
     <div className="composerarea">
       {error && (
         <div className="error" role="alert">
-          {error}
-        </div>
-      )}
-      {transcript && (
-        <section className="transcript-review" aria-label="Review transcript">
-          <div>
-            <strong>
-              <ScanText size={15} />
-              {t("原始转写 · 已保留", "Original transcript · preserved")}
-            </strong>
-            <button
-              disabled={disabled}
-              onClick={onDiscard}
-              aria-label={t("丢弃草稿", "Discard draft")}
-            >
-              <X size={15} />
-            </button>
-          </div>
-          <p>{transcript.original_text}</p>
-          <small>
-            {t(
-              "在下方修改后再发送，原始转写不会被覆盖。",
-              "Edit below before sending. The original stays unchanged.",
-            )}
-          </small>
-        </section>
-      )}
-      {listening && (
-        <div className="recording-status" role="status">
-          <span className="live-dot" />
-          {hideMicrophone
-            ? t(
-                "也可以输入文字继续对话。",
-                "You can also type to continue the conversation.",
-              )
-            : demo
-              ? t(
-                  "正在演示录音流程，不会开启麦克风。再次点击以查看示例转写。",
-                  "Demo recording only. Tap again for a sample transcript.",
-                )
-              : t(
-                  "正在听你说… 点击停止后可检查转写。",
-                  "Listening… stop to review your transcript.",
-                )}
-          <time className="recording-timer">
-            0:{String(seconds).padStart(2, "0")} / 1:00
-          </time>
-          <span className="sound-bars">▂ ▅ ▃ ▇ ▄ ▂ ▆ ▃</span>
-        </div>
-      )}
-      {transcribing && (
-        <div className="transcription-status" role="status">
-          <ScanText size={16} />{" "}
-          {t(
-            "正在转写，完成后可以检查和编辑，暂未发送。",
-            "Transcribing. You can edit before sending.",
-          )}
+          {error.includes("HTTP") || error.includes("[") ? <><span>{t("暂时无法完成请求，请重试。","Request failed. Please retry.")}</span><details><summary>{t("详情","Details")}</summary>{error}</details></> : error}
         </div>
       )}
       <div className={`composer ${listening ? "is-listening" : ""}`}>
-        {!hideMicrophone && (
-          <button
-            className={`mic ${listening ? "recording" : ""}`}
-            disabled={disabled || !sttReady || (!listening && Boolean(input))}
-            onClick={onRecord}
-            aria-label={
-              listening
-                ? t("停止录音", "Stop recording")
-                : t("录制法语", "Record French")
-            }
-            title={
-              !sttReady
-                ? t("语音识别不可用", "Speech recognition unavailable")
-                : demo
-                  ? t(
-                      "演示录音流程（不录音）",
-                      "Demo recording (no microphone)",
-                    )
-                  : t("开始录音", "Start recording")
-            }
-          >
-            {listening ? (
-              <Square size={17} fill="currentColor" />
-            ) : (
-              <Mic size={21} />
-            )}
-          </button>
-        )}
         <textarea
-          rows={2}
+          ref={inputRef}
+          rows={1}
           aria-label={
             transcript
               ? t("编辑转写", "Edit transcript")
               : t("输入内容", "Message")
           }
-          value={input}
+          value={visibleText}
+          readOnly={capturing}
+          aria-busy={transcribing}
           maxLength={2000}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
@@ -150,7 +87,10 @@ export function Composer({
               event.key === "Enter" &&
               !event.shiftKey &&
               !event.nativeEvent.isComposing &&
-              !listening
+              !listening &&
+              !transcribing &&
+              !disabled &&
+              hasDraft
             ) {
               event.preventDefault();
               onSend();
@@ -158,49 +98,49 @@ export function Composer({
           }}
           placeholder={
             listening
-              ? t(
-                  "Prenez votre temps… 慢慢说",
-                  "Prenez votre temps… Take your time",
-                )
-              : t(
-                  "说点什么，或者用法语写下来…",
-                  "Say something, or write in French…",
-                )
+              ? demo
+                ? t("演示录音…", "Demo recording…")
+                : t("正在听你说…", "Listening…")
+              : transcribing
+                ? t("正在转写…", "Transcribing…")
+                : t("输入或说一句法语…", "Say or type something in French…")
           }
-          disabled={disabled || listening}
+          disabled={disabled && !capturing}
         />
+        {transcript && !capturing && (
+          <button type="button" className="composer-discard" disabled={disabled}
+            onClick={onDiscard} aria-label={t("丢弃草稿", "Discard draft")}
+            title={t("丢弃草稿", "Discard draft")}>
+            <X size={15} />
+          </button>
+        )}
         <button
-          className="send"
-          onClick={onSend}
-          disabled={!input.trim() || disabled || listening}
-          aria-label={t("发送", "Send")}
+          type="button"
+          className={`composer-action ${(hasDraft || hideMicrophone) && !listening ? "send" : "mic"} ${listening ? "recording" : ""}`}
+          data-action={action}
+          onClick={() => {
+            if (disabled || transcribing) return;
+            if (listening) onRecord();
+            else if (hasDraft) onSend();
+            else if (canRecord) onRecord();
+          }}
+          disabled={
+            disabled || transcribing || (!listening && !hasDraft && !canRecord)
+          }
+          aria-label={actionLabel}
+          aria-busy={transcribing}
+          title={actionLabel}
         >
-          <ArrowUp size={21} />
-        </button>
-      </div>
-      <div className="composer-hint">
-        <span>
-          {hideMicrophone
-            ? t(
-                "也可以输入文字继续对话。",
-                "You can also type to continue the conversation.",
-              )
-            : demo
-              ? t(
-                  "本地演示 · 预设回复 · 播放为提示音",
-                  "Local demo · scripted replies · playback uses a tone",
-                )
-              : t(
-                  "点击麦克风录音，再次点击结束 · 最长 60 秒",
-                  "Tap to record, tap again to stop · up to 60 seconds",
-                )}
-        </span>
-        <span>
-          {t(
-            "Enter 发送 · Shift+Enter 换行",
-            "Enter to send · Shift+Enter for a new line",
+          {listening ? (
+            <Square size={17} fill="currentColor" />
+          ) : transcribing ? (
+            <LoaderCircle size={21} className="action-loading" />
+          ) : hasDraft || hideMicrophone ? (
+            <ArrowUp size={21} />
+          ) : (
+            <Mic size={21} />
           )}
-        </span>
+        </button>
       </div>
     </div>
   );

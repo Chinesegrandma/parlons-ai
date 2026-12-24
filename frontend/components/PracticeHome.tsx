@@ -1,104 +1,83 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
-  BriefcaseBusiness,
   Building2,
   Coffee,
-  Ear,
   GraduationCap,
-  KeyRound,
   MessagesSquare,
-  Siren,
+  BriefcaseBusiness,
+  Sparkles,
   X,
 } from "lucide-react";
+import { ChallengeSetup } from "./ChallengeSetup";
+import { challengeFor } from "../lib/challenges";
 import { catalog } from "../lib/catalog";
-import type { Language, PracticeOptions, Topic } from "../lib/types";
+import { practiceGroups, groupContent, sceneTitle } from "../lib/practice-navigation";
+import { dailyLesson, localDay, practiceStreak, type Notebook, type Memory } from "../lib/learning";
+import type { Language, Topic, PracticeOptions } from "../lib/types";
 const sections = [
   {
     id: "admin",
     zh: "办事",
     en: "Life admin",
-    subZh: "银行、医院、CAF、居留、社保",
-    subEn: "Bank, doctor, CAF, residence permit",
+    subZh: "银行、医疗、住房与行政手续",
+    subEn: "Banking, appointments, housing & services",
     icon: Building2,
-  },
-  {
-    id: "housing",
-    zh: "住房",
-    en: "Housing",
-    subZh: "看房、验房、报修、退押金",
-    subEn: "Viewings, inspections, repairs, deposit",
-    icon: KeyRound,
   },
   {
     id: "daily",
     zh: "日常",
     en: "Everyday life",
-    subZh: "用餐、购物、交通、取包裹",
-    subEn: "Food, shopping, transport, parcels",
+    subZh: "餐饮、购物、出行与个人服务",
+    subEn: "Dining, shopping, transport & directions",
     icon: Coffee,
   },
   {
     id: "social",
     zh: "社交",
     en: "Social life",
-    subZh: "认识朋友、邀请与婉拒",
-    subEn: "Meeting people, invitations",
+    subZh: "认识朋友、相处与邀约",
+    subEn: "Introductions, conversations & invitations",
     icon: MessagesSquare,
   },
   {
     id: "study",
     zh: "学业与工作",
     en: "Study & work",
-    subZh: "选课、找老师、入职、开会",
-    subEn: "Courses, teachers, first day, meetings",
+    subZh: "学校、职场沟通",
+    subEn: "University conversations & project updates",
     icon: GraduationCap,
   },
   {
     id: "interview",
     zh: "面试",
     en: "Interviews",
-    subZh: "介绍经历，回答追问",
-    subEn: "Your background and follow-ups",
+    subZh: "自我介绍、工作经历与求职动机",
+    subEn: "Introduce yourself, your experience and motivation",
     icon: BriefcaseBusiness,
   },
   {
-    id: "emergency",
-    zh: "紧急情况",
-    en: "Emergencies",
-    subZh: "报警、叫救护车",
-    subEn: "Reporting a theft, calling for help",
-    icon: Siren,
-  },
-  {
-    id: "clarify",
-    zh: "听不懂怎么办",
-    en: "When you don’t understand",
-    subZh: "请对方放慢、重复、写下来",
-    subEn: "Ask to slow down, repeat, write it",
-    icon: Ear,
+    id: "challenge",
+    zh: "表达挑战",
+    en: "Expression challenges",
+    subZh: "观点、猜词、故事与辩论，换一种方式开口",
+    subEn: "Opinions, guessing, stories and debate",
+    icon: Sparkles,
   },
 ];
-const groups: Record<string, readonly [string, string]> = {
-  bank: ["银行", "Bank"],
-  hospital: ["医院", "Hospital"],
-  school: ["学校", "School"],
-  phone: ["手机与客服", "Phone & support"],
-  work: ["职场", "Work"],
-};
-export type Browse = { category: string; group: string };
 export function PracticeHome({
   language,
   onStart,
-  onScene,
   disabled,
   onResume,
   canResume = true,
   onCustom,
-  onHistory,
-  browse: controlled,
-  onBrowse,
+  level = "B1-B2",
+  book,
+  onReview,
+  onStudy,
+  onScene = onStart,
   askLevel = false,
   onLevel,
   outing,
@@ -106,208 +85,222 @@ export function PracticeHome({
   onSheet,
   onDismissOuting,
 }: {
-  language: Language;
-  /** Free chat starts immediately. */
-  onStart: (topic: Topic) => void;
-  /** Every other scene opens its preparation first. */
-  onScene: (topic: Topic) => void;
-  disabled: boolean;
-  onResume: () => void;
-  canResume?: boolean;
-  onCustom?: (text: string) => void;
-  onHistory?: () => void;
-  /** Kept by the parent so coming back lands on the same list. */
-  browse?: Browse;
-  onBrowse?: (value: Browse) => void;
+  /** Opens the one-minute preparation instead of starting straight away. */
+  onScene?: (topic: Topic) => void;
   askLevel?: boolean;
   onLevel?: (level: PracticeOptions["level"]) => void;
-  /** Title of the last rehearsed errand, while it is still recent. */
+  /** Title of the errand rehearsed recently. */
   outing?: string;
   onDebrief?: () => void;
   onSheet?: () => void;
   onDismissOuting?: () => void;
+  language: Language;
+  onStart: (topic: Topic, options?: Partial<PracticeOptions>) => void;
+  level?: PracticeOptions["level"];
+  disabled: boolean;
+  onResume: () => void;
+  canResume?: boolean;
+  onCustom?: (text: string) => void;
+  book?: Notebook;
+  onReview?: (card: Memory) => void;
+  onStudy?: () => void;
 }) {
+  const [selected, setSelected] = useState<Topic | null>(null);
   const [custom, setCustom] = useState("");
-  const [own, setOwn] = useState<Browse>({ category: "", group: "" });
-  const browse = controlled || own;
-  const setBrowse = onBrowse || setOwn;
-  const { category, group } = browse;
+  const [category, setCategory] = useState("");
+  const tabsRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const previousView = useRef("");
+  useEffect(() => {
+    const view = `${category}:${selected ?? ""}`;
+    if (previousView.current && previousView.current !== view) {
+      window.scrollTo?.(0, 0);
+      mainRef.current?.focus({ preventScroll: true });
+    }
+    previousView.current = view;
+  }, [category, selected]);
   const t = (zh: string, en: string) => (language === "en" ? en : zh);
+  const history = book?.practiceHistory || [];
+  const today = history.some(r => r.day === localDay());
+  const lesson = dailyLesson(history);
+  const due = (book?.cards || []).filter(c => c.due <= Date.now() && (c.corrected || c.sent));
   const current = sections.find((section) => section.id === category);
-  const inCategory = (id: string) =>
-    catalog.filter((scene) => scene.category === id && scene.id !== "daily");
-  const available = inCategory(category).filter(
-    (scene) => !group || scene.group === group,
-  );
-  const grouped = [
-    ...new Set(available.map((scene) => scene.group).filter(Boolean)),
-  ] as string[];
-  const groupName = (id: string) => groups[id][language === "en" ? 1 : 0];
+  const subgroups = practiceGroups.filter(g=>g.category===category);
+  useEffect(() => {
+    const strip = tabsRef.current;
+    const active = strip?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!strip || !active) return;
+    if (active.offsetLeft < strip.scrollLeft || active.offsetLeft + active.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollLeft = Math.max(0, active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2);
+    }
+  }, [category, selected, language]);
+  const challenges = catalog.filter(scene => scene.category === "challenge");
+  if (selected)
+    return (
+      <main ref={mainRef} tabIndex={-1} className="practice-home scene-selection">
+        <ChallengeSetup
+          key={selected}
+          topic={selected}
+          language={language}
+          initialLevel={level}
+          disabled={disabled}
+          onBack={() => setSelected(null)}
+          onStart={onStart}
+        />
+      </main>
+    );
   return (
-    <main className="practice-home">
+    <main
+      ref={mainRef}
+      tabIndex={-1}
+      className={`practice-home ${category ? "scene-selection" : ""} ${category === "challenge" ? "challenge-home" : ""}`}
+    >
       {!category && (
-        <div className="home-intro">
-          <span className="eyebrow">UN PEU, CHAQUE JOUR</span>
-          <h1>
-            {t(
-              "让法语，走进你的生活。",
-              "A little French. A little more life.",
-            )}
-          </h1>
-          <p>
-            {t(
-              "出门前先练一遍：准备一分钟，演练几分钟，带着小抄出发。",
-              "Rehearse before you go: prepare for a minute, practise, then take your cheat sheet.",
-            )}
-          </p>
-        </div>
-      )}
-      {askLevel && onLevel && !category && (
-        <section className="home-card" aria-label={t("你的水平", "Your level")}>
-          <h2>{t("你现在的法语大概怎么样？", "How is your French today?")}</h2>
-          <p>
-            {t(
-              "AI 会按这个调整难度，之后随时能在设置里改。",
-              "This sets the difficulty. Change it any time in Settings.",
-            )}
-          </p>
-          <div className="level-choices">
-            <button onClick={() => onLevel("A1-A2")}>
-              <strong>A1–A2</strong>
-              {t("能说简单句子", "Simple sentences")}
-            </button>
-            <button onClick={() => onLevel("B1-B2")}>
-              <strong>B1–B2</strong>
-              {t("能聊天，办事会紧张", "I can chat, errands are stressful")}
-            </button>
-            <button onClick={() => onLevel("C1")}>
-              <strong>C1</strong>
-              {t("流利，想更地道", "Fluent, want to sound natural")}
-            </button>
+        <>
+          <div className="home-intro">
+            <h1 lang="fr">On parle ?</h1>
+            <p>
+              {t(
+                "从学会法语，到用法语生活。",
+                "From learning French to living in French.",
+              )}
+            </p>
           </div>
-        </section>
-      )}
-      {outing && !category && (
-        <section
-          className="home-card outing-card"
-          aria-label={t("出门后复盘", "Debrief")}
-        >
+          {askLevel && onLevel && (
+            <section className="home-card" aria-label={t("你的法语水平", "Your French level")}>
+              <h2>{t("先告诉我你的法语大概怎么样", "First, how is your French?")}</h2>
+              <div className="level-choices">
+                {([
+                  ["A1-A2", t("刚起步", "Starting out"), t("会简单句子，说得慢", "Simple sentences, slowly")],
+                  ["B1-B2", t("能交流", "Getting by"), t("日常能聊，办事会紧张", "Everyday talk, nervous at counters")],
+                  ["C1", t("挺流利", "Fluent"), t("想更自然、更地道", "Aiming to sound natural")],
+                ] as const).map(([id, name, hint]) => (
+                  <button key={id} type="button" onClick={() => onLevel(id)}>
+                    <strong>{name}</strong><small>{hint}</small>
+                  </button>
+                ))}
+              </div>
+              <small>{t("以后可以在设置里随时改。", "You can change this in Settings at any time.")}</small>
+            </section>
+          )}
+          {outing && (
+            <section className="home-card outing-card" aria-label={t("刚练过的事", "Your errand")}>
+              <button type="button" className="dismiss-outing" aria-label={t("不用了", "Dismiss")} onClick={onDismissOuting}><X size={16} /></button>
+              <h2>{t("要去办：", "Your errand: ")}{outing}</h2>
+              <div className="prep-buttons">
+                <button type="button" className="end-review" onClick={onSheet}>{t("看小抄", "Cheat sheet")}</button>
+                <button type="button" className="end-review" onClick={onDebrief}>{t("办完了，复盘", "I’m back: debrief")}</button>
+              </div>
+            </section>
+          )}
+          {book && (
+            <section className="daily-practice" aria-label={t("今日练习", "Daily practice")}>
+              <div className="daily-heading"><span>{t("今日练习", "Daily practice")}</span><small>{today ? t("今天已练习", "Practiced today") : t("每天一点", "A little every day")}{practiceStreak(history) > 0 ? t(" · 连续 ", " · Streak ") + practiceStreak(history) + t(" 天", " days") : ""}</small></div>
+              <button className="daily-main" disabled={disabled} onClick={() => onStart(lesson.topic, {scene: language === "zh" ? lesson.title : lesson.titleEn, situation: lesson.situation, opening: lesson.opening, goals: language === "zh" ? lesson.goals : lesson.goalsEn,})}>
+                <span><strong>{language === "zh" ? lesson.title : lesson.titleEn}</strong><small>{t("约 ", "About ")}{lesson.minutes}{t(" 分钟", " min")}</small></span><ArrowUpRight size={20}/>
+              </button>
+              {due.length > 0 && onReview && <button className="daily-secondary" disabled={disabled} onClick={() => onReview(due[0])}>{t("复习 ", "Review ")}{due.length}{t(" 个表达", " expressions")} <ArrowUpRight size={15}/></button>}
+              {onStudy && <button className="daily-secondary" onClick={onStudy}>{t("我的学习", "My learning")} <ArrowUpRight size={15}/></button>}
+            </section>
+          )}
+          {canResume && <button className="resume-session" disabled={disabled} onClick={onResume}>{t("继续上次对话", "Resume previous conversation")} →</button>}
           <button
-            className="dismiss-outing"
-            aria-label={t("不再提示", "Dismiss")}
-            onClick={onDismissOuting}
+            type="button"
+            className="home-quick free-chat-entry"
+            aria-label={t("自由聊天", "Free chat")}
+            disabled={disabled}
+            onClick={() => onStart("daily")}
           >
-            <X size={17} />
+            <span className="free-chat-icon" aria-hidden="true">✦</span>
+            <span className="free-chat-copy">
+              <strong>{t("自由聊天", "Free chat")}</strong>
+              <small>{t("想聊什么，就聊什么。", "Talk about anything.")}</small>
+            </span>
+            <ArrowUpRight size={20} aria-hidden="true" />
           </button>
-          <h2>{t(`「${outing}」办得怎么样？`, `How did “${outing}” go?`)}</h2>
-          <p>
-            {t(
-              "刚才哪句没听懂？记下来，下次就练它。",
-              "Which sentence did you miss? Note it and practise it next.",
-            )}
-          </p>
-          <div className="prep-buttons">
-            <button className="primary-action" onClick={onDebrief}>
-              {t("回来复盘", "Debrief")}
-            </button>
-            <button className="end-review" onClick={onSheet}>
-              {t("还没去，看小抄", "Not yet, show cheat sheet")}
-            </button>
-          </div>
-        </section>
+        </>
       )}
       {category ? (
         <>
           <div className="category-heading">
-            <button
-              onClick={() =>
-                setBrowse(
-                  group ? { category, group: "" } : { category: "", group: "" },
-                )
-              }
-            >
+            <button type="button" onClick={() => setCategory("")}>
               <ArrowLeft size={16} />
               {t("返回", "Back")}
             </button>
-            <h2>{group ? groupName(group) : current?.[language]}</h2>
-            <p>
-              {t(
-                "选好后先看一分钟准备，再开始演练。",
-                "Pick one: a minute of preparation, then the rehearsal.",
-              )}
-            </p>
+            <h2>{current?.[language]}</h2>
           </div>
-          <div className="subscene-grid">
-            {!group &&
-              grouped.map((id) => (
-                <button
-                  className="subscene-card"
-                  key={id}
-                  onClick={() => setBrowse({ category, group: id })}
-                >
-                  <span>{groupName(id)}</span>
-                  <small>{t("查看具体事项", "Choose a situation")}</small>
-                  <ArrowUpRight size={18} />
+          <nav ref={tabsRef} className="scene-category-tabs" aria-label={t("练习分类", "Practice categories")}>
+            {sections.filter(section => section.id !== "interview").map(section => (
+              <button type="button" key={section.id} aria-pressed={category === section.id}
+                disabled={disabled} onClick={() => setCategory(section.id)}>
+                {section[language]}
+              </button>
+            ))}
+          </nav>
+          <div className="scene-menu">
+            {subgroups.map(group => {
+              const { scenes, variants } = groupContent(group);
+              return (
+                <section key={group.id} className="scene-menu-group" aria-labelledby={"group-" + group.id}>
+                  <h3 id={"group-" + group.id}>{group[language]}</h3>
+                  <div className="scene-menu-card">
+                    {scenes.map(scene => (
+                      <button type="button" className="scene-menu-item" key={scene.id}
+                        aria-label={sceneTitle(scene.id, language) + " " + t("看准备", "Prepare")}
+                        disabled={disabled} onClick={() => onScene(scene.id)}>
+                        <span>{sceneTitle(scene.id, language)}</span><ArrowUpRight size={17} aria-hidden="true"/>
+                      </button>
+                    ))}
+                    {variants.map(v => (
+                      <button type="button" className="scene-menu-item" key={v.zh} disabled={disabled}
+                        onClick={() => onStart(v.topic, {scene:v[language], situation:v.situation, opening:v.opening, goals:language==="zh"?v.goals:[]})}>
+                        <span>{v[language]}</span><ArrowUpRight size={17} aria-hidden="true"/>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+            {category === "challenge" && <div className="scene-menu-card">
+              {challenges.map(scene => (
+                <button type="button" key={scene.id} className="scene-menu-item" disabled={disabled} onClick={() => setSelected(scene.id)}>
+                  <span>{scene[language]}<small>{language === "en" ? challengeFor(scene.id)?.descriptionEn : challengeFor(scene.id)?.descriptionZh}</small></span>
+                  <ArrowUpRight size={17} aria-hidden="true"/>
                 </button>
               ))}
-            {available
-              .filter((scene) => group || !scene.group)
-              .map((scene) => (
-                <button
-                  className="subscene-card"
-                  key={scene.id}
-                  disabled={disabled}
-                  onClick={() => onScene(scene.id)}
-                >
-                  <span>{scene[language]}</span>
-                  <small>{t("准备并演练", "Prepare & rehearse")}</small>
-                  <ArrowUpRight size={18} />
-                </button>
-              ))}
+            </div>}
           </div>
+
         </>
       ) : (
         <div className="category-grid">
-          {sections.map(({ icon: Icon, ...section }, index) => {
-            const scenes = inCategory(section.id);
-            return (
-              <button
-                aria-label={section[language]}
-                className={`category-card category-${section.id}`}
-                key={section.id}
-                disabled={disabled}
-                onClick={() =>
-                  scenes.length === 1
-                    ? onScene(scenes[0].id)
-                    : setBrowse({ category: section.id, group: "" })
-                }
-              >
-                <div>
-                  <span className="category-icon">
-                    <Icon size={25} />
-                  </span>
-                  <small>0{index + 1}</small>
-                </div>
-                <h2>{section[language]}</h2>
-                <p>{section[language === "en" ? "subEn" : "subZh"]}</p>
-                <span className="category-footer">
-                  {scenes.length === 1
-                    ? t("准备并演练", "Prepare & rehearse")
-                    : t("探索场景", "Explore situations")}
-                  <ArrowUpRight size={18} />
+          {sections.map(({ icon: Icon, ...section }) => (
+            <button
+              aria-label={section[language]}
+              className={`category-card category-${section.id}`}
+              key={section.id}
+              disabled={disabled}
+              onClick={() => section.id === "interview" ? onScene("interview") : setCategory(section.id)}
+            >
+              <div>
+                <span className="category-icon">
+                  <Icon size={25} />
                 </span>
-              </button>
-            );
-          })}
+
+              </div>
+              <h2>{section[language]}</h2>
+              <p>{section[language === "en" ? "subEn" : "subZh"]}</p>
+              <span className="category-footer">
+                <ArrowUpRight size={18} />
+              </span>
+            </button>
+          ))}
         </div>
       )}
-      {onCustom && (
+      {onCustom && !category && (
         <details className="custom-practice">
           <summary>
-            {t(
-              "没有你的情况？自己描述一个",
-              "Not listed? Describe your own situation",
-            )}
+            {t("自定义一个真实情境", "Create your own situation")}
           </summary>
           <form
             onSubmit={(event) => {
@@ -316,7 +309,7 @@ export function PracticeHome({
             }}
           >
             <label>
-              {t("你要去做什么？", "What do you need to do?")}
+              {t("你想练习什么？", "What would you like to practice?")}
               <textarea
                 maxLength={1000}
                 rows={3}
@@ -332,44 +325,11 @@ export function PracticeHome({
               className="end-review"
               disabled={disabled || !custom.trim()}
             >
-              {t("帮我准备", "Prepare me")} →
+              {t("帮我准备", "Prepare it")} →
             </button>
           </form>
         </details>
       )}
-      {!category && (
-        <div className="home-quick">
-          <div>
-            <span className="quick-mark">✦</span>
-            <h2>{t("不选场景，也可以聊。", "Just feel like talking?")}</h2>
-            <p>
-              {t(
-                "从今天发生的小事开始，AI 会主动带你聊下去。",
-                "Start with your day. Your partner will ask the next question.",
-              )}
-            </p>
-          </div>
-          <button disabled={disabled} onClick={() => onStart("daily")}>
-            {t("直接开始聊天", "Start chatting")} <ArrowUpRight size={18} />
-          </button>
-        </div>
-      )}
-      <div className="home-links">
-        {canResume && (
-          <button
-            className="resume-session"
-            disabled={disabled}
-            onClick={onResume}
-          >
-            {t("继续上次对话", "Resume previous conversation")} →
-          </button>
-        )}
-        {onHistory && (
-          <button className="resume-session" onClick={onHistory}>
-            {t("练习记录", "Past rehearsals")} →
-          </button>
-        )}
-      </div>
     </main>
   );
 }

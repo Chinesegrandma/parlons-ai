@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { collectMemories, mergeNotebooks, reviewMemory } from "../lib/learning";
+import { collectMemories, reviewMemory, trackPractice, practiceStreak, dailyLesson } from "../lib/learning";
 import type { Session } from "../lib/types";
 const session: Session = {
   id: "s1",
@@ -46,7 +46,7 @@ it("schedules only explicit self-checks and resets after difficulty", () => {
   expect(once).toMatchObject({
     reviews: 1,
     due: 100 + 86400000,
-    accepted: true,
+    accepted: false,
   });
   expect(reviewMemory(once, true, 200).due).toBe(200 + 3 * 86400000);
   expect(reviewMemory(once, false, 300)).toMatchObject({
@@ -55,27 +55,13 @@ it("schedules only explicit self-checks and resets after difficulty", () => {
   });
 });
 
-it("merges two devices: newest change wins and deletions stay deleted", () => {
-  const card = collectMemories({ cards: [], seen: [] }, session, 100).cards[0];
-  const phone = {
-    cards: [
-      { ...card, id: "a", corrected: "new", updated: 300 },
-      { ...card, id: "b" },
-      { ...card, id: "c", updated: 900 },
-    ],
-    seen: ["x"],
-  };
-  const laptop = {
-    cards: [{ ...card, id: "a", corrected: "old", updated: 200 }],
-    seen: ["y"],
-    deleted: { b: 500, c: 500 },
-  };
-  for (const merged of [
-    mergeNotebooks(phone, laptop),
-    mergeNotebooks(laptop, phone),
-  ]) {
-    expect(merged.cards.map((item) => item.id).sort()).toEqual(["a", "c"]);
-    expect(merged.cards.find((item) => item.id === "a")?.corrected).toBe("new");
-    expect([...merged.seen].sort()).toEqual(["x", "y"]);
-  }
+it("records real turns once, retains practice history, and rotates daily lessons", () => {
+  const day = new Date(2026, 10, 26, 12);
+  const empty = { cards: [], seen: [] };
+  const book = trackPractice(empty, session, day);
+  expect(book.practiceHistory?.[0]).toMatchObject({ day: "2026-11-26", turns: 1, spokenTurns: 1 });
+  expect(trackPractice(book, session, day)).toBe(book);
+  expect(trackPractice(book, session, new Date(2026,10,27,12))).toBe(book);
+  expect(practiceStreak(book.practiceHistory || [], day)).toBe(1);
+  expect(dailyLesson(book.practiceHistory || [], day).situation).toBeTruthy();
 });

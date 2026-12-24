@@ -4,6 +4,7 @@ import { afterEach, beforeEach, vi } from "vitest";
 
 beforeEach(() => {
   localStorage.clear();
+  vi.stubGlobal("scrollTo", vi.fn());
   document.cookie = "parlons_language=; Path=/; Max-Age=0; Secure";
   document.cookie = "parlons_language=; Path=/; Max-Age=0";
   vi.stubGlobal(
@@ -17,6 +18,3 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-
-// jsdom has no layout, so scrolling is a no-op there.
-window.scrollTo = vi.fn() as typeof window.scrollTo;

@@ -10,6 +10,188 @@ export const defaults: PracticeOptions = {
   explanation_language: "Chinese",
   review_targets: [],
 };
+export type Lesson = {
+  id: string;
+  category: "Work" | "Everyday" | "Travel";
+  topic: Topic;
+  title: string;
+  titleEn: string;
+  opening: string;
+  goalsEn: string[];
+  french: string;
+  situation: string;
+  goals: string[];
+  minutes: number;
+};
+export const lessons: Lesson[] = [
+  {
+    id: "first-day",
+    titleEn: "First day at work",
+    opening: "Bonjour ! Bienvenue dans l'équipe. Tu peux te présenter ?",
+    goalsEn: ["Introduce yourself","Get to know the team","Clarify the first task"],
+    category: "Work",
+    topic: "interview",
+    title: "第一天入职",
+    french: "Enchanté, moi c’est…",
+    situation:
+      "Premier jour dans une entreprise. Tu es un collègue qui accueille la nouvelle recrue.",
+    goals: ["介绍自己", "了解团队", "确认第一项任务"],
+    minutes: 5,
+  },
+  {
+    id: "presentation",
+    titleEn: "Present a project",
+    opening: "Bonjour ! De quel projet allez-vous nous parler aujourd'hui ?",
+    goalsEn: ["Describe the project","Explain its value","Answer a follow-up"],
+    category: "Work",
+    topic: "interview",
+    title: "第一次做汇报",
+    french: "Aujourd’hui, je vous présente…",
+    situation:
+      "Une présentation de projet à une collègue. Écoute puis pose une question précise.",
+    goals: ["介绍项目", "说明项目价值", "回答追问"],
+    minutes: 7,
+  },
+  {
+    id: "project-update",
+    titleEn: "Give a project update",
+    opening: "Bonjour, où en est le projet ?",
+    goalsEn: ["Explain progress","Explain a difficulty","Confirm the next step"],
+    category: "Work",
+    topic: "interview",
+    title: "汇报项目进度",
+    french: "Voilà où nous en sommes.",
+    situation:
+      "Tu es le responsable de projet. Demande un point d’avancement, un obstacle et les prochaines étapes.",
+    goals: ["说明进展", "解释一个困难", "确认下一步"],
+    minutes: 5,
+  },
+  {
+    id: "lunch",
+    titleEn: "Lunch with colleagues",
+    opening: "Salut ! On déjeune ensemble ?",
+    goalsEn: ["Join the conversation","Ask a follow-up","Invite someone"],
+    category: "Work",
+    topic: "friends",
+    title: "和同事吃午饭",
+    french: "On déjeune ensemble ?",
+    situation:
+      "Tu es un collègue à la pause déjeuner. Discute du repas puis des projets du week-end.",
+    goals: ["加入对话", "自然地追问", "邀请下周再聚"],
+    minutes: 5,
+  },
+  {
+    id: "clarify",
+    titleEn: "Ask for clarification",
+    opening: "Pour demain, j'aurais besoin d'un petit bilan du projet. C'est possible ?",
+    goalsEn: ["Ask for clarification","Rephrase the request","Confirm the deadline"],
+    category: "Work",
+    topic: "interview",
+    title: "请对方再说一次",
+    french: "Si j’ai bien compris…",
+    situation:
+      "Tu es un collègue qui explique une tâche. L’apprenant s’entraîne à demander une précision puis à reformuler.",
+    goals: ["请求澄清", "复述要求", "确认截止时间"],
+    minutes: 4,
+  },
+  {
+    id: "disagree",
+    titleEn: "Disagree politely",
+    opening: "Je propose de lancer le projet lundi. Qu'en pensez-vous ?",
+    goalsEn: ["Respond to the suggestion","Explain a concern","Offer an alternative"],
+    category: "Work",
+    topic: "interview",
+    title: "礼貌表达不同意见",
+    french: "Je vois les choses autrement.",
+    situation:
+      "En réunion, propose une solution puis laisse l’apprenant exprimer un désaccord et une alternative.",
+    goals: ["回应对方观点", "说明顾虑", "提出替代方案"],
+    minutes: 6,
+  },
+  {
+    id: "coffee",
+    titleEn: "Order coffee",
+    opening: "Bonjour ! Qu'est-ce que je vous sers ?",
+    goalsEn: ["Order a drink","Ask about pastries","Choose takeaway or eat in"],
+    category: "Everyday",
+    topic: "cafe",
+    title: "点一杯咖啡",
+    french: "Un café, s’il vous plaît.",
+    situation:
+      "Tu es un serveur dans un café à Paris. Prends une commande et demande sur place ou à emporter.",
+    goals: ["点一杯饮品", "询问甜点", "选择堂食或外带"],
+    minutes: 3,
+  },
+  {
+    id: "appointment",
+    titleEn: "Book an appointment",
+    opening: "Bonjour, cabinet médical, je vous écoute.",
+    goalsEn: ["Explain your request","Agree on a time","Confirm the details"],
+    category: "Everyday",
+    topic: "doctor",
+    title: "预约一个时间",
+    french: "Vous avez un créneau ?",
+    situation:
+      "Tu es secrétaire. Organise un rendez-vous, sans conseil médical.",
+    goals: ["说明需求", "约定时间", "核对信息"],
+    minutes: 4,
+  },
+  {
+    id: "dinner",
+    titleEn: "Dinner for two",
+    opening: "Bonsoir, vous êtes combien ?",
+    goalsEn: ["Ask about a table","Ask about ingredients","Request the bill"],
+    category: "Everyday",
+    topic: "restaurant",
+    title: "两个人的晚餐",
+    french: "Une table pour deux.",
+    situation:
+      "Tu es serveur. Aide à choisir un plat et explique les ingrédients.",
+    goals: ["询问座位", "询问配料", "请求结账"],
+    minutes: 5,
+  },
+  {
+    id: "return",
+    titleEn: "Return an item",
+    opening: "Bonjour, qu'est-ce qui ne va pas avec cet article ?",
+    goalsEn: ["Explain the problem","Request an exchange","Clarify the conditions"],
+    category: "Everyday",
+    topic: "shopping",
+    title: "退换商品",
+    french: "Je voudrais l’échanger.",
+    situation:
+      "Tu es vendeur. Un client souhaite échanger un vêtement acheté hier.",
+    goals: ["说明问题", "提出换货", "了解条件"],
+    minutes: 5,
+  },
+  {
+    id: "train",
+    titleEn: "Take the train",
+    opening: "Bonjour ! Quelle est votre destination ?",
+    goalsEn: ["Ask about departure","Confirm the platform","Ask about connections"],
+    category: "Travel",
+    topic: "travel",
+    title: "乘坐火车",
+    french: "C’est quel quai ?",
+    situation: "Tu travailles à la gare. Aide à trouver un train et son quai.",
+    goals: ["询问发车时间", "确认站台", "了解换乘"],
+    minutes: 4,
+  },
+  {
+    id: "hotel",
+    titleEn: "Check into a hotel",
+    opening: "Bonjour, bienvenue à l'hôtel. Vous avez une réservation ?",
+    goalsEn: ["Explain your reservation","Ask about breakfast","Discuss room needs"],
+    category: "Travel",
+    topic: "travel",
+    title: "办理酒店入住",
+    french: "J’ai une réservation.",
+    situation:
+      "Tu es réceptionniste dans un hôtel. Accueille le client et explique le petit-déjeuner.",
+    goals: ["说明预订", "询问早餐", "提出房间需求"],
+    minutes: 5,
+  },
+];
 export type Memory = {
   id: string;
   kind: "correction" | "expression";
@@ -25,38 +207,14 @@ export type Memory = {
   reviews: number;
   due: number;
   created: number;
-  /** Last change, used to merge devices. Absent on cards saved by older versions. */
-  updated?: number;
 };
 export type Notebook = {
   cards: Memory[];
   seen: string[];
-  /** Removed card IDs with the time of removal, so another device cannot revive them. */
-  deleted?: Record<string, number>;
+  mistakes?: import("./mistakes").Mistake[];
+  ignoredMistakes?: string[];
+  practiceHistory?: PracticeRecord[];
 };
-const changedAt = (card: Memory) => card.updated ?? card.created;
-/** Combine two devices' notebooks: the latest change to each card wins. */
-export function mergeNotebooks(a: Notebook, b: Notebook): Notebook {
-  const deleted: Record<string, number> = { ...a.deleted };
-  for (const [id, time] of Object.entries(b.deleted || {}))
-    deleted[id] = Math.max(deleted[id] || 0, time);
-  const cards = new Map<string, Memory>();
-  for (const card of [...a.cards, ...b.cards]) {
-    const known = cards.get(card.id);
-    if (!known || changedAt(card) > changedAt(known)) cards.set(card.id, card);
-  }
-  return {
-    cards: [...cards.values()]
-      .filter((card) => !(deleted[card.id] >= changedAt(card)))
-      .sort((x, y) => y.created - x.created),
-    seen: [...new Set([...a.seen, ...b.seen])],
-    deleted,
-  };
-}
-export function isNotebook(value: unknown): value is Notebook {
-  const book = value as Notebook | null;
-  return Boolean(book && Array.isArray(book.cards) && Array.isArray(book.seen));
-}
 /** Preserve dismissed event IDs: navigating back to a session must not resurrect a deleted card. */
 export function collectMemories(
   book: Notebook,
@@ -86,7 +244,6 @@ export function collectMemories(
     if (match) {
       match.occurrences++;
       match.due = now;
-      match.updated = now;
       return;
     }
     cards.unshift({
@@ -115,11 +272,240 @@ export function reviewMemory(
 ): Memory {
   const reviews = remembered ? card.reviews + 1 : 0;
   const days = remembered ? [1, 3, 7, 14, 30][Math.min(reviews - 1, 4)] : 0;
-  return {
-    ...card,
-    accepted: true,
-    reviews,
-    due: now + days * 86400000,
-    updated: now,
-  };
+  return { ...card, reviews, due: now + days * 86400000 };
 }
+
+export type PracticeRecord = { id: string; topic: Topic; scene: string; day: string; updated: number; turns: number; spokenTurns: number; messages: Session["messages"]; };
+export function localDay(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
+}
+export function trackPractice(book: Notebook, session: Session, now = new Date()): Notebook {
+  const user = session.messages.filter(m => m.role === "user");
+  if (!user.length) return book;
+  const history = book.practiceHistory || [];
+  const day = localDay(now);
+  const previous = history.find(r => r.id === session.id);
+  if (previous && previous.turns === user.length && previous.messages.length === Math.min(session.messages.length,100)) return book;
+  const record: PracticeRecord = { id: session.id, topic: session.topic, scene: session.options?.scene || "", day, updated: now.getTime(), turns: user.length, spokenTurns: user.filter(m => m.original_transcript != null).length, messages: session.messages.slice(-100) };
+  return { ...book, practiceHistory: [record, ...history.filter(r => !(r.id === record.id && r.day === day))].slice(0, 60) };
+}
+export function practiceStreak(history: PracticeRecord[], today = new Date()) {
+  const days = new Set(history.map(r => r.day));
+  const date = new Date(today);
+  if (!days.has(localDay(date))) date.setDate(date.getDate()-1);
+  let count = 0;
+  while (days.has(localDay(date))) { count++; date.setDate(date.getDate()-1); }
+  return count;
+}
+export function dailyLesson(history: PracticeRecord[], today = new Date()) {
+  const day = localDay(today);
+  const recent = new Set(history.filter(r => r.day !== day).slice(0,4).map(r => r.topic));
+  const choices = lessons.filter(l => !recent.has(l.topic));
+  const pool = choices.length ? choices : lessons;
+  const index = Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
+  return pool[index % pool.length];
+}
+
+const sceneGoals: Partial<Record<Topic,[string[],string[]]>> = {
+  "bank_card": [
+    [
+      "说明开户需求",
+      "询问所需材料"
+    ],
+    [
+      "Explain account needs",
+      "Ask about required documents"
+    ]
+  ],
+  "bank_transfer": [
+    [
+      "说明转账需求",
+      "确认费用与时间"
+    ],
+    [
+      "Explain transfer needs",
+      "Confirm cost and timing"
+    ]
+  ],
+  "doctor": [
+    [
+      "说明预约需求",
+      "确认预约时间"
+    ],
+    [
+      "Explain appointment needs",
+      "Agree on a time"
+    ]
+  ],
+  "symptoms": [
+    [
+      "描述症状",
+      "说明持续时间"
+    ],
+    [
+      "Describe symptoms",
+      "Explain duration"
+    ]
+  ],
+  "renting": [
+    [
+      "描述租房需求",
+      "询问条件"
+    ],
+    [
+      "Describe housing needs",
+      "Ask about conditions"
+    ]
+  ],
+  "post": [
+    [
+      "说明寄件需求",
+      "确认价格与时效"
+    ],
+    [
+      "Explain mailing needs",
+      "Confirm price and timing"
+    ]
+  ],
+  "customer_service": [
+    [
+      "说明问题",
+      "提出解决方案"
+    ],
+    [
+      "Explain the issue",
+      "Request a solution"
+    ]
+  ],
+  "restaurant": [
+    [
+      "点餐",
+      "询问配料或结账"
+    ],
+    [
+      "Order food",
+      "Ask about ingredients or the bill"
+    ]
+  ],
+  "cafe": [
+    [
+      "点饮品",
+      "确认堂食或外带"
+    ],
+    [
+      "Order a drink",
+      "Confirm takeaway or eat in"
+    ]
+  ],
+  "shopping": [
+    [
+      "描述想买的商品",
+      "询问尺码或价格"
+    ],
+    [
+      "Describe what you want",
+      "Ask about size or price"
+    ]
+  ],
+  "transport": [
+    [
+      "说明目的地",
+      "询问票价或时间"
+    ],
+    [
+      "State your destination",
+      "Ask about fare or timing"
+    ]
+  ],
+  "travel": [
+    [
+      "说明目的地",
+      "确认路线"
+    ],
+    [
+      "State destination",
+      "Confirm route"
+    ]
+  ],
+  "self_intro": [
+    [
+      "自我介绍",
+      "自然追问"
+    ],
+    [
+      "Introduce yourself",
+      "Ask a follow-up"
+    ]
+  ],
+  "friends": [
+    [
+      "分享近况",
+      "回应对方"
+    ],
+    [
+      "Share news",
+      "Respond naturally"
+    ]
+  ],
+  "invite": [
+    [
+      "提出邀请",
+      "协商时间地点"
+    ],
+    [
+      "Make an invitation",
+      "Agree on time and place"
+    ]
+  ],
+  "decline": [
+    [
+      "礼貌拒绝",
+      "提出替代选择"
+    ],
+    [
+      "Decline politely",
+      "Offer an alternative"
+    ]
+  ],
+  "course": [
+    [
+      "说明选课需求",
+      "核对时间与条件"
+    ],
+    [
+      "Explain course needs",
+      "Check timing and requirements"
+    ]
+  ],
+  "teacher": [
+    [
+      "说明问题",
+      "请求澄清"
+    ],
+    [
+      "Explain a difficulty",
+      "Ask for clarification"
+    ]
+  ],
+  "report": [
+    [
+      "说明进展",
+      "确认下一步"
+    ],
+    [
+      "Explain progress",
+      "Confirm next steps"
+    ]
+  ],
+  "interview": [
+    [
+      "介绍经历",
+      "回应追问"
+    ],
+    [
+      "Describe experience",
+      "Answer a follow-up"
+    ]
+  ]
+};
+export function goalsFor(topic: Topic | undefined, language: "zh" | "en") { return topic ? sceneGoals[topic]?.[language==="en"?1:0] || [] : []; }

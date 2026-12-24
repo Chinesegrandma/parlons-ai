@@ -1,0 +1,993 @@
+/* Conversation viewport: header and composer stay visible, only history scrolls. */
+.sage-conversation {
+  height: var(--chat-viewport-height, 100dvh);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.sage-conversation .conversation-page {
+  width: 100%;
+  max-width: 1200px;
+  padding: max(18px, env(safe-area-inset-top)) 20px 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.sage-conversation .chat-heading {
+  flex: none;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sage-conversation .back-scenes {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+}
+.sage-conversation .identity-menu {
+  flex: 1;
+  min-width: 0;
+}
+.sage-conversation .identity-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  min-height: 44px;
+  list-style: none;
+  border-radius: 20px;
+}
+.identity-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.identity-menu > summary > div {
+  min-width: 0;
+}
+.sage-conversation .identity-menu strong {
+  font: 400 22px/1.2 var(--sage-french);
+}
+.sage-conversation .identity-menu h1 {
+  font: 400 12px/1.5 var(--sage-ui);
+  margin: 3px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-navigation {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 78px;
+  z-index: 8;
+  border-radius: 24px;
+  border: 1px solid var(--sage-border);
+  background: #f0f4e9;
+  box-shadow: var(--sage-shadow);
+  overflow: hidden;
+}
+.sage-conversation .chat-navigation .app-header {
+  padding: 8px 12px;
+  height: auto;
+  min-height: 64px;
+}
+.sage-conversation .chat-navigation .app-brand {
+  font-size: 22px;
+}
+.sage-conversation .end-review {
+  border: 1.5px solid var(--sage-deep);
+  color: var(--sage-ink);
+  font-weight: 600;
+  opacity: 1;
+  flex: none;
+  font-size: 12px;
+  padding: 8px 13px;
+}
+.sage-conversation .end-review:disabled {
+  opacity: 1;
+  border-style: dashed;
+}
+.sage-conversation .mode-switch {
+  flex: none;
+  width: min(100%, 310px);
+}
+.sage-conversation .mode-switch button {
+  flex: 1;
+}
+.sage-conversation .mode-description {
+  margin: 8px 0 12px;
+  font-size: 10px;
+}
+.sage-conversation .focused-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.conversation-layout {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+}
+.sage-conversation .focused-chat .conversation {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 8px 0 20px;
+  gap: 22px;
+}
+.sage-conversation .focused-chat .message.user {
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 95%;
+}
+.sage-conversation .focused-chat .user .bubblewrap {
+  max-width: 100%;
+}
+.sage-conversation .focused-chat .message.assistant {
+  max-width: 92%;
+}
+.sage-conversation .focused-chat .message.assistant > .avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  margin: 10px 8px 0 0;
+}
+.sage-conversation .focused-chat .message-author {
+  display: none;
+}
+.sage-conversation .focused-chat .reply-actions {
+  gap: 6px;
+}
+.sage-conversation .focused-chat .reply-actions .speak {
+  margin: 6px 0 0;
+  padding: 6px 9px;
+  background: transparent;
+  font-size: 10px;
+}
+.sage-conversation .focused-chat .bubble {
+  font-size: 21px;
+}
+.learner-feedback {
+  max-width: 100%;
+  margin-top: 7px;
+}
+.learning-capsule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  border: 1px solid var(--sage-border);
+  border-radius: var(--sage-pill-radius);
+  padding: 8px 13px;
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--sage-ink);
+  font-size: 12px;
+  text-align: left;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.learning-capsule svg {
+  flex: none;
+}
+.learning-capsule[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.inline-learning {
+  margin-top: 8px;
+  animation: sage-arrive 250ms var(--sage-ease) both;
+}
+.sage-conversation .focused-chat .correction-card {
+  width: 100%;
+  max-width: 430px;
+  margin: 0;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid var(--sage-border);
+  border-radius: 24px;
+  box-shadow: var(--sage-shadow);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  text-align: left;
+  color: var(--sage-ink);
+}
+.learning-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.learning-card-heading strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.learning-card-heading > button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 50%;
+}
+.sage-conversation .correction-modes {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  margin: 8px 0 16px;
+  border-radius: 24px;
+  background: #e5eddf;
+}
+.sage-conversation .correction-modes > button {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  border: 0;
+  border-radius: 22px;
+  padding: 7px;
+  color: var(--sage-muted);
+  background: transparent;
+}
+.sage-conversation .correction-modes > button[aria-selected="true"] {
+  background: white;
+  color: var(--sage-ink);
+  font-weight: 600;
+}
+.sage-conversation .correction-card [role="tabpanel"] > div > span {
+  font-size: 11px;
+}
+.sage-conversation .correction-card p[lang="fr"] {
+  font: 400 19px/1.5 var(--sage-french);
+  margin: 8px 0 16px;
+}
+.sage-conversation .correction-explanation {
+  font: 400 12px/1.8 var(--sage-ui);
+  color: var(--sage-muted);
+}
+.sage-conversation .correction-source del {
+  text-decoration-color: #9b392e;
+  text-decoration-thickness: 2px;
+}
+.sage-conversation .focused-chat .composerarea {
+  position: static;
+  flex: none;
+  padding: 10px 0 12px;
+}
+.sage-conversation .focused-chat .composer textarea {
+  resize: none;
+}
+.sage-conversation .voice-session {
+  margin-bottom: 12px;
+  flex: none;
+}
+.sage-conversation .session-review {
+  position: absolute;
+  z-index: 7;
+  inset: 90px 16px 12px;
+  overflow-y: auto;
+  margin: 0;
+  background: #f4f5ec;
+}
+.sage-conversation > .app-settings {
+  position: absolute;
+  inset: 20px 12px;
+  z-index: 10;
+  overflow-y: auto;
+  width: min(620px, calc(100% - 24px));
+  max-height: calc(100dvh - 40px);
+}
+@media (min-width: 1024px) {
+  .sage-conversation .conversation-page {
+    padding-inline: 32px;
+  }
+  .conversation-layout.has-learning {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 28px;
+  }
+  .learning-rail {
+    overflow-y: auto;
+    padding: 8px 4px 20px;
+    min-height: 0;
+  }
+  .sage-conversation .focused-chat .message {
+    max-width: 85%;
+  }
+  .sage-conversation .focused-chat .bubble {
+    font-size: 23px;
+  }
+}
+@media (max-width: 360px) {
+  .sage-conversation .conversation-page {
+    padding-inline: 12px;
+  }
+  .sage-conversation .chat-heading {
+    gap: 7px;
+  }
+  .sage-conversation .identity-menu strong {
+    font-size: 19px;
+  }
+  .sage-conversation .identity-menu summary {
+    gap: 6px;
+  }
+  .sage-conversation .end-review {
+    font-size: 10px;
+    padding: 7px 9px;
+  }
+  .sage-conversation .chat-navigation .app-brand {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inline-learning {
+    animation: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.demo-indicator {
+  font: 500 9px/1.5 var(--sage-ui);
+  color: var(--sage-muted);
+  border: 1px solid var(--sage-deep);
+  border-radius: 12px;
+  padding: 2px 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* Show the actual corrected French directly; explanation stays behind the disclosure. */
+.learning-capsule .correction-preview {
+  min-width: 0;
+  font: 400 18px/1.5 var(--sage-french);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.learning-capsule .correction-preview mark {
+  background: #dce8cf;
+  color: var(--sage-ink);
+  border-radius: 5px;
+  padding: 1px 2px;
+  font-weight: 600;
+}
+
+.sage-conversation .slang-context {
+  font: 400 11px/1.7 var(--sage-ui);
+  color: var(--sage-muted);
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #e8eee1;
+}
+
+.slang-guide {
+  margin-top: 16px;
+  border-top: 1px solid #c7d4bf;
+  padding-top: 12px;
+  font: 400 12px/1.8 var(--sage-ui);
+  color: var(--sage-ink);
+}
+.slang-guide summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.slang-guide dl {
+  margin: 10px 0;
+}
+.slang-guide dl > div {
+  margin: 12px 0;
+}
+.slang-guide dt {
+  font-weight: 600;
+}
+.slang-guide dd {
+  margin: 3px 0 0;
+}
+/* Direction A: correction stays primary; register exploration is secondary. */
+.sage-conversation .hierarchy-a .primary-feedback {
+  padding: 10px 0 4px;
+}
+.sage-conversation .hierarchy-a .primary-feedback p[lang="fr"] {
+  font-size: 21px;
+}
+.hierarchy-a .learning-original {
+  margin: 8px 0 12px;
+  color: var(--sage-muted);
+  font-size: 11px;
+}
+.hierarchy-a .learning-original summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.hierarchy-a .expression-exploration {
+  border-top: 1px solid #c7d4bf;
+  margin-top: 14px;
+  padding-top: 16px;
+}
+.hierarchy-a .expression-exploration h3 {
+  margin: 0 0 10px;
+  font: 500 12px/1.6 var(--sage-ui);
+  color: var(--sage-muted);
+}
+.hierarchy-a .exploration-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.hierarchy-a .exploration-actions > button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 9px 10px;
+  min-height: 44px;
+  border: 1px solid #aebeab;
+  border-radius: 16px;
+  background: #ffffff45;
+  font-size: 12px;
+  color: var(--sage-ink);
+  text-align: left;
+}
+.hierarchy-a .exploration-actions > button span {
+  flex: 1;
+}
+.hierarchy-a .exploration-actions > button[aria-expanded="true"] {
+  background: #e5eddf;
+  border-color: var(--sage-deep);
+}
+.hierarchy-a
+  .exploration-actions
+  > button[aria-expanded="true"]
+  > svg:last-child {
+  transform: rotate(90deg);
+}
+.hierarchy-a .expression-alternative {
+  margin-top: 14px;
+  border-radius: 18px;
+  background: #ffffff66;
+  padding: 12px;
+  animation: sage-arrive 250ms var(--sage-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hierarchy-a .expression-alternative {
+    animation: none;
+  }
+}
+/* One persistent control at the same location: record → stop → transcribe → send. */
+.sage-conversation .focused-chat .composer {
+  padding-left: 18px;
+}
+.composer-action {
+  flex: none;
+  position: relative;
+}
+.composer-action[data-action="transcribing"] {
+  opacity: 0.7;
+}
+.action-loading {
+  animation: action-turn 1.4s var(--sage-ease) infinite;
+}
+@keyframes action-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.exploration-scope {
+  margin: -3px 0 12px;
+  font: 400 11px/1.7 var(--sage-ui);
+  color: var(--sage-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-loading {
+    animation: none;
+  }
+}
+
+/* Text stays selectable; lookups never mutate a message or start on selection alone. */
+.lookup-surface {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.lookup-surface > .conversation-layout {
+  flex: 1;
+  min-width: 0;
+}
+[data-lookup-text] {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+[data-lookup-text]:focus-visible {
+  outline: 2px solid var(--sage-deep);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.text-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+}
+.text-actions .speak {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--sage-ink);
+  font: 500 11px var(--sage-ui);
+}
+.text-actions > span {
+  font: 12px var(--sage-ui);
+}
+.learner-feedback > .text-actions {
+  justify-content: flex-end;
+}
+.error-list {
+  padding-left: 24px;
+  white-space: pre-wrap;
+}
+.error-list li + li {
+  margin-top: 12px;
+}
+.word-lookup {
+  position: fixed;
+  z-index: 30;
+  bottom: calc(110px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(45dvh, 350px);
+  overflow-y: auto;
+  background: #f6f8f1f5;
+  border: 1px solid var(--sage-border);
+  border-radius: 24px;
+  box-shadow: var(--sage-shadow);
+  padding: 16px;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  color: var(--sage-ink);
+  font: 14px/1.7 var(--sage-ui);
+}
+.word-lookup header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.word-lookup header strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-family: var(--sage-french);
+  font-size: 20px;
+}
+.word-lookup button {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid #aebeab;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sage-ink);
+  padding: 8px 12px;
+}
+.word-lookup [lang="fr"] {
+  font-family: var(--sage-french);
+}
+
+.practice-preferences,
+.practice-aid {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem 0;
+}
+.scenario-surprise {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.practice-aid-body {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid #dce5dc;
+  border-radius: 14px;
+  background: #fafbf8;
+}
+.practice-aid-body textarea {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  margin-top: 0.4rem;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.mistake-trainer {
+  display: grid;
+  gap: 1rem;
+}
+.mistake-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.6rem;
+}
+.mistake-grid button {
+  text-align: left;
+  display: grid;
+  gap: 0.5rem;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mistake-question {
+  display: grid;
+  gap: 0.7rem;
+}
+.mistake-question button[aria-pressed="true"] {
+  outline: 2px solid #527c69;
+}
+
+/* Compact mobile conversation and learning card; keep the sage glass palette. */
+.sage-conversation .chat-mode-picker {
+  position: relative;
+  flex: none;
+  align-self: center;
+  max-width: 100%;
+  margin: 0 0 8px;
+  z-index: 6;
+}
+.chat-mode-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--sage-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--sage-ink);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+.chat-mode-summary svg { flex: none; }
+.chat-mode-summary[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+.chat-mode-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(320px, calc(100vw - 32px));
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--sage-border);
+  border-radius: 18px;
+  background: #f3f6ed;
+  box-shadow: var(--sage-shadow);
+}
+.chat-mode-label { font: 500 11px/1.5 var(--sage-ui); color: var(--sage-muted); }
+.sage-conversation .chat-mode-options .mode-switch { width: 100%; margin: 0; gap: 3px; padding: 3px; }
+.sage-conversation .chat-mode-options .mode-switch button { min-height: 44px; padding: 6px 8px; line-height: 1.3; }
+.sage-conversation .focused-chat .conversation { overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 8px 14px; }
+.sage-conversation .focused-chat .message { flex: 0 0 auto; }
+.sage-conversation .focused-chat .correction-card { padding: 12px 14px; }
+.sage-conversation .hierarchy-a .primary-feedback { padding: 4px 0 0; }
+.sage-conversation .hierarchy-a .primary-feedback p[lang="fr"] { margin: 5px 0 4px; font-size: 19px; line-height: 1.42; }
+.sage-conversation .hierarchy-a .correction-explanation { margin: 7px 0; line-height: 1.55; font-size: 13px; overflow-wrap: anywhere; }
+.sage-conversation .hierarchy-a .error-list { padding-left: 19px; }
+.sage-conversation .hierarchy-a .error-list li + li { margin-top: 5px; }
+.sage-conversation .correction-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; }
+.sage-conversation .hierarchy-a .learning-original { margin: 0; min-width: 0; }
+.sage-conversation .hierarchy-a .learning-original[open] { flex: 1 0 100%; }
+.sage-conversation .hierarchy-a .learning-original summary { min-height: 38px; gap: 4px; font-size: 12px; list-style: none; }
+.learning-original summary::-webkit-details-marker { display: none; }
+.learning-original[open] summary svg { transform: rotate(90deg); }
+.sage-conversation .hierarchy-a .learning-original p[lang="fr"] { margin: 0 0 4px; font-size: 15px; }
+.sage-conversation .correction-tools .text-button { padding: 4px 0; font-size: 12px; min-height: 38px; margin: 0; }
+.sage-conversation .hierarchy-a .expression-exploration { margin-top: 5px; padding-top: 9px; }
+.sage-conversation .hierarchy-a .expression-exploration h3 { margin: 0 0 3px; }
+.sage-conversation .hierarchy-a .exploration-scope { margin: 0 0 6px; font-size: 11px; line-height: 1.45; }
+.sage-conversation .hierarchy-a .exploration-actions { gap: 6px; }
+.sage-conversation .hierarchy-a .exploration-actions > button { padding: 6px 8px; min-height: 44px; border-radius: 12px; }
+.sage-conversation .hierarchy-a .expression-alternative { padding: 9px; margin-top: 8px; }
+.sage-conversation .focused-chat .correction-card .text-actions { gap: 5px; margin: 0; }
+.sage-conversation .focused-chat .correction-card .text-actions .speak { margin: 0; padding: 4px 8px; min-height: 36px; font-size: 11px; }
+.sage-conversation .learning-card-heading > button { width: 36px; height: 36px; flex: none; }
+@media (max-width: 700px) {
+  .sage-conversation .conversation-page { padding: max(8px, env(safe-area-inset-top)) 12px 0; }
+  .sage-conversation .chat-heading { margin-bottom: 5px; gap: 7px; }
+  .sage-conversation .identity-menu strong { font-size: 20px; }
+  .sage-conversation .focused-chat .conversation { gap: 12px; padding: 5px 0 12px; }
+  .sage-conversation .focused-chat .message.assistant { max-width: 100%; gap: 5px; }
+  .sage-conversation .focused-chat .message.assistant > .avatar { width: 26px; height: 26px; margin: 7px 0 0; }
+  .sage-conversation .focused-chat .message.assistant > .avatar > * { max-width: 26px; }
+  .sage-conversation .focused-chat .bubblewrap { padding: 12px 13px 6px; border-radius: 20px; flex: 0 1 auto; }
+  .sage-conversation .focused-chat .user .bubblewrap { padding: 9px 13px; }
+  .sage-conversation .focused-chat .bubble { font-size: 18px; line-height: 1.43; }
+  .sage-conversation .focused-chat .user .bubble { font-size: 17px; }
+  .sage-conversation .focused-chat .reply-actions { display: flex; flex-wrap: wrap; gap: 0 2px; margin-top: 3px; }
+  .sage-conversation .focused-chat .reply-actions .speak { flex: 0 1 auto; gap: 3px; padding: 3px 4px; min-height: 38px; margin: 0; white-space: nowrap; font-size: 10px; }
+  .sage-conversation .focused-chat .reply-translation { margin-top: 3px; padding: 7px 9px; font-size: 13px; }
+  .sage-conversation .focused-chat .message.user { max-width: 100%; }
+  .sage-conversation .focused-chat .correction-card { border-radius: 18px; }
+  .sage-conversation .learner-feedback { margin-top: 4px; }
+  .sage-conversation .inline-learning { margin-top: 5px; }
+  .sage-conversation .learning-capsule { padding: 7px 10px; }
+  .sage-conversation .learning-capsule .correction-preview { font-size: 16px; }
+  .sage-conversation .practice-aid { flex: none; gap: 4px; padding: 3px 0; max-height: 42dvh; overflow-y: auto; }
+  .sage-conversation .practice-aid .notebook-actions { margin-top: 0; gap: 6px; }
+  .sage-conversation .practice-aid .notebook-actions > button { min-height: 36px; padding: 5px 10px; }
+  .sage-conversation .focused-chat .composerarea { padding: 5px 0 6px; }
+  .sage-conversation .focused-chat .composer { padding: 5px 7px 5px 13px; gap: 7px; }
+  .sage-conversation .voice-session { margin-bottom: 6px; }
+  .sage-conversation .chat-mode-options { max-height: 45dvh; overflow-y: auto; }
+}
+
+/* Scene hierarchy: the hero belongs exclusively to the landing page. */
+.parlons-app .practice-home.scene-selection { padding-top: 20px; }
+.parlons-app .scene-selection .category-heading { margin: 0 0 16px; }
+.parlons-app .scene-selection .category-heading h2 { margin: 12px 0 5px; }
+.parlons-app .scene-selection .category-heading p { margin: 0; }
+.scene-surprise-option {
+  min-height: 44px;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--sage-border);
+  border-radius: 14px;
+  background: rgba(255,255,255,.32);
+  cursor: pointer;
+}
+.scene-surprise-option input { width: 18px; height: 18px; accent-color: var(--sage-deep); flex: none; }
+.parlons-app .practice-home:focus { outline: none; }
+/* Pin chat to the actual visual viewport. The document must not scroll with the keyboard. */
+html.parlons-chat-open, html.parlons-chat-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
+}
+.parlons-app.sage-conversation {
+  position: fixed;
+  top: var(--chat-viewport-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--chat-viewport-height, 100dvh);
+  min-height: 0;
+  max-height: var(--chat-viewport-height, 100dvh);
+  overflow: hidden;
+}
+.sage-conversation .conversation-page { height: 100%; max-height: 100%; overflow: hidden; }
+.sage-conversation .focused-chat { flex: 1 1 0; min-height: 0; }
+/* History wrappers must allocate height on the block axis. A height:0
+   flex item in a row only grows horizontally and hides all messages. */
+.sage-conversation .lookup-surface {
+  flex: 1 1 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.sage-conversation .conversation-layout {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.sage-conversation .focused-chat .conversation {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  min-width: 0;
+  align-self: stretch;
+  overflow-y: auto;
+}
+@media (min-width: 1024px) {
+  .sage-conversation .conversation-layout.has-learning {
+    grid-template-columns: minmax(0, 1fr) 350px;
+  }
+}
+.sage-conversation .focused-chat .composerarea { flex: 0 0 auto; min-height: 0; max-height: 48%; overflow-y: auto; overscroll-behavior: contain; }
+.sage-conversation .focused-chat .composer textarea {
+  display: block;
+  font-size: 16px;
+  line-height: 1.4;
+  min-height: 44px;
+  max-height: 88px;
+  overflow-y: auto;
+  resize: none;
+  padding: 10px 0;
+  outline: none;
+  border-radius: 8px;
+}
+.sage-conversation .focused-chat .composer:focus-within { border-color: var(--sage-deep); }
+.sage-conversation .focused-chat .composer textarea:focus-visible { outline: none; }
+@media (max-width: 700px) {
+  .parlons-app:not(.sage-conversation) > .app-header {
+    height: calc(64px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+  .parlons-app .practice-home.scene-selection { padding-top: 16px; }
+  .parlons-keyboard-open .sage-conversation { padding-bottom: 0; }
+  .parlons-keyboard-open .sage-conversation .conversation-page { padding-top: 4px; }
+  .parlons-keyboard-open .sage-conversation .chat-mode-picker { margin-bottom: 3px; }
+  .parlons-keyboard-open .sage-conversation .practice-aid { max-height: 24%; }
+  .parlons-keyboard-open .sage-conversation .focused-chat .composerarea { max-height: 55%; }
+}
+
+/* Single compact free-chat entry. */
+.parlons-app .home-quick.free-chat-entry {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 76px;
+  margin: 20px 0 22px;
+  padding: 14px 18px;
+  gap: 12px;
+  border-radius: 22px;
+  color: var(--sage-ink);
+  text-align: left;
+}
+.free-chat-entry .free-chat-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #79915e;
+  font-size: 30px;
+  line-height: 1;
+}
+.free-chat-entry .free-chat-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.free-chat-copy strong { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.free-chat-copy small { color: var(--sage-muted); font-size: 12px; line-height: 1.45; }
+.free-chat-entry > svg { flex: none; color: var(--sage-deep); }
+.parlons-app .home-quick.free-chat-entry:hover:not(:disabled) { background: rgba(255,255,255,.7); }
+@media (max-width: 700px) {
+  .parlons-app .home-quick.free-chat-entry { min-height: 70px; padding: 11px 14px; margin: 18px 0 20px; gap: 10px; }
+}
+
+/* Inline feedback builds on the original and corrected bubbles directly above it. */
+.sage-conversation .hierarchy-a.compact-inline .learning-card-heading { margin: 0; }
+.sage-conversation .hierarchy-a.compact-inline .primary-feedback { padding: 0; }
+.sage-conversation .hierarchy-a.compact-inline .correction-explanation { margin: 3px 0 5px; }
+.sage-conversation .hierarchy-a.compact-inline .correction-tools { justify-content: flex-end; }
+.sage-conversation .hierarchy-a.compact-inline .correction-tools:empty { display: none; }
+.sage-conversation .hierarchy-a.compact-inline .expression-exploration { margin-top: 3px; padding-top: 8px; }
+.sage-conversation .hierarchy-a.compact-inline .expression-exploration h3 { margin-bottom: 5px; }
+
+/* Speaking help: one sentence, two explicit actions. */
+.sage-conversation .practice-aid-body .aid-suggestion {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 0 0;
+}
+.aid-suggestion > p {
+  margin: 0;
+  color: var(--sage-ink);
+  font: 400 18px/1.45 var(--sage-french);
+  overflow-wrap: anywhere;
+}
+.aid-suggestion-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.sage-conversation .aid-suggestion-actions .end-review {
+  min-height: 36px;
+  min-width: 64px;
+  padding: 6px 14px;
+}
+.sage-conversation .aid-suggestion-actions .aid-send {
+  background: var(--sage-deep);
+  color: white;
+}
+
+/* Product-wide compact navigation and daily practice. */
+.parlons-app .daily-practice{display:grid;gap:8px;padding:14px 16px;margin:12px 0;border:1px solid var(--sage-border);border-radius:22px;background:rgba(255,255,255,.55)}
+.daily-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--sage-muted)}
+.daily-heading small{font-size:11px}
+.daily-main,.daily-secondary{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;border:0;width:100%;color:var(--sage-ink)}
+.daily-main{background:var(--sage-deep);color:white;padding:11px 14px;border-radius:16px;min-height:54px}
+.daily-main span{display:grid;gap:3px}.daily-main small{opacity:.82;font-size:11px}.daily-main strong{font-size:16px;font-weight:600}
+.daily-secondary{background:transparent;padding:7px 2px;border-top:1px solid rgba(95,125,94,.15);font-size:13px;min-height:36px}
+.parlons-app .category-card{min-height:0;padding:16px;gap:8px}
+.parlons-app .category-card .category-footer{justify-content:flex-end;margin-top:3px;padding-top:5px;border-top:0}
+.parlons-app .category-card h2{margin:8px 0 2px}.parlons-app .category-card p{margin:0;min-height:0}
+.parlons-app .subscene-card{min-height:76px;padding:15px;gap:7px}
+.parlons-app .resume-session{margin:8px 0 0;padding:8px 0}
+.advanced-preferences{margin:10px 0}.advanced-preferences summary{cursor:pointer;padding:9px 0;color:var(--sage-ink)}
+.advanced-preferences[open]{display:grid;gap:8px}
+@media(max-width:700px){.parlons-app .category-card{padding:13px;min-height:120px}.parlons-app .category-card .category-footer{margin:0}.parlons-app .home-intro{padding-bottom:0}.parlons-app .daily-practice{margin:10px 0;padding:12px}}
+
+.study-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.study-stats>div{display:grid;gap:3px;padding:12px 7px;text-align:center;border-radius:14px;background:rgba(255,255,255,.55)}.study-stats strong{font:400 23px/1.1 var(--sage-french);color:var(--sage-ink)}.study-stats small,.study-storage{font-size:11px;color:var(--sage-muted)}.study-storage{display:block;margin:7px 0 12px}.history-entry{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;text-align:left;color:var(--sage-ink)}.history-entry>span:first-child{display:grid;gap:4px}.history-transcript{display:grid;gap:7px;margin-top:8px}.history-transcript p{margin:0;padding:8px;background:rgba(255,255,255,.45);border-radius:8px}.history-transcript small{display:block;font-size:10px;color:var(--sage-muted)}.review-next-actions{display:grid;gap:7px;margin-top:12px}.review-next-actions>.text-button{text-align:center}.parlons-app .notebook-panel>.daily-main{margin-bottom:5px}
+
+.mode-preset{display:grid;gap:3px;text-align:left;background:rgba(255,255,255,.55);border:1px solid var(--sage-border);border-radius:12px;padding:10px;color:var(--sage-ink)}.mode-preset[aria-pressed=true]{border-color:var(--sage-deep);background:#e2ebdb}.mode-preset small{font-size:11px;color:var(--sage-muted)}.mode-advanced summary,.more-scenes summary{cursor:pointer;padding:9px 0;color:var(--sage-muted);font-size:13px}.mode-advanced[open]{display:grid;gap:6px}.more-scenes{margin-top:14px}.more-scenes>.subscene-grid{margin-top:8px}.challenge-setup .advanced-preferences[open]{display:grid;gap:12px}.challenge-setup .daily-main{margin:8px 0}
+
+.scene-role{font-size:10px;color:var(--sage-muted);white-space:nowrap}.hierarchy-a .expression-exploration>summary{cursor:pointer;color:var(--sage-muted);font-size:12px;padding:4px 0}.hierarchy-a .expression-exploration[open]>summary{margin-bottom:7px}.goal-outcomes>div{border-radius:12px;background:#ffffff75;padding:8px;margin:6px 0}.goal-outcomes p{margin:4px 0 0}.sage-conversation .practice-aid-body{gap:6px;padding:9px}.sage-conversation .composerarea .transcript-review{padding:7px 10px}.sage-conversation .composerarea .transcript-review p{margin:3px 0}.sage-conversation .composerarea .error details{font-size:11px;margin-top:5px}
+
+.sage-conversation .event-status{display:block;text-align:center;font-size:11px;color:#8b653e;margin:3px 0 0}.sage-conversation .event-status.resolved{color:var(--sage-muted)}
+
+.chat-surprise-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px;font-size:13px;border-top:1px solid var(--sage-border);color:var(--sage-ink)}.chat-surprise-toggle input{accent-color:var(--sage-deep);width:17px;height:17px;flex:none}
+
+.scene-path{display:grid;gap:3px}.scene-path>small{font-size:11px;color:var(--sage-muted)}.scene-path h2{margin:0}.parlons-app .navigation-group{min-height:86px}.parlons-app .navigation-group small{font-size:12px;line-height:1.45;color:var(--sage-muted);max-width:95%}
+
+/* Flat scenario menus: one category page, grouped rows, compact swipeable tabs. */
+.parlons-app .scene-category-tabs{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;overflow-x:auto;max-width:100%;min-width:0;padding:8px 0 10px;margin:0 0 12px;scrollbar-width:none;overscroll-behavior-x:contain;background:rgba(222,232,215,.94);backdrop-filter:blur(14px);border-radius:0 0 12px 12px}
+.parlons-app .scene-category-tabs::-webkit-scrollbar{display:none}
+.parlons-app .scene-category-tabs>button{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:8px 15px;border:1px solid transparent;border-radius:999px;background:rgba(255,255,255,.55);color:var(--sage-ink);font-size:13px;font-weight:500;cursor:pointer}
+.parlons-app .scene-category-tabs>button[aria-pressed=true]{background:var(--sage-deep,#345b47);color:white}
+.parlons-app .scene-menu{display:grid;gap:20px;min-width:0;padding-bottom:20px}
+.parlons-app .scene-menu-group{display:grid;gap:8px;min-width:0}
+.parlons-app .scene-menu-group h3{margin:0 0 0 3px;color:var(--sage-muted,#45634e);font-size:14px;font-weight:600;line-height:1.5}
+.parlons-app .scene-menu-card{display:grid;min-width:0;overflow:hidden;padding:0 15px;background:rgba(255,255,255,.56);border:1px solid var(--sage-border,rgba(86,112,77,.15));border-radius:18px}
+.parlons-app .scene-menu-item{display:flex;width:100%;min-width:0;align-items:center;justify-content:space-between;gap:12px;padding:15px 2px;min-height:52px;text-align:left;background:transparent;border:0;border-radius:0;color:var(--sage-ink,#254b3b);font-size:15px;line-height:1.5;cursor:pointer}
+.parlons-app .scene-menu-item+.scene-menu-item{border-top:1px solid rgba(86,112,77,.16)}
+.parlons-app .scene-menu-item>span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.parlons-app .scene-menu-item small{font-size:12px;font-weight:400;color:var(--sage-muted,#45634e)}
+.parlons-app .scene-menu-item>svg{flex:none;color:#819576}
+.parlons-app .scene-menu-item:focus-visible,.parlons-app .scene-category-tabs>button:focus-visible{outline:2px solid #567e58;outline-offset:-2px}
+.parlons-app .scene-menu-item:disabled,.parlons-app .scene-category-tabs>button:disabled{opacity:.55;cursor:default}
+@media(min-width:701px){.parlons-app .scene-menu{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:22px}.parlons-app .scene-menu>.scene-menu-card{grid-column:1/-1}}
+
+.partner-choices { display: flex; flex-wrap: wrap; gap: .65rem; padding: .85rem; }
+.partner-choices > div { display: grid; gap: .25rem; flex: 1; }
+.partner-choices button { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem; color: var(--sage-ink); background: white; border: 1px solid var(--sage-border); border-radius: .85rem; font: inherit; text-align: left; cursor: pointer; }
+.partner-choices button[aria-pressed=true] { border-color: var(--sage-deep); background: #e5eddc; }
+.partner-choices small { display: block; font-size: .8rem; }
+
+/* Keep the microphone turn in a single composer; restore optional aids after capture. */
+.sage-conversation .focused-chat.is-capturing .practice-aid,
+.sage-conversation .focused-chat.is-capturing .menu-reopen { display: none; }
+.sage-conversation .focused-chat .composer .composer-discard {
+  flex: 0 0 36px;
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--sage-muted);
+  border-radius: 50%;
+  padding: 0;
+}
+.sage-conversation .focused-chat .composer textarea[readonly] {
+  opacity: 1;
+  -webkit-text-fill-color: var(--sage-ink);
+}

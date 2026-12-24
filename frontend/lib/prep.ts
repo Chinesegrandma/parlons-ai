@@ -57,7 +57,11 @@ export const survival: readonly Line[] = [
   ],
 ];
 
-export const prep: Record<Topic, Prep> = {
+/** Expression challenges have their own setup page instead of a preparation sheet. */
+export type PrepTopic = Exclude<Topic, `challenge_${string}`>;
+export const hasPrep = (topic: Topic): topic is PrepTopic => topic in prep;
+
+export const prep: Record<PrepTopic, Prep> = {
   daily: {
     partner: ["Camille，你的法语伙伴", "Camille, your French partner"],
     goals: [
@@ -2230,7 +2234,7 @@ export type Sheet = {
   opening?: string;
 };
 export function sceneSheet(
-  topic: Topic,
+  topic: PrepTopic,
   title: string,
   language: Language,
 ): Sheet {

@@ -15,6 +15,11 @@ export function releaseSilence() {
   prepared = null;
   if (old && old.state !== "closed") void old.close().catch(() => {});
 }
+// The fast setting: short or hesitant turns keep the full pause, fluent longer ones end sooner.
+export const FAST_PAUSE_MS = 1400;
+export function endSilenceMs(voiced: number, longestPause: number): number {
+  return voiced >= 1800 && longestPause < 550 ? 1100 : FAST_PAUSE_MS;
+}
 const MIN_THRESHOLD = 0.015; // Quiet room.
 const MAX_THRESHOLD = 0.05; // Never demand shouting, however loud the room is.
 const MIN_SPEECH_MS = 300;
@@ -49,6 +54,7 @@ export function watchSilence(
   const started = performance.now();
   let lastVoice = started,
     voiced = 0,
+    longestPause = 0,
     previous = started,
     done = false,
     idle = false,
@@ -84,6 +90,7 @@ export function watchSilence(
       Math.max(MIN_THRESHOLD, floor * 2.5),
     );
     if (rms > threshold) {
+      if (voiced > 0) longestPause = Math.max(longestPause, now - lastVoice);
       voiced += elapsed;
       lastVoice = now;
     } else if (voiced < MIN_SPEECH_MS) {
@@ -91,7 +98,9 @@ export function watchSilence(
       voiced = Math.max(0, voiced - elapsed / 2);
     }
     previous = now;
-    if (voiced >= MIN_SPEECH_MS && now - lastVoice >= pauseMs) {
+    const needed =
+      pauseMs === FAST_PAUSE_MS ? endSilenceMs(voiced, longestPause) : pauseMs;
+    if (voiced >= MIN_SPEECH_MS && now - lastVoice >= needed) {
       cleanup();
       onEnd();
       return;

@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { AudioLines, Settings2, X, BookOpen, WifiOff } from "lucide-react";
+import { InstallApp } from "./InstallApp";
+import { PAUSES } from "../hooks/useLearning";
 import type { Language, PracticeOptions, Voice } from "../lib/types";
 const translate = (language: Language) => (zh: string, en: string) =>
   language === "en" ? en : zh;
@@ -15,6 +17,7 @@ export function StudioHeader({
   language: Language;
   status: string;
   offline: boolean;
+  privateSite: boolean;
   settings: boolean;
   onHome: () => void;
   onSettings: () => void;
@@ -35,7 +38,7 @@ export function StudioHeader({
         parlons<span className="brand-period">.</span>
       </button>
       <div className="app-header-actions">
-        {(!offline || dismissedStatus !== status) && (
+        {status !== t("真实练习", "Live practice") && (!offline || dismissedStatus !== status) && (
           <div className={`connection-pill ${offline ? "unavailable" : ""}`}>
             <span role="status">
               {offline ? (
@@ -84,10 +87,13 @@ export function PracticeSettings({
   voices = [],
   voice = "default",
   onVoice,
+  privateSite = false,
   pauseMs,
   onPauseMs,
-  children,
 }: {
+  pauseMs?: number;
+  onPauseMs?: (value: number) => void;
+  privateSite?: boolean;
   language: Language;
   autoplay: boolean;
   slow: boolean;
@@ -100,9 +106,6 @@ export function PracticeSettings({
   voices?: Voice[];
   voice?: string;
   onVoice?: (value: string) => void;
-  pauseMs?: number;
-  onPauseMs?: (value: number) => void;
-  children?: ReactNode;
 }) {
   const t = translate(language);
   return (
@@ -124,12 +127,6 @@ export function PracticeSettings({
           <option value="en">English</option>
         </select>
       </label>
-      <p>
-        {t(
-          "同时应用于界面和新生成的反馈。法语练习内容保持法语。",
-          "Applies to the interface and new feedback. Practice conversations stay in French.",
-        )}
-      </p>
       <h3>{t("练习偏好", "Practice preferences")}</h3>
       {options && onOptions && (
         <>
@@ -188,21 +185,27 @@ export function PracticeSettings({
           </label>
         </>
       )}
-      {onPauseMs && (
+      {pauseMs && onPauseMs && (
         <label>
-          {t("停顿多久算说完", "Pause that ends your turn")}
+          {t("连续对话：停多久算说完", "Conversation: pause before sending")}
           <select
             value={pauseMs}
             onChange={(event) => onPauseMs(Number(event.target.value))}
           >
-            <option value={1500}>{t("快 · 1.5 秒", "Quick · 1.5 s")}</option>
-            <option value={2500}>
-              {t("标准 · 2.5 秒", "Standard · 2.5 s")}
-            </option>
-            <option value={4000}>{t("耐心 · 4 秒", "Patient · 4 s")}</option>
+            {PAUSES.map((value, index) => (
+              <option key={value} value={value}>
+                {[
+                  t("快", "Fast"),
+                  t("从容", "Relaxed"),
+                  t("慢慢想", "Take your time"),
+                ][index]}{" "}
+                {value / 1000} {t("秒", "s")}
+              </option>
+            ))}
           </select>
         </label>
       )}
+      <details className="advanced-preferences"><summary>{t("语音设置", "Voice settings")}</summary>
       {onVoice && (
         <label>
           {t("声音", "Voice")}
@@ -218,7 +221,7 @@ export function PracticeSettings({
             ).map((item) => (
               <option key={item.id} value={item.id}>
                 {item.id === "default"
-                  ? t("默认声音", "Default voice")
+                  ? "Camille"
                   : item.id === "warm"
                     ? t("温暖", "Warm")
                     : item.id === "clear"
@@ -253,7 +256,9 @@ export function PracticeSettings({
           onChange={(event) => onSlow(event.target.checked)}
         />
       </label>
-      {children}
+      </details>
+      <InstallApp language={language} />
+      {privateSite && <form method="post" action="/auth/logout"><button className="text-button">{t("退出登录", "Log out")}</button></form>}
     </section>
   );
 }

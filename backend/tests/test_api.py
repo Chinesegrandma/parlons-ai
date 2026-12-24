@@ -321,7 +321,19 @@ def test_successful_correction_is_persisted(api, session, transport):
     def handler(request):
         data = providers.mock_response(request).json()
         data["choices"][0]["message"]["content"] = json.dumps(
-            {"reply": "Et où êtes-vous allés ?", "correction": "aller 的过去分词是 allé。"}
+            {
+                "reply": "Et où êtes-vous allés ?",
+                "correction": "aller 的过去分词是 allé。",
+                "correction_source": "Je suis aller au café.",
+                "corrected_text": "Je suis allé au café.",
+                "correction_details": [
+                    {
+                        "original": "aller",
+                        "suggestion": "allé",
+                        "explanation": "aller 的过去分词是 allé。",
+                    }
+                ],
+            }
         )
         return httpx.Response(200, json=data)
 
@@ -368,7 +380,7 @@ def test_translate_validates_length_and_language(api):
     assert api.post("/translate", json={"text": "Salut", "language": "xx"}).status_code == 422
 
 
-@pytest.mark.parametrize("style", ["polite", "local"])
+@pytest.mark.parametrize("style", ["polite", "slang", "local"])
 def test_rewrite_styles_do_not_change_conversation(api, session, style):
     before = api.get(f"/sessions/{session}/messages").json()["messages"]
     response = api.post(
@@ -383,8 +395,51 @@ def test_rewrite_styles_do_not_change_conversation(api, session, style):
 
 def test_rewrite_invalid_values(api):
     assert api.post("/rewrite", json={"text": "", "style": "polite"}).status_code == 422
-    assert api.post("/rewrite", json={"text": "Salut", "style": "slang"}).status_code == 422
+    assert api.post("/rewrite", json={"text": "Salut", "style": "unknown"}).status_code == 422
     assert (
         api.post("/rewrite", json={"text": "Salut", "style": "local", "language": "fr"}).status_code
         == 422
     )
+
+
+def test_chat_returns_authoritative_snapshot(api, session):
+    response = chat(api, session)
+    assert response.status_code == 200
+    snapshot = response.json()["session"]
+    assert snapshot == api.get(f"/sessions/{session}").json()
+    assert snapshot["messages"][-2]["content"] == "Bonjour"
+    assert snapshot["messages"][-1]["content"] == response.json()["reply"]
+
+
+def test_stream_opt_in_mock_stays_offline(api):
+    response = api.post("/speech/synthesize?stream=true", json={"text": "Bonjour"})
+    assert response.status_code == 200
+    assert response.content[:4] == b"RIFF"
+
+
+def test_live_stream_lifetime_with_fake_upstream(api, monkeypatch):
+    from contextlib import asynccontextmanager
+
+    closed = []
+
+    class FakeResponse:
+        async def aiter_bytes(self):
+            yield b"first"
+            yield b"second"
+
+    @asynccontextmanager
+    async def fake_stream(*args):
+        try:
+            yield FakeResponse(), "audio/mpeg"
+        finally:
+            closed.append(True)
+
+    monkeypatch.setenv("MOCK_AI", "false")
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "fake")
+    monkeypatch.setenv("ELEVENLABS_VOICE_ID", "fake-voice")
+    monkeypatch.setattr(providers, "stream_text_to_speech", fake_stream)
+    response = api.post("/speech/synthesize?stream=true", json={"text": "Bonjour"})
+    assert response.status_code == 200
+    assert response.content == b"firstsecond"
+    assert response.headers["content-type"] == "audio/mpeg"
+    assert closed == [True]

@@ -41,24 +41,24 @@
     "group": "hospital",
     "zh": "描述症状",
     "en": "Describe symptoms",
-    "role": "une consultation fictive chez le médecin généraliste ; tu poses des questions simples sur les symptômes, sans diagnostic ni conseil médical",
-    "opening": "Bonjour, installez-vous. Qu’est-ce qui vous amène ?"
+    "role": "décrire des symptômes fictifs pour pratiquer le français ; pas de diagnostic ni conseil médical",
+    "opening": "Bonjour ! Pour cet exercice de français, pouvez-vous expliquer ce qui vous amène ?"
   },
   {
     "id": "renting",
-    "category": "housing",
+    "category": "admin",
     "group": "",
-    "zh": "租房看房",
-    "en": "Visit and rent a home",
+    "zh": "租房",
+    "en": "Rent a home",
     "role": "visiter et louer un logement ; tu es un agent immobilier",
-    "opening": "Bonjour, bienvenue ! C’est vous qui venez pour la visite de l’appartement ?"
+    "opening": "Bonjour ! Vous recherchez un appartement dans quel quartier ?"
   },
   {
     "id": "post",
     "category": "admin",
     "group": "",
-    "zh": "寄包裹",
-    "en": "Send a parcel",
+    "zh": "邮局",
+    "en": "At the post office",
     "role": "envoyer un colis ; tu es au guichet de la poste",
     "opening": "Bonjour ! Vous souhaitez envoyer une lettre ou un colis ?"
   },
@@ -78,7 +78,7 @@
     "zh": "用餐",
     "en": "Dining out",
     "role": "commander au restaurant ; tu joues le serveur ou la serveuse",
-    "opening": "Bonsoir et bienvenue ! Avez-vous une réservation ?"
+    "opening": "Bonsoir, bienvenue à la Brasserie de Paris ! Voici la carte. Je vous laisse regarder ?"
   },
   {
     "id": "cafe",
@@ -102,8 +102,8 @@
     "id": "transport",
     "category": "daily",
     "group": "",
-    "zh": "买车票",
-    "en": "Buy a ticket",
+    "zh": "交通",
+    "en": "Getting around",
     "role": "acheter un billet de transport ; tu es au guichet",
     "opening": "Bonjour ! Pour quelle destination souhaitez-vous un billet ?"
   },
@@ -123,7 +123,7 @@
     "zh": "自我介绍",
     "en": "Introduce yourself",
     "role": "faire connaissance ; tu es une nouvelle connaissance",
-    "opening": "Salut ! Moi, c’est Camille. Et toi, comment tu t’appelles ?"
+    "opening": "Salut ! Je m’appelle Camille. Et toi, comment tu t’appelles ?"
   },
   {
     "id": "friends",
@@ -173,7 +173,7 @@
   {
     "id": "report",
     "category": "study",
-    "group": "work",
+    "group": "",
     "zh": "工作汇报",
     "en": "Give a work update",
     "role": "faire un point sur un projet ; tu es le responsable et poses des questions concrètes",
@@ -217,7 +217,7 @@
   },
   {
     "id": "edl",
-    "category": "housing",
+    "category": "admin",
     "group": "",
     "zh": "入住验房",
     "en": "Move-in inspection",
@@ -226,7 +226,7 @@
   },
   {
     "id": "repair",
-    "category": "housing",
+    "category": "admin",
     "group": "",
     "zh": "报修",
     "en": "Report a repair",
@@ -235,7 +235,7 @@
   },
   {
     "id": "deposit",
-    "category": "housing",
+    "category": "admin",
     "group": "",
     "zh": "要回押金",
     "en": "Get the deposit back",
@@ -343,7 +343,7 @@
   },
   {
     "id": "report_theft",
-    "category": "emergency",
+    "category": "admin",
     "group": "",
     "zh": "报警：东西被偷",
     "en": "Report a theft",
@@ -352,7 +352,7 @@
   },
   {
     "id": "emergency_call",
-    "category": "emergency",
+    "category": "admin",
     "group": "",
     "zh": "打急救电话",
     "en": "Emergency call",
@@ -361,11 +361,47 @@
   },
   {
     "id": "clarify",
-    "category": "clarify",
+    "category": "daily",
     "group": "",
     "zh": "听不懂怎么办",
     "en": "When you don’t understand",
     "role": "un employé explique une démarche un peu vite ; l’apprenant s’entraîne à faire répéter, ralentir, reformuler et confirmer",
     "opening": "Alors, il faut me ramener l’attestation avant vendredi, sinon le dossier est classé, d’accord ?"
+  },
+  {
+    "id": "challenge_opinion",
+    "category": "challenge",
+    "group": "",
+    "zh": "一分钟观点",
+    "en": "One-minute opinion",
+    "role": "exprimer une opinion avec une raison et un exemple ; tu es un partenaire attentif",
+    "opening": "Tu préfères vivre en ville ou à la campagne ? Donne ton avis avec une raison et, si tu veux, un exemple."
+  },
+  {
+    "id": "challenge_describe",
+    "category": "challenge",
+    "group": "",
+    "zh": "描述猜词",
+    "en": "Describe & guess",
+    "role": "deviner un mot à partir des indices de l’apprenant sans connaître la réponse",
+    "opening": "Décris ton mot sans le nommer. Je vais essayer de le deviner à partir de tes indices."
+  },
+  {
+    "id": "challenge_story",
+    "category": "challenge",
+    "group": "",
+    "zh": "故事接龙",
+    "en": "Story relay",
+    "role": "inventer une histoire à deux, une ou deux phrases par tour",
+    "opening": "Dans un train, tu trouves une lettre sans nom sur ton siège. À toi : ajoute une ou deux phrases."
+  },
+  {
+    "id": "challenge_debate",
+    "category": "challenge",
+    "group": "",
+    "zh": "讨论与辩论",
+    "en": "Discussion & debate",
+    "role": "discuter de points de vue opposés avec respect, un argument à la fois",
+    "opening": "Notre sujet : Le télétravail devrait devenir la norme. Tu es pour ; je présenterai le point de vue opposé. Quel est ton premier argument ?"
   }
 ]

@@ -91,10 +91,7 @@
         parent.append(node);
         return node;
       };
-      const account = (document.cookie.match(
-        /(?:^|; )parlons_user=([a-f0-9]{24})(?:;|$)/,
-      ) || [])[1];
-      const key = "parlons-sheets" + (account ? ":" + account : "");
+      const key = "parlons-sheets";
       const root = document.getElementById("sheets");
       const player = new Audio();
       let sheets = [];

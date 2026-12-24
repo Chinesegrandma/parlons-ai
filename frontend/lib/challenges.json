@@ -1,0 +1,457 @@
+{
+  "opinion": {
+    "id": "challenge_opinion",
+    "zh": "一分钟观点",
+    "en": "One-minute opinion",
+    "descriptionZh": "表达立场，用理由和例子支持观点。计时可选。",
+    "descriptionEn": "State a view and support it with reasons and examples. Timer optional.",
+    "howZh": "先说观点，再给一个理由和例子。可以分几次说，不按速度打分。",
+    "howEn": "Give your view, a reason and an example. Multiple turns are welcome; speed is not graded.",
+    "seeds": [
+      {
+        "zh": "城市还是乡村？",
+        "en": "City or countryside?",
+        "fr": "Tu préfères vivre en ville ou à la campagne ?"
+      },
+      {
+        "zh": "早起还是晚睡？",
+        "en": "Early bird or night owl?",
+        "fr": "Tu préfères te lever tôt ou te coucher tard ?"
+      },
+      {
+        "zh": "独自旅行还是结伴？",
+        "en": "Travel alone or together?",
+        "fr": "Tu préfères voyager seul ou avec des amis ?"
+      }
+    ]
+  },
+  "describe": {
+    "id": "challenge_describe",
+    "zh": "描述猜词",
+    "en": "Describe & guess",
+    "descriptionZh": "不说出目标词，让搭档根据线索猜出来。",
+    "descriptionEn": "Describe a hidden word and let your partner guess from your clues.",
+    "howZh": "目标词只有你在玩法卡里看到。用用途、外观或场景描述，不直接说词，也不直接翻译；AI 不会提前拿到答案。",
+    "howEn": "Only you see the target in the guide. Describe its use, appearance or context without saying or translating it. The AI is not given the answer.",
+    "seeds": [
+      {
+        "zh": "雨伞",
+        "en": "Umbrella",
+        "fr": "un parapluie",
+        "category": "home"
+      },
+      {
+        "zh": "冰箱",
+        "en": "Refrigerator",
+        "fr": "un réfrigérateur",
+        "category": "home"
+      },
+      {
+        "zh": "自行车",
+        "en": "Bicycle",
+        "fr": "un vélo",
+        "category": "travel"
+      },
+      {
+        "fr": "une brosse à dents",
+        "zh": "牙刷",
+        "en": "Toothbrush",
+        "category": "home"
+      },
+      {
+        "fr": "une éponge",
+        "zh": "海绵",
+        "en": "Sponge",
+        "category": "home"
+      },
+      {
+        "fr": "un aspirateur",
+        "zh": "吸尘器",
+        "en": "Vacuum cleaner",
+        "category": "home"
+      },
+      {
+        "fr": "une bouilloire",
+        "zh": "电水壶",
+        "en": "Kettle",
+        "category": "home"
+      },
+      {
+        "fr": "une casserole",
+        "zh": "炖锅",
+        "en": "Saucepan",
+        "category": "home"
+      },
+      {
+        "fr": "un coussin",
+        "zh": "靠垫",
+        "en": "Cushion",
+        "category": "home"
+      },
+      {
+        "fr": "un réveil",
+        "zh": "闹钟",
+        "en": "Alarm clock",
+        "category": "home"
+      },
+      {
+        "fr": "un miroir",
+        "zh": "镜子",
+        "en": "Mirror",
+        "category": "home"
+      },
+      {
+        "fr": "une télécommande",
+        "zh": "遥控器",
+        "en": "Remote control",
+        "category": "home"
+      },
+      {
+        "fr": "un lave-linge",
+        "zh": "洗衣机",
+        "en": "Washing machine",
+        "category": "home"
+      },
+      {
+        "fr": "une baguette",
+        "zh": "法棍",
+        "en": "Baguette",
+        "category": "food"
+      },
+      {
+        "fr": "un croissant",
+        "zh": "可颂",
+        "en": "Croissant",
+        "category": "food"
+      },
+      {
+        "fr": "une fraise",
+        "zh": "草莓",
+        "en": "Strawberry",
+        "category": "food"
+      },
+      {
+        "fr": "un citron",
+        "zh": "柠檬",
+        "en": "Lemon",
+        "category": "food"
+      },
+      {
+        "fr": "une courgette",
+        "zh": "西葫芦",
+        "en": "Courgette",
+        "category": "food"
+      },
+      {
+        "fr": "un champignon",
+        "zh": "蘑菇",
+        "en": "Mushroom",
+        "category": "food"
+      },
+      {
+        "fr": "une fourchette",
+        "zh": "叉子",
+        "en": "Fork",
+        "category": "food"
+      },
+      {
+        "fr": "un tire-bouchon",
+        "zh": "开瓶器",
+        "en": "Corkscrew",
+        "category": "food"
+      },
+      {
+        "fr": "une passoire",
+        "zh": "滤篮",
+        "en": "Colander",
+        "category": "food"
+      },
+      {
+        "fr": "une valise",
+        "zh": "行李箱",
+        "en": "Suitcase",
+        "category": "travel"
+      },
+      {
+        "fr": "un passeport",
+        "zh": "护照",
+        "en": "Passport",
+        "category": "travel"
+      },
+      {
+        "fr": "un quai",
+        "zh": "站台",
+        "en": "Platform",
+        "category": "travel"
+      },
+      {
+        "fr": "un rond-point",
+        "zh": "环岛",
+        "en": "Roundabout",
+        "category": "travel"
+      },
+      {
+        "fr": "un feu rouge",
+        "zh": "红绿灯",
+        "en": "Traffic light",
+        "category": "travel"
+      },
+      {
+        "fr": "un casque",
+        "zh": "头盔",
+        "en": "Helmet",
+        "category": "travel"
+      },
+      {
+        "fr": "une trottinette",
+        "zh": "滑板车",
+        "en": "Scooter",
+        "category": "travel"
+      },
+      {
+        "fr": "une carte bancaire",
+        "zh": "银行卡",
+        "en": "Bank card",
+        "category": "travel"
+      },
+      {
+        "fr": "un distributeur de billets",
+        "zh": "自动取款机",
+        "en": "Cash machine",
+        "category": "travel"
+      },
+      {
+        "fr": "une boîte aux lettres",
+        "zh": "信箱",
+        "en": "Letterbox",
+        "category": "travel"
+      },
+      {
+        "fr": "un hérisson",
+        "zh": "刺猬",
+        "en": "Hedgehog",
+        "category": "nature"
+      },
+      {
+        "fr": "une abeille",
+        "zh": "蜜蜂",
+        "en": "Bee",
+        "category": "nature"
+      },
+      {
+        "fr": "un papillon",
+        "zh": "蝴蝶",
+        "en": "Butterfly",
+        "category": "nature"
+      },
+      {
+        "fr": "une tortue",
+        "zh": "乌龟",
+        "en": "Tortoise",
+        "category": "nature"
+      },
+      {
+        "fr": "un écureuil",
+        "zh": "松鼠",
+        "en": "Squirrel",
+        "category": "nature"
+      },
+      {
+        "fr": "un tournesol",
+        "zh": "向日葵",
+        "en": "Sunflower",
+        "category": "nature"
+      },
+      {
+        "fr": "une cascade",
+        "zh": "瀑布",
+        "en": "Waterfall",
+        "category": "nature"
+      },
+      {
+        "fr": "un arc-en-ciel",
+        "zh": "彩虹",
+        "en": "Rainbow",
+        "category": "nature"
+      },
+      {
+        "fr": "un coquillage",
+        "zh": "贝壳",
+        "en": "Seashell",
+        "category": "nature"
+      },
+      {
+        "fr": "un pharmacien",
+        "zh": "药剂师",
+        "en": "Pharmacist",
+        "category": "people"
+      },
+      {
+        "fr": "un pompier",
+        "zh": "消防员",
+        "en": "Firefighter",
+        "category": "people"
+      },
+      {
+        "fr": "une infirmière",
+        "zh": "护士",
+        "en": "Nurse",
+        "category": "people"
+      },
+      {
+        "fr": "un boulanger",
+        "zh": "面包师",
+        "en": "Baker",
+        "category": "people"
+      },
+      {
+        "fr": "un facteur",
+        "zh": "邮递员",
+        "en": "Postman",
+        "category": "people"
+      },
+      {
+        "fr": "un traducteur",
+        "zh": "翻译员",
+        "en": "Translator",
+        "category": "people"
+      },
+      {
+        "fr": "un voisin",
+        "zh": "邻居",
+        "en": "Neighbour",
+        "category": "people"
+      },
+      {
+        "fr": "un entretien d’embauche",
+        "zh": "求职面试",
+        "en": "Job interview",
+        "category": "ideas"
+      },
+      {
+        "fr": "un déménagement",
+        "zh": "搬家",
+        "en": "Moving house",
+        "category": "ideas"
+      },
+      {
+        "fr": "un embouteillage",
+        "zh": "堵车",
+        "en": "Traffic jam",
+        "category": "ideas"
+      },
+      {
+        "fr": "le décalage horaire",
+        "zh": "时差",
+        "en": "Jet lag",
+        "category": "ideas"
+      },
+      {
+        "fr": "la nostalgie",
+        "zh": "怀旧",
+        "en": "Nostalgia",
+        "category": "ideas"
+      },
+      {
+        "fr": "la confiance",
+        "zh": "信任",
+        "en": "Trust",
+        "category": "ideas"
+      },
+      {
+        "fr": "un malentendu",
+        "zh": "误会",
+        "en": "Misunderstanding",
+        "category": "ideas"
+      },
+      {
+        "fr": "la solidarité",
+        "zh": "团结互助",
+        "en": "Solidarity",
+        "category": "ideas"
+      },
+      {
+        "fr": "un compromis",
+        "zh": "妥协",
+        "en": "Compromise",
+        "category": "ideas"
+      },
+      {
+        "fr": "la procrastination",
+        "zh": "拖延",
+        "en": "Procrastination",
+        "category": "ideas"
+      },
+      {
+        "fr": "un coup de foudre",
+        "zh": "一见钟情",
+        "en": "Love at first sight",
+        "category": "ideas"
+      },
+      {
+        "fr": "la liberté",
+        "zh": "自由",
+        "en": "Freedom",
+        "category": "ideas"
+      },
+      {
+        "fr": "la patience",
+        "zh": "耐心",
+        "en": "Patience",
+        "category": "ideas"
+      }
+    ]
+  },
+  "story": {
+    "id": "challenge_story",
+    "zh": "故事接龙",
+    "en": "Story relay",
+    "descriptionZh": "和搭档轮流接一两句，把故事讲下去。",
+    "descriptionEn": "Take turns adding one or two sentences to a shared story.",
+    "howZh": "保留已经发生的情节，每次增加一两句；可以说“结束故事”来收尾。没有标准答案。",
+    "howEn": "Keep earlier events consistent and add one or two sentences per turn. Ask to end the story when ready. There is no single right answer.",
+    "seeds": [
+      {
+        "zh": "火车上的无名信",
+        "en": "An unsigned letter",
+        "fr": "Dans un train, tu trouves une lettre sans nom sur ton siège."
+      },
+      {
+        "zh": "会说话的猫",
+        "en": "A talking cat",
+        "fr": "Un matin, le chat de ton voisin te demande un service."
+      },
+      {
+        "zh": "突然消失的钥匙",
+        "en": "The missing key",
+        "fr": "Devant ta porte, tu découvres que ta clé a disparu, mais tu entends de la musique chez toi."
+      }
+    ]
+  },
+  "debate": {
+    "id": "challenge_debate",
+    "zh": "讨论与辩论",
+    "en": "Discussion & debate",
+    "descriptionZh": "选择立场，回应不同意见，练习解释与让步。",
+    "descriptionEn": "Choose a side, respond to objections and practise explaining or conceding.",
+    "howZh": "你和搭档持不同立场，每轮回应一个论点。评价清晰度、理由和回应，不以赞同 AI 或输赢打分。",
+    "howEn": "Take opposite sides and address one argument each turn. Feedback focuses on clarity, reasons and responses, not agreement or winning.",
+    "seeds": [
+      {
+        "zh": "远程办公应成为常态",
+        "en": "Remote work should be the norm",
+        "fr": "Le télétravail devrait devenir la norme."
+      },
+      {
+        "zh": "城市中心应减少汽车",
+        "en": "City centres should have fewer cars",
+        "fr": "Les centres-villes devraient limiter la place des voitures."
+      },
+      {
+        "zh": "学校应减少家庭作业",
+        "en": "Schools should reduce homework",
+        "fr": "Les écoles devraient donner moins de devoirs."
+      }
+    ]
+  }
+}

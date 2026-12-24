@@ -124,3 +124,35 @@ it("discards transcript draft without sending", async () => {
   expect(result.current.input).toBe("");
   expect(api.chat).not.toHaveBeenCalled();
 });
+
+it("shows a pending user bubble and clears the composer before the API resolves", async () => {
+  const { result } = renderHook(useConversation);
+  await waitFor(() => expect(result.current.busy).toBe(false));
+  let resolve!: (value: Awaited<ReturnType<typeof api.chat>>) => void;
+  vi.mocked(api.chat).mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  act(() => result.current.acceptTranscript({ id: "t1", original_text: "Un café." }));
+  act(() => result.current.setInput("Un café, merci."));
+  let request!: Promise<string | null>;
+  act(() => { request = result.current.send(); });
+  expect(result.current.input).toBe("");
+  expect(result.current.transcript).toBeNull();
+  expect(result.current.busy).toBe(true);
+  expect(result.current.session!.messages).toEqual([opening]);
+  expect(result.current.visibleMessages.at(-1)).toMatchObject({
+    role: "user", content: "Un café, merci.",
+  });
+  const session: Session = {
+    ...result.current.session!,
+    messages: [
+      opening,
+      { id: 2, role: "user", content: "Un café, merci.", original_transcript: "Un café." },
+      { id: 3, role: "assistant", content: "Bien sûr !" },
+    ],
+  };
+  await act(async () => {
+    resolve({ reply: "Bien sûr !", correction: "", mode: "ai", session });
+    await request;
+  });
+  expect(result.current.visibleMessages).toEqual(session.messages);
+  expect(result.current.busy).toBe(false);
+});

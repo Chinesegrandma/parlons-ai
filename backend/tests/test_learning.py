@@ -15,7 +15,15 @@ def test_preferences_persist_and_reach_provider(api, transport):
             {
                 "reply": "Quel obstacle rencontrez-vous ?",
                 "correction": "Use the past participle.",
-                "corrected_text": "Je suis allé au bureau.",
+                "corrected_text": "Je suis allé.",
+                "correction_source": "Je suis aller",
+                "correction_details": [
+                    {
+                        "original": "aller",
+                        "suggestion": "allé",
+                        "explanation": "Use the past participle.",
+                    }
+                ],
                 "review_prompt": "Describe a visit yesterday.",
             }
         )
@@ -34,16 +42,15 @@ def test_preferences_persist_and_reach_provider(api, transport):
         "review_targets": ["Je suis allé"],
     }
     session = api.post("/sessions", json={"topic": "interview", "options": options}).json()
-    expected = {**options, "partner": "", "opening": "", "twist": False}
-    assert session["options"] == expected
-    assert api.get(f"/sessions/{session['id']}").json()["options"] == expected
+    assert session["options"] == options
+    assert api.get(f"/sessions/{session['id']}").json()["options"] == options
     response = api.post("/chat", json={"session_id": session["id"], "message": "Je suis aller"})
     assert response.status_code == 200
     instructions = seen[0]["messages"][0]["content"]
     for expected in ("Project update", "grammar", "English", "challenging", "review_targets"):
         assert expected in instructions
     message = api.get(f"/sessions/{session['id']}").json()["messages"][-1]
-    assert message["corrected_text"] == "Je suis allé au bureau."
+    assert message["corrected_text"] == "Je suis allé."
     assert message["review_prompt"] == "Describe a visit yesterday."
 
 

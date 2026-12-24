@@ -1,4 +1,3 @@
-import { scoped } from "./scope";
 import type { Phrase } from "./types";
 
 /** What public/offline.html needs to show a cheat sheet without a connection. */
@@ -16,9 +15,7 @@ export const audioKey = (text: string) =>
 
 export function offlineSheets(): OfflineSheet[] {
   try {
-    const saved: unknown = JSON.parse(
-      localStorage.getItem(scoped(KEY)) || "[]",
-    );
+    const saved: unknown = JSON.parse(localStorage.getItem(KEY) || "[]");
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
@@ -27,10 +24,7 @@ export function offlineSheets(): OfflineSheet[] {
 /** Throws when storage is full or blocked, so the caller never claims success. */
 export function saveOfflineSheet(sheet: OfflineSheet) {
   const others = offlineSheets().filter((item) => item.title !== sheet.title);
-  localStorage.setItem(
-    scoped(KEY),
-    JSON.stringify([sheet, ...others].slice(0, 20)),
-  );
+  localStorage.setItem(KEY, JSON.stringify([sheet, ...others].slice(0, 20)));
 }
 export async function saveOfflineAudio(text: string, audio: Blob) {
   const cache = await caches.open(AUDIO_CACHE);
@@ -45,10 +39,10 @@ export async function hasOfflineAudio(text: string) {
   const cache = await caches.open(AUDIO_CACHE);
   return Boolean(await cache.match(audioKey(text)));
 }
-/** Used when signing out, so the next person on this device finds nothing. */
+/** Used when an account signs out, so the next person on this device finds nothing. */
 export async function clearOffline() {
   try {
-    localStorage.removeItem(scoped(KEY));
+    localStorage.removeItem(KEY);
     if (typeof caches !== "undefined") await caches.delete(AUDIO_CACHE);
   } catch {
     // Storage is unavailable, so nothing was saved either.

@@ -1,6 +1,10 @@
 import "./globals.css";
 import "./studio.css";
 import "./sage-glass.css";
+import "./chat-learning.css";
+import "./challenges.css";
+import "./cloud-auth.css";
+import "./brasserie.css";
 import "./rehearsal.css";
 export const viewport = {
   themeColor: "#faf9f6",

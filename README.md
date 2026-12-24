@@ -8,48 +8,75 @@ prototype, not a production deployment or a validated language assessment tool.
 smoke tests until explicitly approved. No real API calls are needed for setup,
 tests, builds, or the included offline evaluations.**
 
+
+## Rehearse before going out (出门前演练)
+
+- Every scene opens a one-minute preparation page (`frontend/lib/prep.ts`): goals, sentences,
+  likely questions, what to bring and, for administrative scenes, dated source links. The
+  learner's own situation gets a generated page (`POST /prepare`).
+- Cheat sheets can be saved with audio for offline use. `POST /debrief` turns what went wrong
+  outside into the next rehearsal. Both routes count towards the site's call limits.
+- Level, focus and partner style can change during a conversation. The hands-free pause is
+  adjustable (1.4, 2.5 or 4 seconds); a long silence offers help before pausing.
+- Administrative facts were checked through web searches on `CHECKED_ON`, without opening every
+  official page. Re-read the linked pages regularly; rules change.
+- `backend/app/catalog.json` is the source of truth for scenes; run
+  `python scripts/sync_catalog.py` after editing it.
+
 ## 手机打开临时测试网址
 
-已支持“本地运行 + Cloudflare 临时隧道”，每人用邀请码建自己的账号，并有个人与全站限流，
+已支持“本地运行 + Cloudflare 临时隧道”，保留口令登录与限流，
 不需要 Render。运行 `python scripts/run_local.py --tunnel` 先验证模拟流程；
-真实调用使用 `--tunnel --real`。终端会显示 HTTPS 地址和本次邀请码。
+真实调用使用 `--tunnel --real`。终端会显示 HTTPS 地址和本次访问口令。
 安装、密钥输入和关闭方法见 [临时隧道指南](docs/TEMPORARY_TUNNEL.md)。
+
+## 分支与最新版
+
+**只保留两个分支：`main` 是稳定版，`dev` 是包含最新 UI 和功能的测试版。**
+日常改动统一在 `dev` 上继续，测试通过并得到确认后再合并到 `main`。
+[分支整理说明](docs/BRANCHES.md) · [下载最新版 dev](https://github.com/Chinesegrandma/parlons-ai/archive/refs/heads/dev.zip)
+
+`dev`：单行 Camille 顶栏、底部输入栏、默认折叠的学习胶囊，
+手机原地展开 / 宽屏右侧学习栏。学习卡采用 [A 方案](docs/DIRECTION_A_LEARNING.md)：纠错为主体，下方可选更礼貌、俚语；
+俚语按语境生成，不强行替换，见 [定义与验证限制](docs/FRENCH_SLANG.md)。
+设置与笔记本在 Camille 的下拉菜单中。
+输入栏已改为 [同位置录音、停止、发送](docs/SINGLE_ACTION_COMPOSER.md)，两种表达改写均针对完整发言。
+详情、截图和测试步骤见 [聊天布局说明](docs/INLINE_LEARNING_CHAT.md)。本次改动暂不合并 main。
+
+社交场景新增 [关注个人细节的对话节奏与逐条 0.8× 播放](docs/SOCIAL_CONVERSATION_AND_SLOW_AUDIO.md)。
+
+聊天纠错现在按 1、2、3 列出各处错误；更正句支持发音、复制。点 AI 句子、自己的句子或更正句中的词，或拖选短语，可打开语境查义，点击“查询含义”后才调用 AI。查义跟随中/英文界面，结果不会写入聊天历史。修复、使用方法和验证范围见 [纠错与查词更新](docs/FEEDBACK_AND_LOOKUP.md)。
+
+## 表达挑战
+
+首页最后一个板块为 **表达挑战**：一分钟观点、描述猜词、故事接龙、讨论与辩论。
+猜词提供 61 个分类目标词，支持自定义词条并保存在当前浏览器；其余挑战各有三个起始题。均可选择三档练习难度，辩论可选立场；观点计时可关闭或暂停，不自动发送。
+沿用语音、慢速播放、纠错、收藏和总结。说明与验证范围见 [表达挑战](docs/EXPRESSION_CHALLENGES.md)。
 
 ## Features
 
-- **Rehearse before going out.** 41 situations for students living in France (CAF,
-  residence permit, Ameli, viewings, inspections, repairs, deposits, parcels, phone
-  plans, pharmacy, train problems, reporting a theft, emergency calls, “I didn’t
-  understand”…). Each opens a one-minute preparation page: three goals, five sentences,
-  three likely questions, what to bring and dated links for administrative facts.
-- The AI plays the other person (clerk, landlord, doctor…); only free chat is with
-  Camille. An optional surprise is introduced after the second learner turn.
-- “Help me say it” (救我一下) turns a thought in any language into two sayable French
-  sentences without leaving the scene. A long silence offers help instead of closing.
-- A large-text cheat sheet can be saved, with audio, for offline use. After the errand,
-  a debrief explains the sentence that was missed and generates the next rehearsal.
-- Own situations get an AI-generated preparation page, labelled as such.
-- Past rehearsals and their last review can be reopened or deleted.
-- Word-level correction cards, notebook with spaced review, voices and installation.
-  On a shared site the notebook syncs to the learner's account; locally it stays in the
-  browser.
-- A shared site has one account per person, created with an invitation code. Every
-  conversation, transcript, review and notebook belongs to its owner. Paid calls,
-  including translation and rewriting, count towards personal and site-wide limits.
+- A category-first practice home: life admin, everyday life, social life, study/work,
+  and interviews. Bank, hospital and university groups expand into specific situations;
+  selecting a leaf enters chat immediately. A separate button starts free chat.
+- Existing word-level correction cards, local notebook and spaced review records,
+  custom situations, voice selection, practice preferences and home-screen installation
+  remain available. Notebook data is local to a browser origin; export before changing
+  temporary tunnel addresses.
 - Guided practice keeps transcript review and feedback per turn. Conversation mode
-  detects a pause locally (1.5, 2.5 or 4 seconds, adjustable; it adapts to steady noise), transcribes and sends automatically, speaks the reply, then
+  detects a pause locally, transcribes and sends automatically, speaks the reply, then
   listens again. Pause now submits the current utterance and finishes its reply before
   pausing; Cancel, mode switching, leaving the page and errors stop unfinished capture.
   This is sequential STT → LLM → TTS, **not streaming or interruptible full-duplex audio**.
 - Finish & review examines the full stored text history for both strengths and
   corrections. Evidence quotes must occur in learner messages. Very long sessions are
   rejected explicitly rather than silently reviewed only in part. Reviews can miss errors;
-  they do not assess pronunciation. The latest one is stored with its session.
+  they do not assess pronunciation and are not retained across refreshes.
 - Chinese and English settings apply to the interface and newly generated explanations
   and reviews. French remains the practice language. Previous generated feedback is not
-  retroactively translated. Settings call this “Language” and “Practice preferences.”
-- Camille is the AI partner in free chat, with an inline illustrated avatar and a short
-  introduction persisted once in the opening of each free chat.
+  overwritten; opening a learning card can translate its explanation on demand.
+  Settings call this “Language” and “Practice preferences.”
+- Camille is the default female AI assistant persona, with an inline illustrated avatar
+  and a short introduction persisted once in each new conversation opening.
 - New English feedback has an explicit language contract and a bounded repair for
   clearly non-English explanations; French dialogue and corrected examples remain French.
 - Openings now autoplay once after entering a new conversation, respecting the saved
@@ -81,9 +108,6 @@ tests, builds, or the included offline evaluations.**
 ```text
 backend/
   app/main.py             # HTTP API, lifespan, SQLite persistence and migration
-  app/catalog.json        # Scenes, the source of truth (then run scripts/sync_catalog.py)
-  app/roleplay.py         # Role instructions and surprises
-  app/accounts.py         # Accounts; app/security.py is the shared-site gateway
   app/providers.py        # Validated provider responses and network-free mock transport
   tests/                  # API, persistence and offline evaluator regression tests
   requirements.txt        # Runtime dependencies
@@ -94,7 +118,6 @@ frontend/
   components/             # Topics, transcript composer, messages and playback settings
   hooks/                  # Session state, recording and audio lifecycle
   lib/                    # Typed API client and shared types
-  lib/prep.ts             # Preparation content, sources and the date they were checked
   tests/                  # React/jsdom interaction and lifecycle tests
   package-lock.json
   .env.local.example
@@ -108,7 +131,7 @@ scripts/check.sh          # Complete checks with mock mode forced on
 
 ## Interactive studio and offline demo
 
-The studio includes preparation pages, scene rehearsals, a transcript
+The studio now includes four conversation scenes, phrase starters, a transcript
 review step, an independent feedback panel, playback preferences and a usage guide.
 The layout adapts to desktop and mobile. Practice counts reflect actual messages,
 not invented scores or proficiency ratings.
@@ -204,18 +227,12 @@ Back up any valuable database before a version upgrade.
 | `OPENAI_MODEL` | Text model; default `gpt-4.1-mini`. |
 | `ELEVENLABS_API_KEY` | Server-side key for real STT/TTS, ignored in mock mode. |
 | `ELEVENLABS_VOICE_ID` | Default TTS voice; the launcher supplies the project default when absent. |
-| `ELEVENLABS_VOICES_JSON` | Optional JSON object of voice aliases to `{name, voice_id}`; up to 64 custom entries. |
+| `ELEVENLABS_VOICES_JSON` | Optional JSON object of voice aliases to `{name, voice_id}`; up to 61 custom entries. |
 | `ELEVENLABS_TTS_MODEL` | Default `eleven_multilingual_v2`; check account availability before real tests. |
 | `ELEVENLABS_STT_MODEL` | Default `scribe_v1`; check account availability before real tests. |
 | `FRONTEND_ORIGIN` | Default `http://localhost:3000`. |
 | `NEXT_PUBLIC_API_URL` | Optional browser API override; defaults to same-origin `/api/backend`. Never place keys here. |
 | `PARLONS_BACKEND_URL` | Frontend server-only proxy destination, default `http://127.0.0.1:8000`. |
-| `PARLONS_PUBLIC_SITE` | `true` turns on accounts and limits; set by `run_local.py --tunnel`. |
-| `SITE_PASSWORD` | Invitation code for creating an account on a shared site (12+ characters). |
-| `SESSION_SECRET` | Signs sign-in cookies on a shared site. |
-| `MAX_USERS` | Accounts allowed on the site; default 50. |
-| `USER_CALLS_PER_MINUTE`, `USER_CALLS_PER_DAY` | Paid requests per person; default 20 and 150. |
-| `MAX_CALLS_PER_MINUTE`, `MAX_CALLS_PER_DAY` | Paid requests for the whole site; default 60 and 600. |
 | `DATABASE_PATH` | Optional SQLite path; its parent directory must exist. |
 
 ## Automated checks — mock mode only
@@ -277,9 +294,6 @@ Text-only pronunciation prompts are never counted as speech recognition tests.
   reference transcripts/correction labels.
 - jsdom tests simulate playback restrictions and recording. Physical microphones,
   codecs, mobile browsers and real browser autoplay policies still need manual QA.
-- Administrative facts in `frontend/lib/prep.ts` were checked through web searches on
-  2026-12-24, without opening every official page. Rules change: re-read the linked pages
-  regularly and update `CHECKED_ON`.
 - Unsent drafts are held in page memory and are lost on refresh. Stored transcript
   text remains in the database, including discarded drafts, until a retention policy
   is implemented. Browser session restoration needs working local storage.
@@ -292,9 +306,9 @@ Text-only pronunciation prompts are never counted as speech recognition tests.
 
 ## Before production
 
-Accounts, ownership checks, rate limits and quotas now exist for a small invited group.
-Before opening it to the public, add email verification or another self-service password
-reset, abuse monitoring, stable HTTPS hosting and secure secrets management.
+Do not expose this prototype publicly. Add authentication and per-user ownership
+checks for sessions/transcripts, authorization tests, rate limits, quotas and abuse
+controls, HTTPS and correct origin restrictions, and secure secrets management.
 Add streaming/request-level upload limits (before multipart buffering), audio
 content validation, concurrent-turn controls and idempotent chat submissions.
 Establish consent, provider retention/data-processing settings, transcript/history

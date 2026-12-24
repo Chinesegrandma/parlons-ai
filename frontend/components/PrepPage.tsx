@@ -174,22 +174,24 @@ export function PrepPage({
                 {t("连续对话", "Conversation")}
               </button>
             </div>
-            <label>
-              <input
-                type="checkbox"
-                checked={twist}
-                onChange={(event) => setTwist(event.target.checked)}
-              />
-              <span>
-                {t("加入一个突发情况", "Add a surprise")}
-                <small>
-                  {t(
-                    "比如材料不全、没有名额、对方没听清。",
-                    "For example a missing document or no free slot.",
-                  )}
-                </small>
-              </span>
-            </label>
+            {!sheet.situation && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={twist}
+                  onChange={(event) => setTwist(event.target.checked)}
+                />
+                <span>
+                  {t("加入一个突发情况", "Add a surprise")}
+                  <small>
+                    {t(
+                      "比如材料不全、没有名额、对方没听清。",
+                      "For example a missing document or no free slot.",
+                    )}
+                  </small>
+                </span>
+              </label>
+            )}
           </section>
           <div className="prep-start">
             <button className="end-review" onClick={onSheet}>

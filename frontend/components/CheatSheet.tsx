@@ -6,6 +6,7 @@ import {
   saveOfflineSheet,
 } from "../lib/offline";
 import { meaning, survival, type Sheet } from "../lib/prep";
+import { ApiError } from "../lib/api";
 import type { Language, Phrase } from "../lib/types";
 import { PhraseList } from "./PhraseList";
 
@@ -26,18 +27,14 @@ export function CheatSheet({
   mine: Phrase[];
   speechReady: boolean;
   onSpeak: (text: string) => void;
-  /** reusable is false for the learner's own sentences, which stay private. */
-  fetchAudio: (
-    text: string,
-    signal: AbortSignal,
-    reusable: boolean,
-  ) => Promise<Blob>;
+  fetchAudio: (text: string, signal: AbortSignal) => Promise<Blob>;
   onBack: () => void;
   onDebrief: () => void;
 }) {
   const t = (zh: string, en: string) => (language === "en" ? en : zh);
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
   const rescue = survival.map((line) => ({
@@ -51,8 +48,10 @@ export function CheatSheet({
     { heading: t("没听懂时", "If I don’t understand"), lines: rescue },
   ].filter((section) => section.lines.length);
 
-  async function save() {
-    setSaving(true);
+  const texts = [
+    ...new Set(sections.flatMap((part) => part.lines.map((line) => line.fr))),
+  ];
+  function save() {
     try {
       saveOfflineSheet({
         title: sheet.title,
@@ -60,6 +59,13 @@ export function CheatSheet({
         sections,
         bring: { heading: t("带上", "Bring"), items: sheet.bring },
       });
+      setSaved(true);
+      setStatus(
+        t(
+          "已存到这台手机。没网时打开本站就能看。",
+          "Saved on this device. Open this site offline to read it.",
+        ),
+      );
     } catch {
       setStatus(
         t(
@@ -67,52 +73,57 @@ export function CheatSheet({
           "This browser could not save it. Take a screenshot instead.",
         ),
       );
-      setSaving(false);
-      return;
     }
+  }
+  async function saveAudio() {
+    setSaving(true);
     const abort = new AbortController();
     controller.current = abort;
-    // Only the app's own phrases may be cached on the server for everyone.
-    const fixed = new Set(
-      [
-        ...(sheet.situation ? [] : [...sheet.phrases, ...sheet.questions]),
-        ...rescue,
-      ].map((line) => line.fr),
-    );
-    const texts = [
-      ...new Set(sections.flatMap((part) => part.lines.map((line) => line.fr))),
-    ];
     let stored = 0;
-    if (speechReady && typeof caches !== "undefined")
-      for (const text of texts) {
+    let waits = 0;
+    for (
+      let index = 0;
+      index < texts.length && !abort.signal.aborted;
+      index++
+    ) {
+      setStatus(
+        t(
+          `正在下载发音 ${index + 1}/${texts.length}…`,
+          `Downloading audio ${index + 1}/${texts.length}…`,
+        ),
+      );
+      try {
+        if (!(await hasOfflineAudio(texts[index])))
+          await saveOfflineAudio(
+            texts[index],
+            await fetchAudio(texts[index], abort.signal),
+          );
+        stored++;
+      } catch (error) {
+        // The per-minute allowance refills; the daily one does not, so wait only briefly.
+        if (!(error instanceof ApiError) || error.status !== 429 || waits >= 3)
+          break;
+        waits++;
+        index--;
         setStatus(
           t(
-            `文字已存好，正在下载发音 ${stored + 1}/${texts.length}…`,
-            `Text saved. Downloading audio ${stored + 1}/${texts.length}…`,
+            "请求太快了，等一会儿自动继续…",
+            "Pausing briefly to respect the request limit…",
           ),
         );
-        try {
-          if (!(await hasOfflineAudio(text)))
-            await saveOfflineAudio(
-              text,
-              await fetchAudio(text, abort.signal, fixed.has(text)),
-            );
-          stored++;
-        } catch {
-          break; // Quota or connection: keep what we have and say so below.
-        }
-        if (abort.signal.aborted) return;
+        await new Promise((resolve) => setTimeout(resolve, 21000));
       }
+    }
     if (abort.signal.aborted) return;
     setStatus(
       stored === texts.length
         ? t(
-            "已存到这台手机。没网时打开本站就能看和听。",
-            "Saved on this device. Open this site offline to read and listen.",
+            "发音也存好了，没网也能听。",
+            "Audio saved too. It plays without a connection.",
           )
         : t(
-            `文字已存到这台手机；发音只下载了 ${stored}/${texts.length} 句。`,
-            `Text saved on this device; audio downloaded for ${stored} of ${texts.length}.`,
+            `发音下载了 ${stored}/${texts.length} 句，可以稍后再试。`,
+            `Audio downloaded for ${stored} of ${texts.length}. Try again later.`,
           ),
     );
     setSaving(false);
@@ -126,14 +137,22 @@ export function CheatSheet({
       <span className="eyebrow">DANS LA POCHE</span>
       <h1>{sheet.title}</h1>
       <div className="prep-buttons">
-        <button
-          className="primary-action"
-          disabled={saving}
-          onClick={() => void save()}
-        >
+        <button className="primary-action" disabled={saving} onClick={save}>
           <Download size={17} />
           {t("存到手机，没网也能看", "Save for offline use")}
         </button>
+        {saved && speechReady && typeof caches !== "undefined" && (
+          <button
+            className="end-review"
+            disabled={saving}
+            onClick={() => void saveAudio()}
+          >
+            {t(
+              `把发音也存下来（${texts.length} 句，会用语音额度）`,
+              `Save audio too (${texts.length} lines, uses speech credits)`,
+            )}
+          </button>
+        )}
       </div>
       {status && <p role="status">{status}</p>}
       {sheet.bring.length > 0 && (

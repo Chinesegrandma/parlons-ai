@@ -18,9 +18,15 @@ const result = await build({
 });
 let css = (
   await Promise.all(
-    ["globals.css", "studio.css", "sage-glass.css", "rehearsal.css"].map(
-      (file) => readFile(path.join(root, "app", file), "utf8"),
-    ),
+    [
+      "globals.css",
+      "studio.css",
+      "sage-glass.css",
+      "chat-learning.css",
+      "challenges.css",
+      "brasserie.css",
+      "rehearsal.css",
+    ].map((file) => readFile(path.join(root, "app", file), "utf8")),
   )
 ).join("\n");
 // Embed local font assets so the downloadable single-file demo also works offline.
@@ -34,7 +40,9 @@ for (const name of ["inter", "fraunces"]) {
     );
   }
 }
-const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+css = css.replace("/icons/brasserie.webp", "data:image/webp;base64," + (await readFile(path.join(root,"public/icons/brasserie.webp"))).toString("base64"));
+const portrait = await readFile(path.join(root, "public/icons/noe.webp"));
+const js = result.outputFiles[0].text.replaceAll("/icons/noe.webp", "data:image/webp;base64," + portrait.toString("base64")).replace(/<\/script/gi, "<\\/script");
 await mkdir(path.join(root, "public"), { recursive: true });
 await writeFile(
   path.join(root, "public/parlons-demo.html"),

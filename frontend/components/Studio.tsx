@@ -1,23 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, AudioLines, Mic, Pause } from "lucide-react";
+import { ArrowLeft, AudioLines, Mic, Pause, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { StudioHeader, PracticeSettings } from "./AppChrome";
 import { AssistantAvatar, ASSISTANT_NAME } from "./AssistantAvatar";
+import { ChallengePanel } from "./ChallengePanel";
+import { challengeFor } from "../lib/challenges";
+import { BookOpen } from "lucide-react";
+import { BrasserieMenu, MenuInvitation } from "./BrasserieMenu";
 import { Composer } from "./Composer";
+import { PracticeAid } from "./PracticeAid";
 import { MessageList } from "./MessageList";
-import { PracticeHome, type Browse } from "./PracticeHome";
+import { PracticeHome } from "./PracticeHome";
 import { ReviewPanel } from "./ReviewPanel";
-import { AccountSection } from "./AccountSection";
 import { CheatSheet } from "./CheatSheet";
 import { DebriefPage } from "./DebriefPage";
-import { HistoryPage } from "./HistoryPage";
 import { PrepPage } from "./PrepPage";
-import { SceneAids } from "./SceneAids";
+import { hasPrep, sceneSheet, type Sheet } from "../lib/prep";
 import { useLearning } from "../hooks/useLearning";
-import { sceneSheet, type Sheet } from "../lib/prep";
-import { readScoped } from "../lib/scope";
 import { NotebookPanel } from "./NotebookPanel";
-import { InstallApp } from "./InstallApp";
 import { useConversation } from "../hooks/useConversation";
 import { useRecorder } from "../hooks/useRecorder";
 import { useSpeech } from "../hooks/useSpeech";
@@ -27,41 +27,46 @@ import { useLanguage } from "../lib/language";
 import { api } from "../lib/api";
 import { demoApi } from "../lib/demo";
 import { catalog } from "../lib/catalog";
+import { goalsFor } from "../lib/learning";
 import type {
   Health,
   PracticeMode,
   Review,
   Topic,
   Transcript,
+  TurnSettings,
   Voice,
   PracticeOptions,
 } from "../lib/types";
 
-type Phase = "idle" | "listening" | "thinking" | "speaking" | "paused";
-type Page =
-  "home" | "prep" | "sheet" | "chat" | "debrief" | "notebook" | "history";
+type Page = "home" | "prep" | "sheet" | "debrief" | "chat" | "notebook";
 /** Rehearsed errands are worth debriefing for a few days, not forever. */
 const OUTING_DAYS = 3;
 const NOT_ERRANDS: Topic[] = ["daily", "clarify", "emergency_call"];
-export function Studio({ demo = false }: { demo?: boolean }) {
+type Phase = "idle" | "listening" | "thinking" | "speaking" | "paused";
+export function Studio({ demo = false, userId }: { demo?: boolean; userId?: string }) {
   const client = demo ? demoApi : api;
   const { language, setLanguage, t } = useLanguage();
   const conversation = useConversation(
     client,
-    demo ? "parlons-demo-session" : "parlons-session",
+    demo ? "parlons-demo-session" : userId ? `parlons-session:${userId}` : "parlons-session",
     false,
   );
-  const learning = useLearning(demo, conversation.session, language);
+  const learning = useLearning(demo, conversation.session, language, userId);
+  const feedback = learning.options.feedback;
+  const feedbackMode: PracticeMode =
+    feedback === "after_session" ? "conversation" : "guided";
   const [voices, setVoices] = useState<Voice[]>([]);
+  const partner = learning.voice === "noe" ? "noe" : "camille";
+  const partnerName = partner === "noe" ? "Noé" : ASSISTANT_NAME;
   const speech = useSpeech(
     client,
-    voices.some((item) => item.id === learning.voice)
+    partner === "noe" || voices.some((item) => item.id === learning.voice)
       ? learning.voice
       : "default",
   );
   const [canResume, setCanResume] = useState(false);
   const [page, setPage] = useState<Page>("home");
-  const [browse, setBrowse] = useState<Browse>({ category: "", group: "" });
   // The scene being prepared: a catalog topic, or a sheet for the learner's own words.
   const [prepTopic, setPrepTopic] = useState<Topic>("daily");
   const [custom, setCustom] = useState<Sheet | null>(null);
@@ -71,15 +76,17 @@ export function Studio({ demo = false }: { demo?: boolean }) {
   const [sheetFrom, setSheetFrom] = useState<Page>("home");
   const prepRequest = useRef(0);
   const [stuck, setStuck] = useState(false);
-  const [reviewed, setReviewed] = useState<{
-    id: string;
-    topic: Topic;
-  } | null>(null);
   const [mode, setMode] = useState<PracticeMode>("guided");
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const modeMenuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (page !== "chat") setModeMenuOpen(false);
+  }, [page]);
   const [settings, setSettings] = useState(false);
   const [health, setHealth] = useState<Health | null>(null);
   const [offline, setOffline] = useState(false);
   const [voiceActive, setVoiceActive] = useState(false);
+  const [aidBusy, setAidBusy] = useState(false);
   const [pausing, setPausing] = useState(false);
   const pauseAfterTurn = useRef(false);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -90,6 +97,8 @@ export function Studio({ demo = false }: { demo?: boolean }) {
   const [showReview, setShowReview] = useState(false);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewError, setReviewError] = useState("");
+  const [surprise,setSurprise] = useState<boolean | undefined>(undefined);
+  const [reviewCardId,setReviewCardId] = useState<string | null>(null);
   const reviewController = useRef<AbortController | null>(null);
   const running = useRef(false);
   const epoch = useRef(0);
@@ -98,51 +107,62 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     receivedTranscript,
     recordingError,
     mode === "conversation",
+    !!health?.realtime_stt && !demo,
     { pauseMs: learning.pauseMs, onIdle: () => setStuck(true) },
   );
   const session = conversation.session;
   const title = (topic: Topic) =>
-    catalog.find((item) => item.id === topic)?.[language] ||
-    t("自由聊天", "Free chat");
-  const activeSheet =
-    custom ||
-    (prepTopic === "daily"
-      ? null
-      : sceneSheet(prepTopic, title(prepTopic), language));
-  // What stays available during the chat, also after a reload or from the history.
-  const situation = session?.options?.situation || "";
-  const ownScene = session?.topic === "daily" && Boolean(situation);
-  const chatSheet: Sheet | null = !session
+    catalog.find((item) => item.id === topic)?.[language] || topic;
+  const curated = (topic: Topic) =>
+    hasPrep(topic) && topic !== "daily" ? sceneSheet(topic, title(topic), language) : null;
+  const activeSheet = custom || curated(prepTopic);
+  const situation = session?.options?.situation;
+  const chatSheet = !session
     ? null
-    : ownScene
-      ? custom?.situation === situation
-        ? custom
-        : null
-      : {
-          ...sceneSheet(session.topic, title(session.topic), language),
-          ...(session.options?.goals?.length ? {} : { goals: [] }),
-        };
-  const partner =
-    session && (ownScene || session.topic !== "daily")
-      ? chatSheet?.partner || session.options?.partner || t("对方", "Partner")
-      : undefined;
-  // A turn that was already recording when settings changed uses the new ones.
-  const latestOptions = useRef(learning.options);
-  latestOptions.current = learning.options;
-  const preferences = (practice_mode: PracticeMode) => ({
-    language,
-    practice_mode,
-    level: latestOptions.current.level,
-    focus: latestOptions.current.focus,
-    persona: latestOptions.current.persona,
-  });
+    : situation
+      ? custom?.situation === situation ? custom : null
+      : curated(session.topic);
   const outing =
-    learning.outing &&
-    Date.now() - learning.outing.at < OUTING_DAYS * 24 * 60 * 60 * 1000
+    learning.outing && Date.now() - learning.outing.at < OUTING_DAYS * 86400000
       ? learning.outing
       : null;
+  // Only settings changed since this conversation began; challenges choose their own level.
+  const begunWith = useRef(learning.options);
+  const latestOptions = useRef(learning.options);
+  latestOptions.current = learning.options;
+  const changedSettings = (): Partial<TurnSettings> => {
+    const now = latestOptions.current, then = begunWith.current;
+    return {
+      ...(now.level !== then.level && { level: now.level }),
+      ...(now.focus !== then.focus && { focus: now.focus }),
+      ...(now.persona !== then.persona && { persona: now.persona }),
+    };
+  };
+  useEffect(() => {
+    if (!recorder.listening) setStuck(false);
+  }, [recorder.listening]);
+  useEffect(() => {
+    if (page === "prep" || page === "sheet" || page === "debrief") window.scrollTo?.(0, 0);
+  }, [page]);
+  const [menuSession, setMenuSession] = useState<string | null>(null);
+  const cafe = session?.topic === "cafe";
+  const dining = (session?.topic === "restaurant" || cafe) && !session.options?.situation && !session.options?.review_targets?.length;
+  const [narrowMenu, setNarrowMenu] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia("(max-width: 899px)");
+    const update = () => setNarrowMenu(media.matches);
+    update();
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
+  const menuOpen = page === "chat" && dining && menuSession === session?.id;
   const scene = catalog.find((item) => item.id === session?.topic);
+  const roles: Partial<Record<Topic,[string,string]>> = {bank_card:["银行顾问","Bank adviser"],bank_transfer:["银行顾问","Bank adviser"],doctor:["前台","Receptionist"],symptoms:["问诊角色","Consultation partner"],cafe:["店员","Barista"],restaurant:["服务员","Server"],transport:["售票员","Ticket agent"],shopping:["店员","Shop assistant"],renting:["房产顾问","Agent"],post:["邮局职员","Postal clerk"],customer_service:["客服","Support agent"],teacher:["老师","Teacher"],course:["教务","Academic adviser"],report:["同事","Colleague"],interview:["招聘经理","Interviewer"],friends:["朋友","Friend"],invite:["朋友","Friend"],decline:["朋友","Friend"]};
+  const scenePartner = chatSheet?.partner;
+  const role = session && !session.options?.situation && roles[session.topic] || (scenePartner ? [scenePartner, scenePartner] : undefined);
   const busy = conversation.busy || recorder.transcribing;
+  const capturing = recorder.listening || recorder.transcribing || demoListening;
   const speechReady = health?.speech_ready ?? false;
   const turns =
     session?.messages.filter((message) => message.role === "user").length || 0;
@@ -152,19 +172,15 @@ export function Studio({ demo = false }: { demo?: boolean }) {
       setCanResume(
         Boolean(
           session ||
-          readScoped(demo ? "parlons-demo-session" : "parlons-session"),
+          localStorage.getItem(
+            demo ? "parlons-demo-session" : "parlons-session",
+          ),
         ),
       );
     } catch {
       setCanResume(Boolean(session));
     }
-  }, [session, demo, page]);
-  useEffect(() => {
-    if (!recorder.listening) setStuck(false);
-  }, [recorder.listening]);
-  useEffect(() => {
-    window.scrollTo?.(0, 0);
-  }, [page]);
+  }, [session, demo]);
   useEffect(() => {
     let active = true;
     client
@@ -207,7 +223,7 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     const opening = session.messages.find(
       (message) => message.role === "assistant",
     );
-    if (opening) void speech.playResponse(opening.content, speechReady);
+    if (opening) void speech.playResponse(opening.content, speechReady, opening.partner === "noe" ? "noe" : learning.voice === "noe" ? "default" : undefined);
     // Only the chosen session opening is played; render changes never repeat it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.id, openingId, health, speechReady]);
@@ -251,14 +267,8 @@ export function Studio({ demo = false }: { demo?: boolean }) {
   }, []);
 
   function localizedError(message: string) {
-    if (language === "zh")
-      return message
-        .split(" / ")[0]
-        .replace(/\[(site_quota|wrong_password)\]：?\s*/, "");
+    if (language === "zh") return message.split(" / ")[0];
     const categories: Record<string, string> = {
-      site_quota:
-        "You have used up today’s or this minute’s practice allowance. Please try again later.",
-      wrong_password: "That password is not correct.",
       authentication: "API key authentication failed.",
       permission: "Access denied. Check API permissions.",
       billing: "Check the provider billing and credits.",
@@ -283,6 +293,22 @@ export function Studio({ demo = false }: { demo?: boolean }) {
           ? "The request failed. Your draft is retained; check the service and retry."
           : message;
   }
+  async function selectVoice(value: string) {
+    if (busy || value === learning.voice) return;
+    pauseVoice();
+    const nextPartner = value === "noe" ? "noe" : "camille";
+    if (page !== "chat" || !session || nextPartner === partner) {
+      learning.setVoice(value);
+      return;
+    }
+    const current = epoch.current;
+    if (speechReady && speech.autoplay) speech.unlock();
+    const greeting = await conversation.greetPartner(nextPartner);
+    if (!greeting) return;
+    learning.setVoice(value);
+    if (epoch.current === current) await speech.playResponse(greeting, speechReady, value);
+  }
+
   function pauseVoice() {
     pauseAfterTurn.current = false;
     setPausing(false);
@@ -293,6 +319,13 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     setPhase("paused");
     recorder.cancel();
     speech.stop();
+  }
+  function interruptSpeech() {
+    if (!running.current || phase !== "speaking" || pausing) return;
+    // Invalidate the previous speakAndWait continuation before stopping audio.
+    epoch.current++;
+    speech.stop();
+    setPhase("idle");
   }
   function requestPause() {
     if (pausing) {
@@ -319,10 +352,22 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     const current = epoch.current;
     setPhase("thinking");
     conversation.acceptTranscript(value);
+    let earlyPlayback: Promise<boolean> | undefined;
     const request = conversation.send({
+      ...(partner === "noe" && {partner}),
       text: value.original_text,
       transcriptId: value.id,
-      preferences: preferences("conversation"),
+      originalTranscript: value.original_text,
+      language,
+      practice_mode: feedbackMode,
+      surprise: surprise,
+      settings: changedSettings(),
+      streaming: !!health?.stream_chat,
+      onEarlyReply: (text) => {
+        if (current !== epoch.current || !running.current || earlyPlayback) return;
+        setPhase("speaking");
+        earlyPlayback = speech.speakAndWait(text);
+      },
     });
     pending.current = request;
     const reply = await request;
@@ -332,7 +377,7 @@ export function Studio({ demo = false }: { demo?: boolean }) {
       return;
     }
     setPhase("speaking");
-    const played = await speech.speakAndWait(reply);
+    const played = await (earlyPlayback ?? speech.speakAndWait(reply));
     if (current !== epoch.current || !running.current) return;
     if (!played) {
       running.current = false;
@@ -346,30 +391,21 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     if (pauseAfterTurn.current) pauseVoice();
     else setPhase("idle");
   }
-  function cancelReview() {
-    reviewController.current?.abort();
-    setReviewLoading(false);
-    setShowReview(false);
-    setReview(null);
-    setReviewed(null);
-    setReviewError("");
-  }
   function go(next: Page) {
     pauseVoice();
     cancelReview();
     setPage(next);
   }
-  function say(text: string, fixed = false) {
+  function say(text: string) {
     pauseVoice();
     speech.unlock();
-    void (fixed ? speech.speakPhrase(text) : speech.speak(text));
+    void speech.speak(text);
   }
   function openScene(topic: Topic) {
     prepRequest.current++;
     setCustom(null);
     setPreparing(false);
     setPrepError("");
-    setWish("");
     setPrepTopic(topic);
     go("prep");
   }
@@ -382,17 +418,13 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     setPreparing(true);
     go("prep");
     try {
-      const result = await client.prepare(
-        text,
-        latestOptions.current.level,
-        language,
-      );
+      const result = await client.prepare(text, latestOptions.current.level, language);
       if (current !== prepRequest.current) return;
       setCustom({
         topic: "daily",
         title: text.length > 40 ? `${text.slice(0, 40)}…` : text,
         partner: result.partner_label,
-        goals: result.goals.map((goal) => goal.slice(0, 200)),
+        goals: result.goals,
         phrases: result.phrases,
         questions: result.questions,
         bring: [],
@@ -406,18 +438,15 @@ export function Studio({ demo = false }: { demo?: boolean }) {
       if (current === prepRequest.current)
         setPrepError(
           localizedError(error instanceof Error ? error.message : "") ||
-            t("准备失败。", "Preparation failed."),
+            t("准备失败，请重试。", "Preparation failed. Try again."),
         );
     } finally {
       if (current === prepRequest.current) setPreparing(false);
     }
   }
   function openSheet(target: Sheet, from: Page) {
-    if (target.situation) setCustom(target);
-    else {
-      setCustom(null);
-      setPrepTopic(target.topic);
-    }
+    setCustom(target.situation ? target : null);
+    setPrepTopic(target.topic);
     setSheetFrom(from);
     go("sheet");
   }
@@ -435,34 +464,47 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     leaveFor(target);
     void begin(target.topic, {
       goals: target.goals,
-      twist,
       ...(target.situation
         ? {
             scene: t("自定义情境", "Your scenario"),
             situation: target.situation,
-            partner: target.role,
+            counterpart: target.role,
             opening: target.opening,
           }
-        : {}),
+        : { scenario_variant: twist ? "surprise" : "standard" }),
     });
   }
-  async function begin(topic?: Topic, extra?: Partial<PracticeOptions>) {
+  function cancelReview() {
+    reviewController.current?.abort();
+    setReviewLoading(false);
+    setShowReview(false);
+    setReview(null);
+    setReviewError("");
+  }
+  async function begin(topic?: Topic, extra?: Partial<PracticeOptions>, cardId?: string) {
+    setMenuSession(null);
+    setSurprise(undefined);
+    setReviewCardId(cardId || null);
     pauseVoice();
     const current = epoch.current;
     speech.unlock();
     cancelReview();
     setDemoListening(false);
     setPage("chat");
+    begunWith.current = latestOptions.current;
     const target = catalog.find((item) => item.id === topic);
     const options: PracticeOptions = {
       ...learning.options,
       scene: target?.[language] || "",
+      opening: undefined,
       situation: "",
-      goals: [],
+      goals: goalsFor(topic, language),
       review_targets: [],
       explanation_language: language === "en" ? "English" : "Chinese",
-      feedback: mode === "conversation" ? "after_session" : "each_turn",
+      feedback,
+      scenario_variant: "standard",
       ...extra,
+      partner,
     };
     const result = await conversation.start(topic, topic ? options : undefined);
     if (current === epoch.current && result?.messages.length === 1)
@@ -473,23 +515,35 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     setDemoListening(false);
     setMode(value);
   }
-  async function send() {
-    if (busy || recorder.listening || demoListening || voiceActive) return;
+  async function send(suggestion?: string) {
+    if (busy || recorder.listening || demoListening || voiceActive || aidBusy) return;
     cancelReview();
     speech.unlock();
     speech.stop();
     const current = epoch.current;
+    let earlyPlayback: Promise<void> | undefined;
     const request = conversation.send({
-      text: conversation.input,
-      transcriptId: conversation.transcript?.id,
-      preferences: preferences(mode),
+      ...(partner === "noe" && {partner}),
+      text: suggestion ?? conversation.input,
+      transcriptId: suggestion === undefined ? conversation.transcript?.id : null,
+      language,
+      practice_mode: feedbackMode,
+      surprise: surprise,
+      settings: changedSettings(),
+      streaming: !!health?.stream_chat,
+      onEarlyReply: (text) => {
+        if (current !== epoch.current || earlyPlayback) return;
+        earlyPlayback = speech.playResponse(text, speechReady);
+      },
     });
     pending.current = request;
     const reply = await request;
     if (reply && current === epoch.current)
-      await speech.playResponse(reply, speechReady);
+      await (earlyPlayback ?? speech.playResponse(reply, speechReady));
+    else if (!reply && current === epoch.current && earlyPlayback) speech.stop();
   }
   function record() {
+    if (aidBusy) return;
     cancelReview();
     speech.unlock();
     speech.stop();
@@ -503,6 +557,7 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     } else if (session) void recorder.toggle(session.id);
   }
   function startVoice() {
+    if (aidBusy) return;
     if (
       demo ||
       !session ||
@@ -532,11 +587,9 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     setPhase("idle");
   }
   async function finishReview() {
-    if (session) await showReviewFor(session.id, session.topic, false);
-  }
-  async function showReviewFor(id: string, topic: Topic, saved: boolean) {
+    const id = session?.id;
     pauseVoice();
-    setReviewed({ id, topic });
+    if (!id) return;
     reviewController.current?.abort();
     const abort = new AbortController();
     reviewController.current = abort;
@@ -545,12 +598,14 @@ export function Studio({ demo = false }: { demo?: boolean }) {
     setReviewError("");
     setReview(null);
     try {
-      if (!saved) await pending.current;
+      await pending.current;
       if (abort.signal.aborted) return;
-      const result = saved
-        ? await client.savedReview(id)
-        : await client.review(id, language, abort.signal);
-      if (!abort.signal.aborted) setReview(result);
+      const result = await client.review(id, language, abort.signal);
+      if (!abort.signal.aborted) {
+        setReview(result);
+        const source = await client.history(id);
+        if (!abort.signal.aborted) learning.saveReviewMistakes(source, result);
+      }
     } catch (error) {
       if (!abort.signal.aborted)
         setReviewError(
@@ -571,8 +626,8 @@ export function Studio({ demo = false }: { demo?: boolean }) {
         ? t("正在转写这句话…", "Transcribing your turn…")
         : recorder.listening
           ? t(
-              `正在听你说… 停顿 ${learning.pauseMs / 1000} 秒后自动发送`,
-              `Listening… sends after a ${learning.pauseMs / 1000}-second pause`,
+              "正在听你说… 停顿后自动发送",
+              "Listening… pause to send automatically",
             )
           : t(
               "正在请求麦克风，请允许录音…",
@@ -586,75 +641,89 @@ export function Studio({ demo = false }: { demo?: boolean }) {
               "Speaking. Listening resumes after the reply.",
             )
           : t("准备好时，开启连续对话。", "Start when you are ready.");
-  const latest = session?.messages.at(-1);
-  const freshCorrection =
-    mode === "guided" &&
-    !busy &&
-    latest?.role === "assistant" &&
-    latest.correction?.trim()
-      ? latest
-      : null;
-  function showCorrection(id: number) {
-    const card = document.getElementById(`correction-${id}`);
-    const list = card?.closest(".conversation");
-    if (!card || !list) return;
-    list.scrollTo?.({
-      top:
-        list.scrollTop +
-        card.getBoundingClientRect().top -
-        list.getBoundingClientRect().top -
-        12,
-      behavior: "smooth",
-    });
-  }
-  const audioStatus = (
-    <>
-      {speech.blocked && (
-        <button className="retry-audio" onClick={() => void speech.retry()}>
-          {t(
-            "浏览器暂停了声音，点此播放",
-            "Your browser blocked audio. Tap to play.",
-          )}
-        </button>
-      )}
-      {speech.notice && (
-        <GlassNotice key={speech.notice} language={language}>
-          {localizedError(speech.notice)}
-        </GlassNotice>
-      )}
-    </>
+  useEffect(() => {
+    if (page !== "chat") return;
+    const root = document.documentElement;
+    const viewport = window.visualViewport;
+    const previousScroll = window.scrollY;
+    root.classList.add("parlons-chat-open");
+    window.scrollTo?.(0, 0);
+    let frame = 0;
+    const update = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const height = viewport?.height ?? window.innerHeight;
+        const top = viewport?.offsetTop ?? 0;
+        root.style.setProperty("--chat-viewport-height", `${Math.round(height)}px`);
+        root.style.setProperty("--chat-viewport-top", `${Math.max(0, Math.round(top))}px`);
+        const focused = document.activeElement;
+        const editing = focused instanceof HTMLTextAreaElement || focused instanceof HTMLInputElement;
+        root.classList.toggle("parlons-keyboard-open", Boolean(editing && window.innerHeight - height > 100));
+      });
+    };
+    update();
+    viewport?.addEventListener("resize", update);
+    viewport?.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    document.addEventListener("focusin", update);
+    document.addEventListener("focusout", update);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      viewport?.removeEventListener("resize", update);
+      viewport?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      document.removeEventListener("focusin", update);
+      document.removeEventListener("focusout", update);
+      root.classList.remove("parlons-chat-open", "parlons-keyboard-open");
+      root.style.removeProperty("--chat-viewport-height");
+      root.style.removeProperty("--chat-viewport-top");
+      window.scrollTo?.(0, previousScroll);
+    };
+  }, [page]);
+  const navigation = (
+    <StudioHeader
+      language={language}
+      status={
+        offline
+          ? t("连接暂不可用", "Connection unavailable")
+          : !health
+            ? t("连接中", "Connecting")
+            : demo || health.mock_ai
+              ? t("模拟体验", "Demo mode")
+              : health.mode === "ai"
+                ? t("真实练习", "Live practice")
+                : t("文字体验", "Text demo")
+      }
+      offline={offline}
+      privateSite={Boolean(health?.private_site)}
+      settings={settings}
+      onHome={() => {
+        pauseVoice();
+        cancelReview();
+        setPage("home");
+      }}
+      onNotebook={() => {
+        pauseVoice();
+        cancelReview();
+        setPage("notebook");
+      }}
+      onSettings={() => setSettings(!settings)}
+    />
   );
+  const menuPanel = menuOpen && <BrasserieMenu cafe={cafe} language={language} close={()=>setMenuSession(null)} ask={text=>{
+        setMenuSession(null);
+        conversation.setInput(conversation.input ? conversation.input + " " + text : text);
+      }}/>;
   return (
     <div
-      className={`parlons-app ${page === "chat" ? "sage-conversation" : ""}`}
+      className={`parlons-app ${page === "chat" ? (menuOpen ? "sage-conversation with-menu" : "sage-conversation") : ""}`}
     >
       <div className="sage-atmosphere" aria-hidden="true">
         <span />
         <span />
         <span />
       </div>
-      <StudioHeader
-        language={language}
-        status={
-          offline
-            ? t("连接暂不可用", "Connection unavailable")
-            : !health
-              ? t("连接中", "Connecting")
-              : demo || health.mock_ai
-                ? t("模拟体验", "Demo mode")
-                : health.mode === "ai"
-                  ? t("真实练习", "Live practice")
-                  : t("文字体验", "Text demo")
-        }
-        offline={offline}
-        settings={settings}
-        onHome={() => {
-          setBrowse({ category: "", group: "" });
-          go("home");
-        }}
-        onNotebook={() => go("notebook")}
-        onSettings={() => setSettings(!settings)}
-      />
+      {page !== "chat" && navigation}
       {settings && (
         <PracticeSettings
           language={language}
@@ -662,10 +731,9 @@ export function Studio({ demo = false }: { demo?: boolean }) {
           onOptions={learning.setOptions}
           voices={voices}
           voice={learning.voice}
-          onVoice={(value) => {
-            pauseVoice();
-            learning.setVoice(value);
-          }}
+          onVoice={selectVoice}
+          pauseMs={learning.pauseMs}
+          onPauseMs={learning.setPauseMs}
           autoplay={speech.autoplay}
           slow={speech.slow}
           onClose={() => setSettings(false)}
@@ -676,52 +744,35 @@ export function Studio({ demo = false }: { demo?: boolean }) {
           }}
           onAutoplay={speech.toggleAutoplay}
           onSlow={speech.toggleSlow}
-          pauseMs={learning.pauseMs}
-          onPauseMs={learning.setPauseMs}
-        >
-          {health?.private_site && (
-            <AccountSection
-              language={language}
-              load={client.account}
-              onDelete={client.deleteAccount}
-              describeError={localizedError}
-            />
-          )}
-        </PracticeSettings>
+          privateSite={Boolean(health?.private_site)}
+        />
       )}
-      {page !== "chat" && (speech.blocked || speech.notice) && (
-        <div className="page-audio">{audioStatus}</div>
+      {(page === "prep" || page === "sheet" || page === "debrief") && (speech.blocked || speech.notice) && (
+        <div className="page-audio">
+          {speech.blocked && <button className="retry-audio" onClick={() => void speech.retry()}>
+            {t("浏览器暂停了声音，点此播放", "Your browser blocked audio. Tap to play.")}
+          </button>}
+          {speech.notice && <GlassNotice key={speech.notice} language={language}>{localizedError(speech.notice)}</GlassNotice>}
+        </div>
       )}
       {page === "notebook" ? (
         <NotebookPanel
           language={language}
           learning={learning}
-          onBack={() => go("home")}
+          onBack={() => setPage("home")}
           speechReady={speechReady}
-          onSpeak={(text) => say(text)}
+          onSpeak={(text) => {
+            speech.unlock();
+            void speech.speak(text);
+          }}
           onPractice={(card) =>
-            void begin(card.topic, {
+            void begin(card.topic.startsWith("challenge_") ? "daily" : card.topic, {
               scene: t("复习表达", "Review an expression"),
               situation:
                 "Propose une nouvelle situation pour pratiquer une expression déjà apprise.",
               review_targets: [card.corrected || card.sent],
-            })
+            }, card.id)
           }
-        />
-      ) : page === "history" ? (
-        <HistoryPage
-          language={language}
-          load={async () => (await client.sessions()).sessions}
-          onOpen={(item) => {
-            go("chat");
-            void conversation.resume(item.id, item.topic);
-          }}
-          onReview={(item) => void showReviewFor(item.id, item.topic, true)}
-          onDelete={async (item) => {
-            await client.deleteSession(item.id);
-            conversation.forget(item.id);
-          }}
-          onBack={() => go("home")}
         />
       ) : page === "prep" ? (
         <PrepPage
@@ -731,14 +782,12 @@ export function Studio({ demo = false }: { demo?: boolean }) {
           loading={preparing}
           error={prepError}
           mode={mode}
-          twistDefault={learning.options.level !== "A1-A2"}
+          twistDefault={false}
           speechReady={speechReady}
           disabled={busy}
           onMode={switchMode}
-          onSpeak={(text) => say(text, !activeSheet?.situation)}
-          onSave={(line) =>
-            learning.add(line.fr, line.meaning, activeSheet?.topic)
-          }
+          onSpeak={say}
+          onSave={(line) => learning.add(line.fr, line.meaning, activeSheet?.topic)}
           isSaved={learning.hasExpression}
           onStart={(twist) => activeSheet && rehearse(activeSheet, twist)}
           onSheet={() => {
@@ -747,12 +796,7 @@ export function Studio({ demo = false }: { demo?: boolean }) {
             openSheet(activeSheet, "prep");
           }}
           onRetry={() => void openCustom(wish)}
-          onSkip={() =>
-            void begin("daily", {
-              scene: t("自定义情境", "Your scenario"),
-              situation: wish,
-            })
-          }
+          onSkip={() => void begin("daily", { scene: t("自定义情境", "Your scenario"), situation: wish })}
           onBack={() => {
             prepRequest.current++;
             go("home");
@@ -762,30 +806,14 @@ export function Studio({ demo = false }: { demo?: boolean }) {
         <CheatSheet
           language={language}
           sheet={activeSheet}
-          mine={
-            activeSheet.situation
-              ? []
-              : learning.book.cards
-                  .filter(
-                    (card) =>
-                      card.accepted &&
-                      card.topic === activeSheet.topic &&
-                      card.corrected &&
-                      !activeSheet.phrases.some(
-                        (line) => line.fr === card.corrected,
-                      ),
-                  )
-                  .slice(0, 5)
-                  .map((card) => ({
-                    fr: card.corrected,
-                    meaning: card.explanation,
-                  }))
-          }
+          mine={activeSheet.situation ? [] : learning.book.cards
+            .filter((card) => card.accepted && card.topic === activeSheet.topic && card.corrected &&
+              !activeSheet.phrases.some((line) => line.fr === card.corrected))
+            .slice(0, 5)
+            .map((card) => ({ fr: card.corrected, meaning: card.explanation }))}
           speechReady={speechReady}
-          onSpeak={(text) => say(text)}
-          fetchAudio={(text, signal, reusable) =>
-            client.synthesize(text, signal, learning.voice, reusable)
-          }
+          onSpeak={say}
+          fetchAudio={(text, signal) => client.synthesize(text, signal, learning.voice)}
           onBack={() => go(sheetFrom)}
           onDebrief={() => {
             leaveFor(activeSheet);
@@ -797,25 +825,21 @@ export function Studio({ demo = false }: { demo?: boolean }) {
           language={language}
           title={outing.situation ? outing.title : title(outing.topic)}
           speechReady={speechReady}
-          onSubmit={(outcome, notes) =>
-            client.debrief({
-              topic: outing.topic,
-              situation: outing.situation,
-              outcome,
-              notes,
-              level: learning.options.level,
-              language,
-            })
-          }
-          onSpeak={(text) => say(text)}
+          onSubmit={(outcome, notes) => client.debrief({
+            topic: outing.topic, situation: outing.situation, outcome, notes,
+            level: learning.options.level, language,
+          })}
+          onSpeak={say}
           onSave={(line) => learning.add(line.fr, line.meaning, outing.topic)}
           isSaved={learning.hasExpression}
           onPractice={(result) => {
             learning.setOuting(null);
             void begin(outing.topic, {
+              scene: outing.situation ? t("自定义情境", "Your scenario") : title(outing.topic),
               situation: result.next_situation,
               review_targets: result.phrases.slice(0, 3).map((line) => line.fr),
-              ...(outing.sheet?.role ? { partner: outing.sheet.role } : {}),
+              opening: outing.sheet?.opening || catalog.find((item) => item.id === outing.topic)?.opening,
+              ...(outing.sheet?.role ? { counterpart: outing.sheet.role } : {}),
             });
           }}
           onBack={() => go("home")}
@@ -823,38 +847,29 @@ export function Studio({ demo = false }: { demo?: boolean }) {
         />
       ) : page !== "chat" ? (
         <PracticeHome
-          browse={browse}
-          onBrowse={setBrowse}
+          onCustom={(text) => void openCustom(text)}
+          onScene={openScene}
           askLevel={learning.ready && !learning.levelChosen}
           onLevel={learning.chooseLevel}
-          outing={
-            outing
-              ? outing.situation
-                ? outing.title
-                : title(outing.topic)
-              : undefined
-          }
+          outing={outing ? (outing.situation ? outing.title : title(outing.topic)) : undefined}
           onDebrief={() => go("debrief")}
-          onSheet={() =>
-            outing &&
-            openSheet(
-              outing.sheet ||
-                sceneSheet(outing.topic, title(outing.topic), language),
-              "home",
-            )
-          }
+          onSheet={() => {
+            const target = outing && (outing.sheet || curated(outing.topic));
+            if (target) openSheet(target, "home");
+          }}
           onDismissOuting={() => learning.setOuting(null)}
-          onHistory={() => go("history")}
-          onScene={openScene}
-          onCustom={(text) => void openCustom(text)}
+          book={learning.book}
+          onStudy={() => setPage("notebook")}
+          onReview={(card) => void begin(card.topic.startsWith("challenge_") ? "daily" : card.topic, {scene: t("复习表达", "Review an expression"), situation: "Propose une situation nouvelle qui invite à employer la structure cible sans donner la réponse.", review_targets: [card.corrected || card.sent]}, card.id)}
           canResume={canResume}
           language={language}
           disabled={busy}
-          onStart={(topic) => void begin(topic)}
+          onStart={(topic, options) => void begin(topic, options)}
+          level={learning.options.level}
           onResume={() => void begin()}
         />
       ) : (
-        <main className={`conversation-page ${turns ? "started" : ""}`}>
+        <main className="conversation-page">
           {health && !speechReady && (
             <GlassNotice language={language}>
               {t(
@@ -864,23 +879,66 @@ export function Studio({ demo = false }: { demo?: boolean }) {
             </GlassNotice>
           )}
           <div className="chat-heading">
-            <button className="back-scenes" onClick={() => go("home")}>
-              <ArrowLeft size={17} />
-              {t("场景", "Scenes")}
+            <button
+              className="back-scenes"
+              onClick={() => {
+                pauseVoice();
+                setPage("home");
+              }}
+            >
+              <ArrowLeft size={20} />
+              <span className="sr-only">{t("场景", "Scenes")}</span>
             </button>
-            <div>
-              <span className="eyebrow">PARLONS FRANÇAIS</span>
-              <h1>
-                {ownScene
-                  ? session?.options?.review_targets?.length
-                    ? t("复习表达", "Review an expression")
-                    : t("自定义情境", "Your scenario")
-                  : scene?.[language] || t("自由聊天", "Free chat")}
-              </h1>
-              {partner && turns > 0 && (
-                <small className="chat-partner">{partner}</small>
-              )}
-            </div>
+            <details className="identity-menu">
+              <summary
+                aria-label={t(
+                  partnerName + " 与聊天设置",
+                  partnerName + " and chat settings",
+                )}
+              >
+                <AssistantAvatar partner={partner} size={36} language={language} />
+                <div>
+                  <strong>{partnerName}</strong>{role && <small className="scene-role"> · {role[language==="en"?1:0]}</small>}
+                  {(demo || health?.mock_ai) && (
+                    <span className="demo-indicator">{t("演示", "Demo")}</span>
+                  )}
+                  <h1>
+                    {session?.options?.situation
+                      ? session.options.review_targets?.length
+                        ? t("复习表达", "Review an expression")
+                        : session.options.scene || t("自定义情境", "Your scenario")
+                      : scene?.[language] || t("自由聊天", "Free chat")}
+                  </h1>
+                </div>
+                <ChevronDown size={13} aria-hidden="true" />
+              </summary>
+              <div className="chat-navigation">
+                <div className="partner-choices" aria-label={t("切换搭档", "Change partner")}>
+                  {(["camille", "noe"] as const).map(id => (
+                    <div key={id}>
+                      <button type="button" disabled={busy} aria-pressed={partner === id}
+                        onClick={event => {
+                          void selectVoice(id === "noe" ? "noe" : "default");
+                          event.currentTarget.closest("details")?.removeAttribute("open");
+                        }}>
+                        <AssistantAvatar partner={id} language={language} />
+                        <span><strong>{id === "noe" ? "Noé" : "Camille"}</strong>
+                          <small>{id === "noe" ? t("轻松，带点幽默", "Relaxed and witty") : t("温柔，耐心倾听", "Warm and attentive")}</small>
+                        </span>
+                      </button>
+                      {!demo && speechReady && <button type="button" disabled={busy}
+                        aria-label={t("试听 ", "Preview ") + (id === "noe" ? "Noé" : "Camille")}
+                        onClick={() => {
+                          pauseVoice();
+                          speech.unlock();
+                          void speech.speakAtRate("Salut ! Tu me racontes ta journée ?", 1, id === "noe" ? "noe" : "default");
+                        }}>▷ {t("试听", "Listen")}</button>}
+                    </div>
+                  ))}
+                </div>
+                {navigation}
+              </div>
+            </details>
             <button
               className="end-review"
               disabled={reviewLoading || (!turns && !conversation.busy)}
@@ -889,51 +947,121 @@ export function Studio({ demo = false }: { demo?: boolean }) {
               {t("结束并总结", "Finish & review")}
             </button>
           </div>
-          <div className="assistant-identity">
-            {partner ? (
-              <span className="partner-mark" aria-hidden="true">
-                AI
-              </span>
-            ) : (
-              <AssistantAvatar size={48} language={language} />
-            )}
-            <div>
-              <strong>{partner || ASSISTANT_NAME}</strong>
-              <small>
-                {partner
-                  ? t("由 AI 扮演", "Played by AI")
-                  : t("你的 AI 法语女助理", "Your AI French assistant")}
-              </small>
-            </div>
-          </div>
           <div
-            className="mode-switch"
-            aria-label={t("对话模式", "Practice mode")}
+            className="chat-mode-picker"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && modeMenuOpen) {
+                setModeMenuOpen(false);
+                modeMenuButton.current?.focus();
+              }
+            }}
           >
             <button
-              aria-pressed={mode === "guided"}
-              onClick={() => switchMode("guided")}
+              ref={modeMenuButton}
+              type="button"
+              className="chat-mode-summary"
+              aria-label={t("练习模式设置", "Practice mode settings")}
+              aria-expanded={modeMenuOpen}
+              aria-controls={modeMenuOpen ? "chat-mode-options" : undefined}
+              onClick={() => setModeMenuOpen((open) => !open)}
             >
-              {t("逐句练习", "Guided practice")}
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              <span>
+                {mode==="guided" && feedback==="each_turn" ? t("学习模式","Learning mode") : mode==="conversation" && feedback==="after_session" ? t("沉浸模式","Immersion mode") : t("自定义模式","Custom mode")}
+              </span>
+              <ChevronDown size={14} aria-hidden="true" />
             </button>
-            <button
-              aria-pressed={mode === "conversation"}
-              onClick={() => switchMode("conversation")}
-            >
-              {t("连续对话", "Conversation")}
-            </button>
+            {session?.event_status === "introduced" && <span className="event-status" role="status">{t("突发状况","Unexpected event")}</span>}
+            {session?.event_status === "resolved" && <span className="event-status resolved" role="status">{t("意外已处理","Event handled")}</span>}
+            {modeMenuOpen && (
+              <div id="chat-mode-options" className="chat-mode-options">
+                <button className="mode-preset" disabled={aidBusy} aria-pressed={mode==="guided"&&feedback==="each_turn"} onClick={()=>{switchMode("guided");learning.setOptions(old=>({...old,feedback:"each_turn"}));setModeMenuOpen(false);modeMenuButton.current?.focus();}}><strong>{t("学习模式","Learning mode")}</strong><small>{t("逐句练习 · 即时纠错","Review each turn")}</small></button>
+                <button className="mode-preset" disabled={aidBusy} aria-pressed={mode==="conversation"&&feedback==="after_session"} onClick={()=>{switchMode("conversation");learning.setOptions(old=>({...old,feedback:"after_session"}));setModeMenuOpen(false);modeMenuButton.current?.focus();}}><strong>{t("沉浸模式","Immersion mode")}</strong><small>{t("连续对话 · 结束后总结","Hands-free · feedback at the end")}</small></button>
+                {session && session.topic !== "daily" && !session.topic.startsWith("challenge_") && !session.options?.review_targets?.length && <label className="chat-surprise-toggle"><span>{t("随机意外","Unexpected events")}</span><input type="checkbox" checked={surprise ?? (session.options?.scenario_variant === "surprise")} disabled={busy || voiceActive || recorder.listening || session.event_status === "introduced" || session.event_status === "resolved"} onChange={e=>setSurprise(e.target.checked)}/></label>}
+                <details className="mode-advanced"><summary>{t("高级设置","Advanced settings")}</summary>
+                <span className="chat-mode-label">{t("对话方式", "Recording mode")}</span>
+                <div className="mode-switch" role="group" aria-label={t("录音方式", "Recording mode")}>
+                  <button
+                    type="button"
+                    aria-pressed={mode === "guided"}
+                    onClick={() => {
+                      if (mode !== "guided") switchMode("guided");
+                      setModeMenuOpen(false);
+                      modeMenuButton.current?.focus();
+                    }}
+                  >
+                    {t("逐句练习", "Guided practice")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mode === "conversation"}
+                    onClick={() => {
+                      if (mode !== "conversation") switchMode("conversation");
+                      setModeMenuOpen(false);
+                      modeMenuButton.current?.focus();
+                    }}
+                  >
+                    {t("连续对话", "Conversation")}
+                  </button>
+                </div>
+                <span className="chat-mode-label">{t("纠错方式", "Feedback mode")}</span>
+                <div className="mode-switch" role="group" aria-label={t("纠错方式", "Feedback mode")}>
+                  <button
+                    type="button"
+                    aria-pressed={feedback === "each_turn"}
+                    disabled={busy || voiceActive || recorder.listening}
+                    onClick={() => {
+                      learning.setOptions((old) => ({ ...old, feedback: "each_turn" }));
+                      setModeMenuOpen(false);
+                      modeMenuButton.current?.focus();
+                    }}
+                  >
+                    {t("即时纠错", "Correct each turn")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={feedback === "after_session"}
+                    disabled={busy || voiceActive || recorder.listening}
+                    onClick={() => {
+                      learning.setOptions((old) => ({ ...old, feedback: "after_session" }));
+                      setModeMenuOpen(false);
+                      modeMenuButton.current?.focus();
+                    }}
+                  >
+                    {t("结束后总结", "Review at the end")}
+                  </button>
+                </div>
+                </details>
+              </div>
+            )}
           </div>
-          <p className="mode-description">
-            {mode === "guided"
-              ? t(
-                  "录音后检查转写再发送，边聊边看反馈。",
-                  "Review your transcript before sending. Get feedback as you go.",
-                )
-              : t(
-                  "开启一次，停顿自动发送，也可以点击「我说完了」。AI 回复结束后继续聆听。",
-                  "Start once. Pause to send; listening resumes after each reply. Review feedback at the end.",
-                )}
-          </p>
+          {session && challengeFor(session.topic) && (
+            <ChallengePanel
+              key={session.id}
+              session={session}
+              language={language}
+              disabled={
+                busy ||
+                recorder.listening ||
+                demoListening ||
+                voiceActive ||
+                Boolean(conversation.input.trim())
+              }
+              onNext={() =>
+                void begin(session.topic, {
+                  level: session.options?.level ?? learning.options.level,
+                  challenge: {
+                    seed:
+                      ((session.options?.challenge?.seed ?? 0) + 1) %
+                      challengeFor(session.topic)!.seeds.length,
+                    side: session.options?.challenge?.side ?? "for",
+                    timer_seconds:
+                      session.options?.challenge?.timer_seconds ?? 0,
+                  },
+                })
+              }
+            />
+          )}
           {mode === "conversation" && (
             <section
               className={`voice-session ${voiceActive ? "active" : ""}`}
@@ -943,7 +1071,7 @@ export function Studio({ demo = false }: { demo?: boolean }) {
                 <AudioLines size={28} />
               </div>
               <div>
-                <strong role="status">{status}</strong>
+                <strong role="status">{(recorder.listening || recorder.transcribing) && recorder.liveText ? recorder.liveText : status}</strong>
                 <small>
                   {demo
                     ? t(
@@ -974,6 +1102,7 @@ export function Studio({ demo = false }: { demo?: boolean }) {
                   (!voiceActive &&
                     (busy ||
                       !!conversation.input.trim() ||
+                      aidBusy ||
                       speech.working ||
                       speech.blocked))
                 }
@@ -986,24 +1115,28 @@ export function Studio({ demo = false }: { demo?: boolean }) {
                     : t("暂停", "Pause")
                   : t("开启连续对话", "Start conversation")}
               </button>
+              {voiceActive && phase === "speaking" && !pausing && (
+                <button type="button" className="retry-audio" onClick={interruptSpeech}>
+                  {t("打断并继续说话", "Interrupt and speak")}
+                </button>
+              )}
             </section>
           )}
           <section
-            className="focused-chat"
+            className={`focused-chat${capturing ? " is-capturing" : ""}`}
             aria-label={t("法语对话", "French conversation")}
           >
+            {narrowMenu && menuPanel}
             <MessageList
-              messages={session?.messages || []}
-              busy={busy}
-              busyLabel={
-                recorder.transcribing
-                  ? t("正在转写…", "Transcribing…")
-                  : t("正在准备回复…", "Preparing a reply…")
-              }
-              speechReady={speechReady && !voiceActive && !recorder.listening}
-              partner={partner}
+              openingCard={dining && session ? <MenuInvitation cafe={cafe} open={()=>setMenuSession(session.id)} /> : undefined}
+              key={"history-" + (session?.id ?? "empty")}
+              messages={conversation.visibleMessages}
+              busy={conversation.busy && !conversation.streamText}
+              busyLabel={t("正在准备回复…", "Preparing a reply…")}
+              speechReady={speechReady && !voiceActive}
               language={language}
-              hideCorrections={mode === "conversation"}
+              registerContext={scene?.category==="admin" || scene?.category==="study" || scene?.category==="interview" ? "formal" : scene?.category==="social" ? "casual" : "neutral"}
+              hideCorrections={feedback === "after_session"}
               onSaveCorrection={learning.saveCorrection}
               savedCorrectionIds={
                 session?.messages
@@ -1016,60 +1149,68 @@ export function Studio({ demo = false }: { demo?: boolean }) {
                   )
                   .map((message) => message.id) || []
               }
-              onSpeak={(text) => say(text)}
+              onSpeak={(text, playbackRate, author) => {
+                pauseVoice();
+                speech.unlock();
+                void speech.speakAtRate(text, playbackRate ?? 1, author === "noe" ? "noe" : learning.voice === "noe" ? "default" : undefined);
+              }}
               onRewrite={async (text, style, targetLanguage) => {
                 return client.rewrite(text, style, targetLanguage);
               }}
+              onLookup={(text, context, targetLanguage) =>
+                client.lookup(text, context, targetLanguage)
+              }
               onTranslate={async (text, targetLanguage) => {
                 const result = await client.translate(text, targetLanguage);
                 return result.translation;
               }}
             />
-            {freshCorrection && (
+            {speech.blocked && (
               <button
-                className="correction-peek"
-                onClick={() => showCorrection(freshCorrection.id)}
+                className="retry-audio"
+                onClick={() => void speech.retry()}
               >
-                <span>{t("可以更自然", "More natural")}</span>
-                <strong
-                  lang={freshCorrection.corrected_text ? "fr" : undefined}
-                >
-                  {freshCorrection.corrected_text ||
-                    t("看看这句的反馈", "See the feedback")}
-                </strong>
-                <ArrowDown size={15} aria-hidden="true" />
+                {t(
+                  "浏览器暂停了声音，点此播放",
+                  "Your browser blocked audio. Tap to play.",
+                )}
               </button>
             )}
-            {audioStatus}
-            {session && (
-              <SceneAids
-                key={session.id}
-                language={language}
-                sheet={chatSheet}
+            {speech.notice && (
+              <GlassNotice key={speech.notice} language={language}>
+                {localizedError(speech.notice)}
+              </GlassNotice>
+            )}
+            {dining && session && !menuOpen && <button className="menu-reopen" onClick={()=>setMenuSession(session.id)}><BookOpen size={15}/> La carte</button>}
+            {voiceActive && session && (
+              <PracticeAid
+                language={language} sessionId={session.id} client={client} disabled demo={demo} sttReady={false}
+                onUse={() => {}} onSend={() => {}} onActivity={setAidBusy} onPrepareRecording={() => {}}
                 stuck={stuck && recorder.listening}
-                hasDraft={Boolean(conversation.input.trim())}
-                disabled={busy || recorder.listening}
-                speechReady={speechReady && !recorder.listening}
-                onSpeak={say}
-                onSave={(line) =>
-                  learning.add(line.fr, line.meaning, session.topic)
-                }
-                isSaved={learning.hasExpression}
-                onUse={conversation.setInput}
-                onHelp={async (wanted) =>
-                  (
-                    await client.help(
-                      session.id,
-                      wanted,
-                      learning.options.level,
-                      language,
-                    )
-                  ).suggestions
-                }
-                onOpenRescue={() => {
-                  if (voiceActive) pauseVoice();
+                onStuckHelp={pauseVoice}
+              />
+            )}
+            {!voiceActive && session && (
+              <PracticeAid
+                key={session.id}
+                goals={session.options?.goals}
+                phrases={chatSheet?.phrases}
+                language={language}
+                sessionId={session.id}
+                client={client}
+                disabled={busy || recorder.listening || demoListening}
+                demo={demo}
+                sttReady={health?.stt_ready ?? false}
+                onActivity={setAidBusy}
+                onPrepareRecording={() => speech.stop()}
+                speechReady={speechReady}
+                onSpeak={(text)=>{speech.unlock();void speech.speak(text);}}
+                onUse={(text) => {
+                  conversation.discard();
+                  conversation.setInput(text);
+                  document.querySelector<HTMLTextAreaElement>(".focused-chat .composer textarea")?.focus();
                 }}
-                describeError={localizedError}
+                onSend={(text) => void send(text)}
               />
             )}
             {!voiceActive && (
@@ -1078,8 +1219,9 @@ export function Studio({ demo = false }: { demo?: boolean }) {
                 language={language}
                 transcribing={recorder.transcribing}
                 input={conversation.input}
+                liveText={recorder.liveText}
                 transcript={conversation.transcript}
-                disabled={busy || !session}
+                disabled={busy || aidBusy || !session}
                 listening={demo ? demoListening : recorder.listening}
                 sttReady={health?.stt_ready ?? false}
                 error={localizedError(conversation.error)}
@@ -1094,60 +1236,29 @@ export function Studio({ demo = false }: { demo?: boolean }) {
               <p role="alert">{localizedError(conversation.error)}</p>
             )}
           </section>
-          <p className="practice-footnote">
-            {demo || health?.mock_ai
-              ? t(
-                  "模拟回复与提示音，不评估真实语言质量。",
-                  "Scripted replies and tones, not a real language evaluation.",
-                )
-              : t(
-                  "语音与回复会使用你的 API 额度。连续模式每轮会自动调用服务。",
-                  "Speech and replies use API credits. Conversation mode calls services automatically each turn.",
-                )}
-          </p>
+          {showReview && (
+            <ReviewPanel
+              review={review}
+              language={language}
+              loading={reviewLoading}
+              error={reviewError}
+              turns={turns}
+              spokenTurns={session?.messages.filter(m=>m.role==="user" && m.original_transcript!=null).length || 0}
+              onHome={()=>{cancelReview();setPage("home");}}
+              onSheet={chatSheet ? () => openSheet(chatSheet, "chat") : undefined}
+              onRetry={()=>void finishReview()}
+              onRecall={reviewCardId && turns>0 ? (remembered)=>{learning.review(reviewCardId,remembered);setReviewCardId(null);} : undefined}
+              onPractice={session ? ()=>void begin(session.topic, session.options, reviewCardId || undefined) : undefined}
+              onClose={() => {
+                reviewController.current?.abort();
+                setReviewLoading(false);
+                setShowReview(false);
+              }}
+            />
+          )}
         </main>
       )}
-      {showReview && reviewed && (
-        <ReviewPanel
-          review={review}
-          language={language}
-          loading={reviewLoading}
-          error={reviewError}
-          speechReady={speechReady}
-          onSpeak={(text) => say(text)}
-          onSave={(items) => learning.saveReview(items, reviewed)}
-          isSaved={(item) => learning.isReviewSaved(item, reviewed.id)}
-          onSheet={
-            page === "chat" && partner && chatSheet
-              ? () => openSheet(chatSheet, "chat")
-              : undefined
-          }
-          onRetry={
-            page === "chat"
-              ? () => void finishReview()
-              : () => void showReviewFor(reviewed.id, reviewed.topic, true)
-          }
-          onClose={() => {
-            reviewController.current?.abort();
-            setReviewLoading(false);
-            setShowReview(false);
-          }}
-        />
-      )}
-      {page === "home" && (
-        <div className="app-install">
-          <InstallApp language={language} />
-        </div>
-      )}
-      <footer className="app-bottom">
-        UN PEU, CHAQUE JOUR.{" "}
-        <span>
-          {t(
-            "少一点犹豫，多一点表达。",
-            "A little less hesitation. A little more conversation.",
-          )}
-        </span>
-      </footer>
+      {!narrowMenu && menuPanel}
     </div>
   );
 }
