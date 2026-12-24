@@ -25,6 +25,7 @@ BILLABLE_PATHS = {
     "/lookup",
     "/prepare",
     "/debrief",
+    "/cards",
 }
 MAX_BODY = 9 * 1024 * 1024
 
@@ -256,6 +257,7 @@ class PublicSiteMiddleware:
                         "/assist",
                         "/prepare",
                         "/debrief",
+                        "/cards",
                     )
                 )
                 else RedirectResponse("/auth/login", status_code=303)

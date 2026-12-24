@@ -145,6 +145,9 @@ def opening_text(db, session_id, topic):
         return options.partner, introduce(challenge_opening(topic, options), options.partner)
     if options.review_targets and not options.opening:
         return options.partner, introduce(
+            "Bonjour ! On va réutiliser vos phrases dans une nouvelle situation. "
+            "Dites-moi, qu’est-ce qui vous amène aujourd’hui ?"
+            if len(options.review_targets) > 1 else
             "Bonjour ! On va réutiliser une expression dans une nouvelle situation. "
             "Que souhaitez-vous demander dans cette situation ?", options.partner
         )
@@ -900,6 +903,29 @@ async def prepare(payload: PrepareRequest):
     return await generate(
         "prepare",
         lambda: providers.prepare(app, payload.situation, payload.level, payload.language),
+    )
+
+
+class CardItem(BaseModel):
+    sentence: str = Field(min_length=1, max_length=1200)
+    focus: str = Field(default="", max_length=1200)
+    wrong: str = Field(default="", max_length=1200)
+    explanation: str = Field(default="", max_length=2000)
+
+
+class CardsRequest(BaseModel):
+    items: list[CardItem] = Field(min_length=1, max_length=10)
+    level: Level = "B1-B2"
+    language: Literal["zh", "en"] = "zh"
+
+
+@app.post("/cards")
+async def cards(payload: CardsRequest):
+    return await generate(
+        "cards",
+        lambda: providers.make_cards(
+            app, [item.model_dump() for item in payload.items], payload.level, payload.language
+        ),
     )
 
 

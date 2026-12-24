@@ -451,3 +451,52 @@
   line-height: 1.6;
   color: var(--sage-muted);
 }
+
+.sentence-review h1 {
+  margin: 14px 0;
+  font-size: 25px;
+  line-height: 1.4;
+  outline: none;
+}
+.sentence-review mark,
+.notebook-entry mark {
+  padding: 0 3px;
+  border-radius: 5px;
+  background: #dcebd0;
+  color: inherit;
+}
+.sentence-review > p {
+  margin: 8px 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sentence-review .prep-buttons {
+  margin-top: 16px;
+}
+.sentence-review .text-button {
+  min-height: 44px;
+}
+.sentence-list {
+  margin: 12px 0 18px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.sentence-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.sentence-filter select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid #cfdac6;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 16px;
+}
+.sentence-review .primary-action + .text-button {
+  margin-left: 14px;
+}

@@ -59,9 +59,15 @@ it("preserves saved expressions and spaced review records after remount", async 
     "Ça te dit de sortir ?",
   );
   await user.click(screen.getByRole("button", { name: "收藏" }));
-  await user.click(screen.getByRole("button", { name: "待复习" }));
-  await user.click(screen.getByRole("button", { name: "显示表达" }));
-  await user.click(screen.getByRole("button", { name: "我记得了" }));
+  await user.click(screen.getByRole("button", { name: /今天复习 1 句/ }));
+  // The meaning comes first and the French stays hidden until the learner has tried.
+  expect(await screen.findByRole("heading", { name: /中文意思/ })).toBeVisible();
+  expect(screen.queryByText("Ça te dit de sortir ?")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "说好了，看答案" }));
+  await user.click(screen.getByRole("button", { name: "没说出来" }));
+  await user.click(screen.getByRole("button", { name: "说好了，看答案" }));
+  await user.click(screen.getByRole("button", { name: "说对了" }));
+  expect(screen.getByText(/0 句一次就说出来了/)).toBeVisible();
   const saved = JSON.parse(
     localStorage.getItem("parlons-demo-learning") || "{}",
   );
@@ -140,5 +146,5 @@ it("keeps word-level correction cards and saving them to the notebook", async ()
   expect(
     await screen.findByRole("heading", { name: "Je voudrais un café." }),
   ).toBeVisible();
-  expect(screen.getByText("已收藏")).toBeVisible();
+  expect(screen.getByText(/错题 · 已收藏/)).toBeVisible();
 });

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { MistakeTrainer } from "./MistakeTrainer";
+import { useEffect, useRef, useState } from "react";
+import { Highlighted, SentenceReview, sceneOf } from "./SentenceReview";
 import {
   ArrowLeft,
   BookOpen,
@@ -10,39 +10,75 @@ import {
   Volume2,
 } from "lucide-react";
 import type { useLearning } from "../hooks/useLearning";
+import { categories } from "../lib/mistakes";
 import type { Language } from "../lib/types";
-import { practiceStreak, type Memory } from "../lib/learning";
+import { dueCards, needsMeaning, practiceStreak, sentenceOf, type Memory } from "../lib/learning";
 import { catalog } from "../lib/catalog";
 
 export function NotebookPanel({
   language,
   learning,
   onBack,
-  onPractice,
+  onTalk,
+  onPrepare,
   onSpeak,
+  startReview = false,
   speechReady,
 }: {
   language: Language;
   learning: ReturnType<typeof useLearning>;
   onBack: () => void;
-  onPractice: (card: Memory) => void;
+  /** Practise these sentences in a new conversation. */
+  onTalk: (cards: Memory[]) => void;
+  /** Write the cue and short sentence for cards that lack them. */
+  onPrepare: (cards: Memory[]) => Promise<void>;
+  startReview?: boolean;
   onSpeak: (text: string) => void;
   speechReady: boolean;
 }) {
   const t = (zh: string, en: string) => (language === "en" ? en : zh);
-  const [view, setView] = useState<"notes" | "mistakes" | "history">("notes");
+  const [view, setView] = useState<"notes" | "history">("notes");
   const [expression, setExpression] = useState("");
   const [filter, setFilter] = useState("all");
+  const [queue, setQueue] = useState<string[] | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const history = learning.book.practiceHistory || [];
-  const due = learning.book.cards.filter(c => c.due <= Date.now() && (c.corrected || c.sent));
+  const all = learning.book.cards.filter((card) => card.corrected || card.sent);
+  const due = dueCards(learning.book);
+  const waiting = all.filter((card) => card.due <= Date.now()).length;
   const [openedHistory, setOpenedHistory] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [edited, setEdited] = useState("");
-  const [revealed, setRevealed] = useState<string | null>(null);
-  const cards = learning.book.cards.filter(
-    (card) =>
-      filter === "all" ? card.accepted : card.due <= Date.now() && Boolean(card.corrected || card.sent),
+  const kinds = categories
+    .map((entry) => ({ ...entry, count: all.filter((card) => card.category === entry.id).length }))
+    .filter((entry) => entry.count)
+    .sort((a, b) => b.count - a.count);
+  const cards = all.filter((card) =>
+    filter === "all" ? true
+      : filter === "saved" ? card.accepted
+        : filter === "mistakes" ? card.kind === "correction"
+          : card.category === filter,
   );
+  async function review(extra = false) {
+    const chosen = extra ? dueCards(learning.book, Date.now(), Infinity).slice(0, 10) : due;
+    if (!chosen.length) return;
+    setQueue(chosen.map((card) => card.id));
+    const missing = chosen.filter((card) => needsMeaning(card, language));
+    if (!missing.length) return;
+    setPreparing(true);
+    // Never block the review: without a cue, the learner corrects their own sentence instead.
+    await Promise.race([
+      onPrepare(missing).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 15000)),
+    ]);
+    setPreparing(false);
+  }
+  const started = useRef(false);
+  useEffect(() => {
+    if (!startReview || started.current) return;
+    started.current = true;
+    void review();
+  });
   function exportNotes() {
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(learning.book, null, 2)], {
@@ -55,6 +91,20 @@ export function NotebookPanel({
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  if (queue)
+    return (
+      <SentenceReview
+        language={language}
+        cards={learning.book.cards}
+        queue={queue}
+        preparing={preparing}
+        speechReady={speechReady}
+        onSpeak={onSpeak}
+        onResult={learning.review}
+        onTalk={onTalk}
+        onBack={() => setQueue(null)}
+      />
+    );
   return (
     <main className="practice-home notebook-panel">
       <button className="back-scenes" onClick={onBack}>
@@ -67,7 +117,7 @@ export function NotebookPanel({
         </div>
         <button
           className="end-review"
-          disabled={!learning.book.cards.length && !learning.book.mistakes?.length}
+          disabled={!learning.book.cards.length}
           onClick={exportNotes}
         >
           <Download size={15} /> {t("导出", "Export")}
@@ -78,7 +128,16 @@ export function NotebookPanel({
         <div><strong>{history.filter((r,i)=>history.findIndex(x=>x.id===r.id)===i).reduce((n,r)=>n+r.spokenTurns,0)}</strong><small>{t("语音表达","Spoken turns")}</small></div>
         <div><strong>{practiceStreak(history)}</strong><small>{t("连续天数","Day streak")}</small></div>
       </div>
-      <button className="daily-main" onClick={()=>{setView("notes");setFilter("due")}}><span>{t("今日复习","Review today")} · {due.length}</span> →</button>
+      <button className="daily-main" disabled={!waiting} onClick={() => void review(!due.length)}>
+        <span>
+          {due.length
+            ? t(`今天复习 ${due.length} 句 · 约 ${Math.ceil(due.length / 2)} 分钟`, `Review ${due.length} today · about ${Math.ceil(due.length / 2)} min`)
+            : waiting
+              ? t("今天的练完了，再来几句", "Done for today. A few more?")
+              : t("今天没有要复习的句子", "Nothing to review today")}
+        </span>{" "}
+        →
+      </button>
       <small className="study-storage">{t("学习记录保存在当前浏览器。","Learning history is stored in this browser.")}</small>
       {learning.storageError && (
         <p role="alert">
@@ -89,11 +148,8 @@ export function NotebookPanel({
         </p>
       )}
       <div className="mode-switch notebook-filter">
-        <button aria-pressed={view === "notes"} onClick={() => {setView("notes");setFilter("all");}}>
-          {t("收藏表达", "Saved expressions")}
-        </button>
-        <button aria-pressed={view === "mistakes"} onClick={() => setView("mistakes")}>
-          {t("我的弱点", "My mistakes")} ({learning.book.mistakes?.length || 0})
+        <button aria-pressed={view === "notes"} onClick={() => setView("notes")}>
+          {t("我的句子", "My sentences")} ({all.length})
         </button>
         <button aria-pressed={view === "history"} onClick={()=>setView("history")}>{t("练习历史","History")}</button>
       </div>
@@ -105,10 +161,8 @@ export function NotebookPanel({
             {openedHistory===r.id && <div className="history-transcript">{r.messages.map(m=><p key={m.id} lang="fr"><small>{m.role==="user"?t("我","Me"):m.partner==="noe"?"Noé":"Camille"}</small>{m.content}</p>)}</div>}
           </article>)}
         </section>
-      ) : view === "mistakes" ? (
-        <MistakeTrainer language={language} mistakes={learning.book.mistakes || []} onRemove={learning.removeMistake} />
       ) : (<>
-      {filter === "all" && <form
+      <form
         className="notebook-add"
         onSubmit={(event) => {
           event.preventDefault();
@@ -122,8 +176,8 @@ export function NotebookPanel({
           aria-label={t("收藏一个表达", "Save an expression")}
           maxLength={1200}
           placeholder={t(
-            "记下想再次用到的法语表达…",
-            "A French expression you want to use again…",
+            "短语、短句或单词…",
+            "A phrase, a short sentence or a word…",
           )}
           value={expression}
           onChange={(event) => setExpression(event.target.value)}
@@ -132,31 +186,32 @@ export function NotebookPanel({
           <Plus size={18} />
           {t("收藏", "Save")}
         </button>
-      </form>}
-      <div className="mode-switch notebook-filter">
-        {[
-          ["all", t("全部", "All")],
-          ["due", t("待复习", "Due for review")],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            aria-pressed={filter === id}
-            onClick={() => setFilter(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      </form>
+      {all.length > 0 && (
+        <label className="sentence-filter">
+          {t("显示", "Show")}
+          <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <option value="all">{t("全部", "Everything")}</option>
+            <option value="mistakes">{t("错题", "My mistakes")}</option>
+            <option value="saved">{t("收藏", "Saved")}</option>
+            {kinds.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {t("常错：", "Mistakes: ")}{entry[language]} ({entry.count})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {!cards.length && (
         <div className="notebook-empty">
           <BookOpen size={30} />
           <h2>
-            {filter === "due" ? t("今天的复习已完成。","You’re caught up.") : t("还没有收藏表达。","No saved expressions yet.")}
+            {t("这里还没有句子。", "No sentences here yet.")}
           </h2>
           <p>
             {t(
-              "在对话中收藏，或手动添加。",
-              "Save a correction from chat or add an expression above.",
+              "对话里说错的会自动放进来，也可以自己收藏。",
+              "Your mistakes land here by themselves. You can also save sentences.",
             )}
           </p>
         </div>
@@ -166,9 +221,10 @@ export function NotebookPanel({
           <article className="notebook-entry" key={card.id}>
             <header>
               <span>
-                {card.accepted
-                  ? t("已收藏", "Saved")
-                  : t("自动复习", "Review")}
+                {card.kind === "correction" ? t("错题", "Mistake") : t("收藏", "Saved")}
+                {card.kind === "correction" && card.accepted && ` · ${t("已收藏", "Saved")}`}
+                {card.occurrences > 1 && ` · ${t(`错过 ${card.occurrences} 次`, `${card.occurrences} times`)}`}
+                {` · ${sceneOf(card, language)}`}
               </span>
               <button
                 aria-label={t("删除笔记", "Delete note")}
@@ -177,34 +233,14 @@ export function NotebookPanel({
                 <Trash2 size={15} />
               </button>
             </header>
-            {filter === "due" && revealed !== card.id ? (
               <>
-                <p>
-                  {t(
-                    "先不看答案，试着在新情境里说一句。",
-                    "Try a new sentence before revealing the expression.",
-                  )}
-                </p>
-                <p>{card.prompt}</p>
-                <button className="end-review" onClick={()=>onPractice(card)}>{t("开口练习","Speak it")}</button>
-                <button
-                  className="end-review"
-                  onClick={() => setRevealed(card.id)}
-                >
-                  {t("显示表达", "Reveal expression")}
-                </button>
-              </>
-            ) : (
-              <>
-                {card.original !== card.corrected && (
-                  <small lang="fr">{card.original}</small>
-                )}
+                {card.wrong && <small lang="fr"><s>{card.wrong}</s></small>}
                 {editing === card.id ? (
                   <form
                     onSubmit={(event) => {
                       event.preventDefault();
                       if (edited.trim())
-                        learning.update(card.id, { corrected: edited.trim() });
+                        learning.update(card.id, { corrected: edited.trim(), sentence: undefined, focus: undefined, wrong: undefined, meaning: undefined, meaningIn: undefined });
                       setEditing(null);
                     }}
                   >
@@ -217,13 +253,14 @@ export function NotebookPanel({
                     <button className="end-review">{t("保存", "Save")}</button>
                   </form>
                 ) : (
-                  <h2 lang="fr">{card.corrected || card.sent}</h2>
+                  <h2 lang="fr"><Highlighted text={sentenceOf(card)} focus={card.focus} /></h2>
                 )}
-                <p>{card.explanation}</p>
+                {card.meaning && <p>{card.meaning}</p>}
+                {card.explanation !== card.meaning && <p>{card.explanation}</p>}
                 <div className="notebook-actions">
                   <button
                     disabled={!speechReady}
-                    onClick={() => onSpeak(card.corrected || card.sent)}
+                    onClick={() => onSpeak(sentenceOf(card))}
                   >
                     <Volume2 size={15} />
                     {t("朗读", "Listen")}
@@ -231,47 +268,17 @@ export function NotebookPanel({
                   <button
                     onClick={() => {
                       setEditing(card.id);
-                      setEdited(card.corrected || card.sent);
+                      setEdited(sentenceOf(card));
                     }}
                   >
                     <Pencil size={14} />
                     {t("编辑", "Edit")}
                   </button>
-                  {!card.accepted && (
-                    <button
-                      onClick={() =>
-                        learning.update(card.id, { accepted: true })
-                      }
-                    >
-                      {t("收藏表达", "Save expression")}
-                    </button>
-                  )}
-                  <button onClick={() => onPractice(card)}>
-                    {t("换个情境再练", "Practice in a new situation")} →
+                  <button onClick={() => onTalk([card])}>
+                    {t("在对话里用", "Use in a conversation")} →
                   </button>
                 </div>
-                {filter === "due" && (
-                  <div className="notebook-actions">
-                    <button
-                      onClick={() => {
-                        learning.review(card.id, false);
-                        setRevealed(null);
-                      }}
-                    >
-                      {t("还需练习", "Keep practicing")}
-                    </button>
-                    <button
-                      onClick={() => {
-                        learning.review(card.id, true);
-                        setRevealed(null);
-                      }}
-                    >
-                      {t("我记得了", "I remembered it")}
-                    </button>
-                  </div>
-                )}
               </>
-            )}
           </article>
         ))}
       </div>

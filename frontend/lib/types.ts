@@ -11,6 +11,8 @@ export type Review = {
   /** Correct sentences a native speaker would phrase differently; never logged as mistakes. */
   upgrades?: { original: string; suggestion: string; explanation: string }[];
 };
+/** One thing to recall: a chunk inside a short sentence, cued by its meaning. */
+export type SentenceCard = { focus: string; sentence: string; meaning: string; explanation: string };
 export type Partner = "camille" | "noe";
 export type Message = {
   partner?: Partner;

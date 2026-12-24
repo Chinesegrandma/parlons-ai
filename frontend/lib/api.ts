@@ -17,6 +17,7 @@ import type {
   Voice,
   RewriteStyle,
   RewriteSuggestion,
+  SentenceCard,
 } from "./types";
 
 export class ApiError extends Error {
@@ -147,6 +148,11 @@ export const api = {
     request<RewriteSuggestion>("/assist", json({ session_id, mode, text, language })),
   prepare: (situation: string, level: PracticeOptions["level"], language: Language) =>
     request<Preparation>("/prepare", json({ situation, level, language })),
+  cards: (
+    items: { sentence: string; focus: string; wrong: string; explanation: string }[],
+    level: PracticeOptions["level"],
+    language: Language,
+  ) => request<{ cards: (SentenceCard | null)[] }>("/cards", json({ items, level, language })),
   debrief: (body: {
     topic: Topic;
     situation: string;

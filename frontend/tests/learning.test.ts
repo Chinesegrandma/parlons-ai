@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { collectMemories, reviewMemory, trackPractice, practiceStreak, dailyLesson } from "../lib/learning";
+import { clauseWith, dueCards, upgradeNotebook, type Memory, collectMemories, reviewMemory, trackPractice, practiceStreak, dailyLesson } from "../lib/learning";
 import type { Session } from "../lib/types";
 const session: Session = {
   id: "s1",
@@ -64,4 +64,57 @@ it("records real turns once, retains practice history, and rotates daily lessons
   expect(trackPractice(book, session, new Date(2026,10,27,12))).toBe(book);
   expect(practiceStreak(book.practiceHistory || [], day)).toBe(1);
   expect(dailyLesson(book.practiceHistory || [], day).situation).toBeTruthy();
+});
+
+it("keeps one card per mistake, with the short clause around it", () => {
+  const long = "Oui, j'ai fait mon dossier il y a deux mois mais je n'ai pas reçu le argent. Je comprends pas.";
+  const fixed = "Oui, j'ai fait mon dossier il y a deux mois mais je n'ai pas reçu l'argent. Je ne comprends pas.";
+  const talk: Session = { id: "s9", topic: "caf", messages: [
+    { id: 1, role: "user", content: long },
+    { id: 2, role: "assistant", content: "Ah.", correction: "x", corrected_text: fixed, correction_details: [
+      { original: "le argent", suggestion: "l'argent", explanation: "省音", category: "article" },
+      { original: "Je comprends pas", suggestion: "Je ne comprends pas", explanation: "否定" },
+    ] },
+  ] };
+  const { cards } = collectMemories({ cards: [], seen: [] }, talk, 1);
+  expect(cards.map((c) => [c.wrong, c.focus, c.category]).sort()).toEqual([
+    ["Je comprends pas", "Je ne comprends pas", "other"], ["le argent", "l'argent", "article"],
+  ]);
+  expect(clauseWith(fixed, "l'argent")).toBe("Je n'ai pas reçu l'argent.");
+  expect(clauseWith(fixed, "Je ne comprends pas")).toBe("Je ne comprends pas.");
+});
+const saved = (id: string, extra: Partial<Memory> = {}): Memory => ({
+  id, kind: "expression", original: id, sent: id, corrected: id, explanation: "意思", prompt: "",
+  topic: "cafe", scene: "", occurrences: 1, accepted: true, reviews: 2, due: 0, created: 0, ...extra,
+});
+it("upgrades earlier notebooks without losing cards, mistakes or progress", () => {
+  const mistake = { sessionId: "s", category: "article" as const, explanation: "省音", context: "Le argent et une café." };
+  const old = {
+    cards: [
+      saved("Bonjour"), saved("Salut", { explanation: "你收藏的表达" }),
+      saved("s:2", { kind: "correction", sent: "Le argent et une café.", corrected: "L'argent et un café." }),
+      saved("s:4", { kind: "correction", sent: "autre", corrected: "Autre." }),
+    ],
+    seen: ["s:2"],
+    mistakes: [
+      { ...mistake, id: "a", original: "Le argent", suggestion: "L'argent" },
+      { ...mistake, id: "b", original: "une café", suggestion: "un café" },
+    ],
+  };
+  const next = upgradeNotebook(old);
+  expect(next.cards.map((c) => c.id)).toEqual(["Bonjour", "Salut", "s:2", "s:2#1", "s:4"]);
+  expect(next.cards.map((c) => c.reviews)).toEqual([2, 2, 2, 2, 2]);
+  expect(next.cards[0].meaning).toBe("意思");
+  expect(next.cards[1].meaning).toBeUndefined();
+  expect(next.cards[3]).toMatchObject({ wrong: "une café", focus: "un café", category: "article" });
+  expect(next.mistakes).toBe(old.mistakes);
+  expect(upgradeNotebook(next)).toBe(next);
+});
+it("asks for at most ten sentences a day, repeated mistakes first", () => {
+  const now = new Date(2026, 11, 24, 12).getTime();
+  const cards = Array.from({ length: 14 }, (_, i) => saved(`c${i}`, { due: i, occurrences: i === 13 ? 3 : 1 }));
+  expect(dueCards({ cards, seen: [] }, now).map((c) => c.id).slice(0, 2)).toEqual(["c13", "c0"]);
+  expect(dueCards({ cards, seen: [] }, now)).toHaveLength(10);
+  const some = cards.map((c, i) => (i < 4 ? reviewMemory(c, true, now) : c));
+  expect(dueCards({ cards: some, seen: [] }, now)).toHaveLength(6);
 });

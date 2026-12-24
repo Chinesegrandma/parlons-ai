@@ -1,4 +1,4 @@
-import type { PracticeOptions, Session, Topic } from "./types";
+import type { Language, MistakeCategory, PracticeOptions, Session, Topic } from "./types";
 export const defaults: PracticeOptions = {
   scene: "",
   situation: "",
@@ -207,8 +207,20 @@ export type Memory = {
   reviews: number;
   due: number;
   created: number;
+  /** The fragment to remember and, for a mistake, what was said instead. */
+  focus?: string;
+  wrong?: string;
+  category?: MistakeCategory;
+  /** The short sentence practised aloud; corrected keeps the whole message. */
+  sentence?: string;
+  /** Cue shown first. Written in meaningIn, or by hand when that is absent. */
+  meaning?: string;
+  meaningIn?: Language;
+  reviewedAt?: number;
 };
 export type Notebook = {
+  /** 2: one card per mistake, mistakes and saved sentences together. */
+  version?: number;
   cards: Memory[];
   seen: string[];
   mistakes?: import("./mistakes").Mistake[];
@@ -235,32 +247,42 @@ export function collectMemories(
     if (!user) return;
     seen.add(event);
     changed = true;
-    const match = cards.find(
-      (c) =>
-        c.kind === "correction" &&
-        c.sent === user.content &&
-        c.corrected === (message.corrected_text || ""),
-    );
-    if (match) {
-      match.occurrences++;
-      match.due = now;
-      return;
-    }
-    cards.unshift({
-      id: event,
-      kind: "correction",
-      original: user.original_transcript ?? user.content,
-      sent: user.content,
-      corrected: message.corrected_text || "",
-      explanation: message.correction,
-      prompt: message.review_prompt || "换个情境，试着使用这个表达。",
-      topic: session.topic,
-      scene: session.options?.scene || session.topic,
-      occurrences: 1,
-      accepted: false,
-      reviews: 0,
-      due: now,
-      created: now,
+    // One card per mistake: a single thing to recall each time.
+    const details = message.correction_details?.length ? message.correction_details : [null];
+    details.forEach((detail, position) => {
+      const match = cards.find(
+        (c) =>
+          c.kind === "correction" &&
+          c.sent === user.content &&
+          c.corrected === (message.corrected_text || "") &&
+          c.focus === detail?.suggestion,
+      );
+      if (match) {
+        match.occurrences++;
+        match.due = now;
+        return;
+      }
+      cards.unshift({
+        id: position ? `${event}#${position}` : event,
+        kind: "correction",
+        original: user.original_transcript ?? user.content,
+        sent: user.content,
+        corrected: message.corrected_text || "",
+        explanation: detail?.explanation || message.correction || "",
+        prompt: message.review_prompt || "",
+        topic: session.topic,
+        scene: session.options?.scene || session.topic,
+        occurrences: 1,
+        accepted: false,
+        reviews: 0,
+        due: now,
+        created: now,
+        ...(detail && {
+          focus: detail.suggestion,
+          wrong: detail.original,
+          category: detail.category || "other",
+        }),
+      });
     });
   });
   return changed ? { ...book, cards, seen: [...seen] } : book;
@@ -272,7 +294,56 @@ export function reviewMemory(
 ): Memory {
   const reviews = remembered ? card.reviews + 1 : 0;
   const days = remembered ? [1, 3, 7, 14, 30][Math.min(reviews - 1, 4)] : 0;
-  return { ...card, reviews, due: now + days * 86400000 };
+  return { ...card, reviews, due: now + days * 86400000, reviewedAt: now };
+}
+export const DAILY_CARDS = 10;
+const PLACEHOLDERS = ["你收藏的表达", "An expression you saved"];
+/** Earlier notebooks kept whole messages, with their mistakes in a second list. Loses nothing. */
+export function upgradeNotebook(book: Notebook): Notebook {
+  if (book.version === 2) return book;
+  const cards = book.cards.flatMap((card): Memory[] => {
+    if (card.kind === "expression")
+      return [PLACEHOLDERS.includes(card.explanation) ? card : { ...card, meaning: card.explanation }];
+    const details = (book.mistakes || []).filter(
+      (item) => (item.context === card.sent || item.original === card.sent) && card.corrected.includes(item.suggestion),
+    );
+    const unique = details.filter(
+      (item, index) => details.findIndex((other) => other.suggestion === item.suggestion && other.original === item.original) === index,
+    );
+    if (!unique.length) return [card];
+    return unique.map((item, index) => ({
+      ...card,
+      id: index ? `${card.id}#${index}` : card.id,
+      focus: item.suggestion,
+      wrong: item.original,
+      category: item.category,
+      explanation: item.explanation,
+    }));
+  });
+  return { ...book, version: 2, cards };
+}
+/** The clause worth saying aloud: nobody rehearses a whole paragraph. */
+export function clauseWith(text: string, focus = ""): string {
+  const pick = (parts: string[]) => parts.map((part) => part.trim()).find((part) => part && part.includes(focus));
+  const sentence = pick(text.split(/(?<=[.!?…])\s+/)) || text;
+  if (!focus || sentence.split(/\s+/).length <= 12) return sentence;
+  const clause = pick(sentence.split(/,\s+|;\s+|\s+(?=(?:mais|parce|donc|car|et)\s)/)) || sentence;
+  const alone = clause.replace(/^(?:mais|donc|car|et)\s+/, "");
+  if (!alone.includes(focus)) return clause;
+  return alone.startsWith(focus) ? alone : alone[0].toUpperCase() + alone.slice(1);
+}
+export const sentenceOf = (card: Memory) =>
+  card.sentence || clauseWith(card.corrected || card.sent, card.focus);
+export const needsMeaning = (card: Memory, language: Language) =>
+  !card.meaning || Boolean(card.meaningIn && card.meaningIn !== language);
+/** Today's cards: overdue first, frequent mistakes before the rest, never an endless pile. */
+export function dueCards(book: Notebook, now = Date.now(), limit = DAILY_CARDS) {
+  const today = localDay(new Date(now));
+  const done = book.cards.filter((c) => c.reviewedAt && c.due > now && localDay(new Date(c.reviewedAt)) === today).length;
+  return book.cards
+    .filter((c) => c.due <= now && (c.corrected || c.sent))
+    .sort((a, b) => b.occurrences - a.occurrences || a.due - b.due)
+    .slice(0, Math.max(0, limit - done));
 }
 
 /** Pace follows the level until the learner sets it themselves. */

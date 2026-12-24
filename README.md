@@ -28,6 +28,10 @@ tests, builds, or the included offline evaluations.**
   pause until they choose otherwise.
 - Turn corrections are completed, not dropped: the server compares both sentences itself and asks
   the AI only for explanations that are missing. A sentence that could not be checked says so.
+- "My sentences" holds mistakes and saved phrases together, one thing to recall per card: a chunk
+  inside a short sentence, cued by its meaning, answered aloud and self-checked. `/cards` writes
+  missing cues once per card (one short AI call per review at most). At most ten a day, spaced
+  1/3/7/14/30 days, then reused in a conversation. Earlier notebooks upgrade in the browser.
 - Scenes are grouped by where the learner is going (nine categories, one level of groups). The
   catalog's `category`, `group`, `register` and order drive the menus; group names are in
   `frontend/lib/practice-navigation.ts`. A new scene also needs a sheet (`prep-more.ts`), key

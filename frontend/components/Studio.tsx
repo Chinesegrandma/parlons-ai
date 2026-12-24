@@ -27,7 +27,7 @@ import { useLanguage } from "../lib/language";
 import { api } from "../lib/api";
 import { demoApi } from "../lib/demo";
 import { catalog } from "../lib/catalog";
-import { goalsFor, paceFor } from "../lib/learning";
+import { goalsFor, paceFor, sentenceOf, type Memory } from "../lib/learning";
 import type {
   Health,
   PracticeMode,
@@ -99,6 +99,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewError, setReviewError] = useState("");
   const [surprise,setSurprise] = useState<boolean | undefined>(undefined);
+  const [reviewNow, setReviewNow] = useState(false);
   const [reviewCardId,setReviewCardId] = useState<string | null>(null);
   const reviewController = useRef<AbortController | null>(null);
   const running = useRef(false);
@@ -511,6 +512,16 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
     if (current === epoch.current && result?.messages.length === 1)
       setOpeningId(result.id);
   }
+  /** Bring recalled sentences back into a real exchange. */
+  function talkWith(cards: Memory[]) {
+    const [first] = cards;
+    if (!first) return;
+    void begin(first.topic.startsWith("challenge_") ? "daily" : first.topic, {
+      scene: t("用上我的句子", "Use my sentences"),
+      situation: "Propose une situation nouvelle qui invite à employer les structures cibles sans donner les réponses.",
+      review_targets: cards.slice(0, 3).map(sentenceOf),
+    }, cards.length === 1 ? first.id : undefined);
+  }
   function switchMode(value: PracticeMode) {
     pauseVoice();
     setDemoListening(false);
@@ -706,6 +717,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
       onNotebook={() => {
         pauseVoice();
         cancelReview();
+        setReviewNow(false);
         setPage("notebook");
       }}
       onSettings={() => setSettings(!settings)}
@@ -766,14 +778,21 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
             speech.unlock();
             void speech.speak(text);
           }}
-          onPractice={(card) =>
-            void begin(card.topic.startsWith("challenge_") ? "daily" : card.topic, {
-              scene: t("复习表达", "Review an expression"),
-              situation:
-                "Propose une nouvelle situation pour pratiquer une expression déjà apprise.",
-              review_targets: [card.corrected || card.sent],
-            }, card.id)
-          }
+          startReview={reviewNow}
+          onTalk={talkWith}
+          onPrepare={async (cards) => {
+            const result = await client.cards(
+              cards.map((card) => ({
+                sentence: sentenceOf(card).slice(0, 1200),
+                focus: (card.focus || "").slice(0, 1200),
+                wrong: (card.wrong || "").slice(0, 1200),
+                explanation: card.explanation.slice(0, 2000),
+              })),
+              latestOptions.current.level,
+              language,
+            );
+            learning.describeCards(cards.map((card) => card.id), result.cards);
+          }}
         />
       ) : page === "prep" ? (
         <PrepPage
@@ -813,7 +832,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
             .filter((card) => card.accepted && card.topic === activeSheet.topic && card.corrected &&
               !activeSheet.phrases.some((line) => line.fr === card.corrected))
             .slice(0, 5)
-            .map((card) => ({ fr: card.corrected, meaning: card.explanation }))}
+            .map((card) => ({ fr: sentenceOf(card), meaning: card.meaning || card.explanation }))}
           speechReady={speechReady}
           onSpeak={say}
           fetchAudio={(text, signal) => client.synthesize(text, signal, learning.voice)}
@@ -862,8 +881,12 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
           }}
           onDismissOuting={() => learning.setOuting(null)}
           book={learning.book}
-          onStudy={() => setPage("notebook")}
-          onReview={(card) => void begin(card.topic.startsWith("challenge_") ? "daily" : card.topic, {scene: t("复习表达", "Review an expression"), situation: "Propose une situation nouvelle qui invite à employer la structure cible sans donner la réponse.", review_targets: [card.corrected || card.sent]}, card.id)}
+          onStudy={() => { setReviewNow(false); setPage("notebook"); }}
+onReview={() => { setReviewNow(true); setPage("notebook"); }}
+          onRehearse={() => {
+            const target = outing && (outing.sheet || curated(outing.topic));
+            if (target) rehearse(target, false);
+          }}
           canResume={canResume}
           language={language}
           disabled={busy}
@@ -908,7 +931,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
                   <h1>
                     {session?.options?.situation
                       ? session.options.review_targets?.length
-                        ? t("复习表达", "Review an expression")
+                        ? t("用上我的句子", "Use my sentences")
                         : session.options.scene || t("自定义情境", "Your scenario")
                       : scene?.[language] || t("自由聊天", "Free chat")}
                   </h1>

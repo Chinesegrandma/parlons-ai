@@ -92,6 +92,14 @@ export const demoApi: typeof api = {
       ],
     };
   },
+  cards: async (items, _level, language) => ({
+    cards: items.map((item) => ({
+      sentence: item.sentence,
+      focus: item.focus || item.sentence,
+      meaning: language === "zh" ? "示例：这句话的中文意思" : "Demo: what this sentence means",
+      explanation: item.explanation,
+    })),
+  }),
   debrief: async ({ language }) => ({
     explanation:
       language === "zh"

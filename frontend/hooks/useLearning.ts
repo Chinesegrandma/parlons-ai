@@ -8,11 +8,11 @@ import {
   type Memory,
   reviewMemory,
   trackPractice,
+  upgradeNotebook,
 } from "../lib/learning";
 import { FAST_PAUSE_MS } from "../lib/silence";
-import { collectMistakes } from "../lib/mistakes";
 import { prep, type Sheet } from "../lib/prep";
-import type { PracticeOptions, Session, Language, Review, Topic } from "../lib/types";
+import type { SentenceCard, PracticeOptions, Session, Language, Review, Topic } from "../lib/types";
 /** The errand rehearsed most recently, so the learner can come back and debrief. */
 export type Outing = {
   topic: Topic;
@@ -41,7 +41,7 @@ export function useLearning(
   const [chosenPause, setPauseMs] = useState<number | null>(null);
   const pauseMs = chosenPause ?? paceFor(options.level).pauseMs;
   const [outing, setOuting] = useState<Outing | null>(null);
-  const [book, setBook] = useState<Notebook>({ cards: [], seen: [] });
+  const [book, setBook] = useState<Notebook>({ version: 2, cards: [], seen: [] });
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState("");
   useEffect(() => {
@@ -52,7 +52,7 @@ export function useLearning(
         Array.isArray(saved.book.cards) &&
         Array.isArray(saved.book.seen)
       )
-        setBook(saved.book);
+        setBook(upgradeNotebook(saved.book));
       if (saved?.options) setOptions({ ...defaults, ...saved.options });
       setLevelChosen(Boolean(saved?.levelChosen));
       // Earlier versions always stored 2500, whether or not it had been chosen.
@@ -69,7 +69,7 @@ export function useLearning(
   }, [prefix]);
   useEffect(() => {
     if (ready && session)
-      setBook((previous) => trackPractice(collectMistakes(collectMemories(previous, session), session), session));
+      setBook((previous) => trackPractice(collectMemories(previous, session), session));
   }, [ready, session]);
   useEffect(() => {
     if (!ready) return;
@@ -109,12 +109,10 @@ export function useLearning(
           corrected: text,
           explanation: meaning ||
             (language === "en" ? "An expression you saved" : "你收藏的表达"),
-          prompt:
-            language === "en"
-              ? "Use this expression in a new situation."
-              : "换个情境，用这个表达说一句话。",
+          prompt: "",
+          ...(meaning && { meaning, meaningIn: language }),
           topic: topic || session?.topic || "daily",
-          scene: (!topic && session?.options?.scene) || "我的表达",
+          scene: (!topic && session?.options?.scene) || "",
           occurrences: 1,
           accepted: true,
           reviews: 0,
@@ -134,12 +132,9 @@ export function useLearning(
         .slice(0, index)
         .reverse()
         .find((m) => m.role === "user");
-      const existing = b.cards.find(
-        (c) =>
-          c.sent === user?.content &&
-          c.corrected === (message?.corrected_text || ""),
-      );
-      const next = existing
+      const same = (c: Memory) =>
+        c.sent === user?.content && c.corrected === (message?.corrected_text || "");
+      const next = b.cards.some(same)
         ? b
         : collectMemories(
             { ...b, seen: b.seen.filter((id) => id !== event) },
@@ -148,33 +143,48 @@ export function useLearning(
       return {
         ...next,
         cards: next.cards.map((c) =>
-          c.id === (existing?.id || event) ? { ...c, accepted: true } : c,
+          c.id === event || c.id.startsWith(`${event}#`) || same(c) ? { ...c, accepted: true } : c,
         ),
       };
     });
   };
   const saveReviewMistakes = (source: Session, result: Review) =>
     setBook((previous) => {
-      const updated = collectMistakes(previous, source, result);
-      const cards = [...updated.cards];
+      const cards = [...previous.cards];
+      const seen = new Set(previous.seen);
       for (const item of result.corrections) {
-        const user = source.messages.find(m => m.role === "user" && m.content.includes(item.original));
-        if (!user || !item.suggestion || item.suggestion === item.original) continue;
-        if (cards.some(c => c.corrected === item.suggestion && c.sent === item.original)) continue;
-        if (cards.some(c => c.sent === user.content && c.corrected.includes(item.suggestion))) continue;
-        cards.unshift({ id: JSON.stringify(["review",source.id,item.original,item.suggestion]), kind:"correction", original:item.original, sent:item.original, corrected:item.suggestion, explanation:item.explanation, prompt:language==="zh"?"换个情境，试着说出正确的表达。":"Use the corrected expression in a new situation.", topic:source.topic, scene:source.options?.scene || source.topic, occurrences:1, accepted:false, reviews:0, due:Date.now(), created:Date.now() });
+        const user = source.messages.find((m) => m.role === "user" && m.content.includes(item.original));
+        const id = JSON.stringify(["review", source.id, item.original, item.suggestion]);
+        // Seen covers deleted cards too: reviewing again must not bring them back.
+        if (!user || !item.suggestion || item.suggestion === item.original || seen.has(id) || cards.some((c) => c.id === id)) continue;
+        seen.add(id);
+        if (cards.some((c) => c.sent === user.content && c.corrected.includes(item.suggestion))) continue;
+        cards.unshift({
+          id, kind: "correction", original: item.original, sent: user.content,
+          corrected: user.content.replace(item.original, item.suggestion),
+          focus: item.suggestion, wrong: item.original, category: item.category || "other",
+          explanation: item.explanation, prompt: "", topic: source.topic,
+          scene: source.options?.scene || source.topic, occurrences: 1, accepted: false,
+          reviews: 0, due: Date.now(), created: Date.now(),
+        });
       }
-      return {...updated,cards};
+      return { ...previous, cards, seen: [...seen] };
     });
-  const removeMistake = (id: string) =>
-    setBook((previous) => ({
-      ...previous,
-      mistakes: (previous.mistakes || []).filter((item) => item.id !== id),
-      ignoredMistakes: [...(previous.ignoredMistakes || []), id],
+  /** Store the cue and short sentence written for each card; null keeps the learner's own text. */
+  const describeCards = (ids: string[], made: (SentenceCard | null)[]) =>
+    setBook((b) => ({
+      ...b,
+      cards: b.cards.map((card) => {
+        const text = made[ids.indexOf(card.id)];
+        return text
+          ? { ...card, sentence: text.sentence, focus: text.focus, meaning: text.meaning,
+              meaningIn: language, explanation: text.explanation || card.explanation }
+          : card;
+      }),
     }));
   return {
     saveReviewMistakes,
-    removeMistake,
+    describeCards,
     saveCorrection,
     options,
     setOptions,

@@ -53,7 +53,7 @@ it("goes from preparation to rehearsal, cheat sheet, debrief and the next rehear
   expect(screen.getByRole("textbox", { name: "输入内容" })).not.toHaveValue("");
   await click("场景");
   const errand = screen.getByRole("region", { name: "刚练过的事" });
-  await userEvent.click(within(errand).getByRole("button", { name: "看小抄" }));
+  await userEvent.click(within(errand).getByRole("button", { name: "出门前看小抄" }));
   await click("存到手机，没网也能看");
   expect(localStorage.getItem("parlons-sheets")).toContain("CAF 房补");
   await click(/复盘一下/);

@@ -115,7 +115,7 @@ def test_prepare_and_debrief_contracts(api, live):
 
 
 def test_new_paid_routes_are_limited_and_require_sign_in(api, monkeypatch):
-    assert {"/prepare", "/debrief"} <= security.BILLABLE_PATHS
+    assert {"/prepare", "/debrief", "/cards"} <= security.BILLABLE_PATHS
     body = {"situation": "问房补"}
     monkeypatch.setenv("PARLONS_PUBLIC_SITE", "true")
     monkeypatch.setenv("SITE_PASSWORD", "a-long-test-password")
@@ -129,7 +129,7 @@ def test_new_paid_routes_are_limited_and_require_sign_in(api, monkeypatch):
 
 def test_cloud_mode_rejects_anonymous_preparation(api, monkeypatch):
     monkeypatch.setattr(cloud_auth, "enabled", lambda: True)
-    for path in ("/prepare", "/debrief"):
+    for path in ("/prepare", "/debrief", "/cards"):
         assert api.post(path, json={}).status_code == 401
 
 
@@ -198,3 +198,31 @@ def test_review_depth_follows_the_level(api, transport, level, shown, upgrades):
     assert f"NIVEAU {level}" in seen[0]
     assert len(review["corrections"]) == shown
     assert (len(review["upgrades"]) if upgrades else review.get("upgrades")) == upgrades
+
+
+def test_cards_are_short_grounded_and_never_teach_the_mistake(api, live):
+    long = "Oui, j'ai fait mon dossier il y a deux mois mais je n'ai pas reçu l'argent."
+    items = [
+        {"sentence": long, "focus": "l'argent", "wrong": "le argent", "explanation": "省音"},
+        {"sentence": long, "focus": "l'argent", "wrong": "le argent"},
+        {"sentence": "rendez-vous"},
+        {"sentence": "Bonjour"},
+    ]
+    good = {"sentence": "Je n'ai pas reçu l'argent.", "focus": "l'argent", "meaning": "我没收到钱"}
+    seen, replies = live
+    replies.append({"cards": [
+        good,
+        {**good, "sentence": "Je n'ai pas reçu le argent.", "focus": "le argent"},
+        {"sentence": "Je veux prendre rendez-vous.", "focus": "un café", "meaning": "预约"},
+        {"sentence": "Bonjour madame."},
+    ]})
+    result = api.post("/cards", json={"items": items})
+    assert result.status_code == 200
+    assert result.json()["cards"] == [{**good, "explanation": ""}, None, None, None]
+    assert "MAKE_CARDS" in seen[0]["messages"][0]["content"]
+
+
+def test_cards_reject_a_mismatched_answer_and_oversized_requests(api, live):
+    live[1].append({"cards": []})
+    assert api.post("/cards", json={"items": [{"sentence": "Bonjour"}]}).status_code == 502
+    assert api.post("/cards", json={"items": [{"sentence": "a"}] * 11}).status_code == 422

@@ -20,7 +20,7 @@ import { catalog } from "../lib/catalog";
 import { hasPrep, label, prep } from "../lib/prep";
 import { practiceGroups, sceneTitle, seasonalScenes } from "../lib/practice-navigation";
 import { searchScenes } from "../lib/scene-search";
-import { dailyLesson, localDay, practiceStreak, type Notebook, type Memory } from "../lib/learning";
+import { dailyLesson, dueCards, localDay, practiceStreak, type Notebook } from "../lib/learning";
 import type { Language, Topic, PracticeOptions } from "../lib/types";
 const sections = [
   {
@@ -106,6 +106,7 @@ export function PracticeHome({
   level = "B1-B2",
   book,
   onReview,
+  onRehearse,
   onStudy,
   onScene = onStart,
   askLevel = false,
@@ -132,7 +133,8 @@ export function PracticeHome({
   canResume?: boolean;
   onCustom?: (text: string) => void;
   book?: Notebook;
-  onReview?: (card: Memory) => void;
+  onReview?: () => void;
+  onRehearse?: () => void;
   onStudy?: () => void;
 }) {
   const [selected, setSelected] = useState<Topic | null>(null);
@@ -154,7 +156,7 @@ export function PracticeHome({
   const history = book?.practiceHistory || [];
   const today = history.some(r => r.day === localDay());
   const lesson = dailyLesson(history);
-  const due = (book?.cards || []).filter(c => c.due <= Date.now() && (c.corrected || c.sent));
+  const due = book ? dueCards(book) : [];
   const current = sections.find((section) => section.id === category);
   const subgroups = practiceGroups.filter(g=>g.category===category);
   useEffect(() => {
@@ -262,10 +264,12 @@ export function PracticeHome({
           {outing && (
             <section className="home-card outing-card" aria-label={t("刚练过的事", "Your errand")}>
               <button type="button" className="dismiss-outing" aria-label={t("不用了", "Dismiss")} onClick={onDismissOuting}><X size={16} /></button>
-              <h2>{t("要去办：", "Your errand: ")}{outing}</h2>
+              <h2>{t("准备去：", "Getting ready: ")}{outing}</h2>
+              <p>{t("练好了就出门试试，回来告诉我哪里卡住了。", "Rehearse, go for it, then tell me where you got stuck.")}</p>
               <div className="prep-buttons">
-                <button type="button" className="end-review" onClick={onSheet}>{t("看小抄", "Cheat sheet")}</button>
-                <button type="button" className="end-review" onClick={onDebrief}>{t("办完了，复盘", "I’m back: debrief")}</button>
+                <button type="button" className="primary-action" disabled={disabled} onClick={onRehearse}>{t("再练一次", "Rehearse again")} →</button>
+                <button type="button" className="end-review" onClick={onSheet}>{t("出门前看小抄", "Cheat sheet")}</button>
+                <button type="button" className="end-review" onClick={onDebrief}>{t("真的去过了，说说情况", "I’ve been: how it went")}</button>
               </div>
             </section>
           )}
@@ -275,7 +279,7 @@ export function PracticeHome({
               <button className="daily-main" disabled={disabled} onClick={() => onStart(lesson.topic, {scene: language === "zh" ? lesson.title : lesson.titleEn, situation: lesson.situation, opening: lesson.opening, goals: language === "zh" ? lesson.goals : lesson.goalsEn,})}>
                 <span><strong>{language === "zh" ? lesson.title : lesson.titleEn}</strong><small>{t("约 ", "About ")}{lesson.minutes}{t(" 分钟", " min")}</small></span><ArrowUpRight size={20}/>
               </button>
-              {due.length > 0 && onReview && <button className="daily-secondary" disabled={disabled} onClick={() => onReview(due[0])}>{t("复习 ", "Review ")}{due.length}{t(" 个表达", " expressions")} <ArrowUpRight size={15}/></button>}
+              {due.length > 0 && onReview && <button className="daily-secondary" disabled={disabled} onClick={() => onReview()}>{t(`复习 ${due.length} 句`, `Review ${due.length} sentences`)} <ArrowUpRight size={15}/></button>}
               {onStudy && <button className="daily-secondary" onClick={onStudy}>{t("我的学习", "My learning")} <ArrowUpRight size={15}/></button>}
             </section>
           )}
