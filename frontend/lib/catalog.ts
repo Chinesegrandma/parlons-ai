@@ -668,7 +668,7 @@ export const catalog = [
     zh: "第一次约会",
     en: "First date",
     role: "un premier rendez-vous dans un café entre adultes ; reste léger, respectueux et jamais sexuel",
-    opening: "Salut ! Ça me fait plaisir de te voir. Tu as trouvé facilement ?",
+    opening: "Salut ! Ça me fait plaisir de te voir. Bon, j’avoue, je suis un peu nerveux… Tu bois quelque chose ?",
   },
   {
     id: "school_office",
@@ -758,7 +758,7 @@ export const catalog = [
     zh: "第一天入职",
     en: "First day at work",
     role: "le premier jour dans une entreprise ; tu es le collègue qui accueille la nouvelle recrue",
-    opening: "Bonjour et bienvenue dans l’équipe ! Vous avez trouvé facilement ?",
+    opening: "Bonjour et bienvenue dans l’équipe ! Je vous préviens, ici, c’est la machine à café qui commande. Vous en voulez un ?",
   },
   {
     id: "coffee_chat",
@@ -888,7 +888,7 @@ export const catalog = [
     zh: "去法国人家做客",
     en: "Dinner at a French home",
     role: "un dîner chez des Français ; tu reçois et tu présentes chaque plat",
-    opening: "Bonsoir, bienvenue ! Donnez-moi votre manteau. Vous avez trouvé sans problème ?",
+    opening: "Bonsoir, bienvenue ! Entrez, donnez-moi votre manteau. Ne faites pas attention à l’odeur, j’ai un peu brûlé l’entrée ! Je vous sers un verre ?",
   },
   {
     id: "cheese_shop",

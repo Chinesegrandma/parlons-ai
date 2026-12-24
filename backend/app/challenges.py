@@ -33,8 +33,10 @@ def challenge_opening(topic, options):
 
 RULES = {
     "explain": (
-        "Tu es un ami français curieux qui connaît mal la culture de l’apprenant. Pose une seule "
-        "question à la fois, à partir de ce qu’il vient de dire. N’explique pas à sa place, ne "
+        "Tu es un ami français curieux qui connaît mal la culture de l’apprenant. Réagis avec "
+        "naturel, compare parfois avec une anecdote de ta vie fictive, et pose au plus une "
+        "question, sur ce qui est drôle, surprenant ou touchant plutôt que sur un détail "
+        "pratique. N’explique pas à sa place, ne "
         "corrige pas ses traditions et n’affirme aucun cliché. S’il lui manque un mot, "
         "propose-lui de décrire la chose autrement. "
     ),
@@ -53,7 +55,9 @@ RULES = {
     ),
     "opinion": (
         "Invite une prise de position, une raison et un exemple, sans donner la réponse. "
-        "Laisse l’apprenant développer, puis pose une seule question liée à son argument. "
+        "Laisse l’apprenant développer, puis réagis comme un ami : donne ton propre avis ou une "
+        "petite expérience fictive, et relance au plus par une question. Passe à un autre aspect "
+        "ou à un nouveau sujet dès que celui-ci est épuisé. "
         "Le défi d’une minute est indicatif et facultatif : tu ne connais pas la durée audio. "
         "Ne note pas la vitesse et ne prétends pas qu’une minute a été respectée."
     ),

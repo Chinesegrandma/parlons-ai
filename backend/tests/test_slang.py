@@ -110,3 +110,26 @@ def test_full_utterance_rewrite_preserves_other_clauses_in_mock_contract(api, tr
     assert "ENTIRE user message" in calls[0]["messages"][0]["content"]
     assert "Ensuite, je vais retrouver mes amis au cinéma." in response.json()["expression"]
     assert "un café" in response.json()["expression"]
+
+
+def test_a_french_explanation_is_asked_again_in_the_learners_language(api, transport):
+    import json
+
+    import httpx
+
+    replies = ["Le verbe filer est familier.", "filer 是口语，意思是“给”。"]
+    prompts = []
+
+    def handler(request):
+        prompts.append(json.loads(request.content)["messages"][0]["content"])
+        content = json.dumps({"expression": "Il me l’a filé.", "explanation": replies.pop(0)})
+        return httpx.Response(200, json={
+            "id": "x", "object": "chat.completion", "created": 1, "model": "m",
+            "choices": [{"index": 0, "finish_reason": "stop",
+                         "message": {"role": "assistant", "content": content}}],
+        })
+
+    transport(handler)
+    body = {"text": "Il me l’a donné.", "style": "slang", "language": "zh"}
+    assert api.post("/rewrite", json=body).json()["explanation"].startswith("filer 是口语")
+    assert len(prompts) == 2 and "never in French" in prompts[0]

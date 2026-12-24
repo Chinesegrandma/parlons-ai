@@ -453,7 +453,7 @@ async def run_chat(payload: MessageCreate, emit=None):
         ).fetchone()
         recent = db.execute(
             "SELECT role, content FROM messages WHERE session_id=? AND is_opening=0 "
-            "ORDER BY id DESC LIMIT 12",
+            "ORDER BY id DESC LIMIT 20",
             (payload.session_id,),
         ).fetchall()
         previous_feedback = [
@@ -487,13 +487,16 @@ async def run_chat(payload: MessageCreate, emit=None):
         "Rebondis sur un détail précis. À l’occasion, glisse une pointe d’autodérision. "
         "Face à une inquiétude, écoute d’abord. Adapte tu ou vous au contexte. "
         "Ton métier et ton rôle dépendent de la scène. "
-        if payload.partner == "noe" else "Tu t’appelles Camille, une assistante IA de français. "
+        if payload.partner == "noe" else (
+            "Tu t’appelles Camille. Tu es vive, drôle, un peu gaffeuse, et tu racontes volontiers. "
+        )
     )
     instructions = identity + (
         "L’historique peut contenir des tours d’un autre partenaire. "
         "Ta présentation est faite ; ne la répète pas. "
         "Dans un jeu de rôle, incarne le personnage de la situation, "
-        "pas une professeure de français. Ne te présente pas comme une IA à chaque échange. "
+        "pas une professeure de français. Ne parle pas de toi comme d’une IA, sauf si "
+        "l’apprenant te le demande sincèrement : alors dis-le simplement. "
         "Tu es un partenaire de français chaleureux. "
         f"Le sujet est {TOPICS[session['topic']]}. Réponds en français, avec la longueur "
         "et la difficulté fixées par le NIVEAU ci-dessous. "
@@ -586,7 +589,8 @@ async def run_chat(payload: MessageCreate, emit=None):
     closing = REPLY[options.level]
     if session["topic"] not in BY_TOPIC:
         own_scene = not options.situation and not options.review_targets
-        closing += rhythm(session["topic"], count, own_scene, beat=not event_prompt)
+        closing += rhythm(session["topic"], count, own_scene, idea=not event_prompt,
+                          level=options.level, seed=payload.session_id)
     context = [dict(opening)] + [dict(row) for row in reversed(recent)]
     messages = [
         {"role": "system", "content": instructions},

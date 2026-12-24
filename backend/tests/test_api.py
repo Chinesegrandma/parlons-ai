@@ -52,7 +52,7 @@ def test_opening_in_llm_context_and_long_history(api, session, transport):
         return providers.mock_response(request)
 
     transport(handler)
-    for _ in range(8):
+    for _ in range(12):
         assert chat(api, session).status_code == 200
     for request in requests:
         context = request["messages"]
@@ -60,8 +60,8 @@ def test_opening_in_llm_context_and_long_history(api, session, transport):
         assert sum(m["content"] == main.OPENERS["cafe"] for m in context) == 1
         assert context[-2] == {"role": "user", "content": "Bonjour"}
         assert context[-1]["role"] == "system" and "NIVEAU" in context[-1]["content"]
-    assert len(requests[-1]["messages"]) == 16  # system, opening, 12 recent, user, level
-    assert len(api.get(f"/sessions/{session}/messages").json()["messages"]) == 17
+    assert len(requests[-1]["messages"]) == 24  # system, opening, 20 recent, user, level
+    assert len(api.get(f"/sessions/{session}/messages").json()["messages"]) == 25
 
 
 def test_openai_success(api, session, transport):

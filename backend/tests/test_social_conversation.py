@@ -6,7 +6,7 @@ import pytest
 
 from app import providers
 from app.main import CATALOG
-from app.rhythm import BEATS, ERRAND, GENERIC_SOCIAL, SOCIAL
+from app.rhythm import BEATS, SERIOUS, SERIOUS_SCENES, SERVICE, SOCIAL, STORIES, TOUCHES
 from app.social import SOCIAL_CONVERSATION
 
 
@@ -98,26 +98,40 @@ def closing_messages(api, transport, topic, turns, **body):
     return [call["messages"][-1]["content"] for call in calls]
 
 
-def test_a_host_brings_something_new_each_turn_instead_of_questioning(api, transport):
+def test_a_host_shares_then_picks_up_the_learners_story(api, transport):
     beats = BEATS["dinner_guest"]
-    closings = closing_messages(api, transport, "dinner_guest", len(beats) + 1)
-    assert len(closings) == len(beats) + 1
-    for text, beat in zip(closings, beats, strict=False):
-        assert SOCIAL.strip() in text and beat in text
-    assert "Idée pour cette réplique" not in closings[-1]
+    closings = closing_messages(api, transport, "dinner_guest", 5)
+    assert all(SOCIAL.strip() in text for text in closings)
+    assert [beat for beat in beats if beat in closings[0]] == [beats[0]]
+    assert "si l’apprenant vient de raconter" in closings[1]
+    assert beats[1] in closings[2] and beats[2] in closings[4]
+
+
+def test_a_finished_scene_and_free_chat_still_have_something_to_talk_about(api, transport):
+    for topic, turns in (("apero", 2 * len(BEATS["apero"]) + 1), ("daily", 1)):
+        last = closing_messages(api, transport, topic, turns)[-1]
+        assert any(story in last for story in STORIES)
 
 
 @pytest.mark.parametrize(
-    "topic,options",
-    [("bank_card", {}), ("dinner_guest", {"situation": "Je rends un colis à la poste."})],
+    "topic,options,rule",
+    [
+        ("bank_card", {}, SERVICE),
+        ("dinner_guest", {"situation": "Je rends un colis à la poste."}, SERVICE),
+        ("emergency_call", {}, SERIOUS),
+    ],
 )
-def test_errands_move_on_without_social_ideas(api, transport, topic, options):
-    [text] = closing_messages(api, transport, topic, 1, options=options)
-    assert ERRAND.strip() in text and "Idée pour cette réplique" not in text
+def test_errands_come_first_and_emergencies_stay_serious(api, transport, topic, options, rule):
+    first, second = closing_messages(api, transport, topic, 2, options=options)
+    assert rule.strip() in first and rule.strip() in second
+    assert ("Touche personnelle" in second) == (topic == "bank_card")
+    assert "humour" not in SERIOUS
 
 
-def test_challenges_keep_their_own_rules_and_scene_ids_exist(api, transport):
+def test_every_scene_has_its_own_rhythm_and_challenges_keep_their_rules(api, transport):
     [text] = closing_messages(api, transport, "challenge_debate", 1)
     assert "RYTHME" not in text
-    known = {scene["id"] for scene in CATALOG}
-    assert set(BEATS) | GENERIC_SOCIAL <= known
+    scenes = {scene["id"] for scene in CATALOG if scene["category"] != "challenge"}
+    groups = [set(BEATS), set(TOUCHES), SERIOUS_SCENES, {"daily"}]
+    assert set.union(*groups) == scenes
+    assert sum(map(len, groups)) == len(scenes)
