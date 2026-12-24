@@ -1,9 +1,11 @@
 import type { Language, Topic } from "./types";
+import { morePrep } from "./prep-more";
+import { sceneWords } from "./scene-words";
 
 /** [French, Chinese, English] */
 export type Line = readonly [fr: string, zh: string, en: string];
 /** [Chinese, English] */
-type Label = readonly [zh: string, en: string];
+export type Label = readonly [zh: string, en: string];
 export type Prep = {
   /** Who the learner is talking to. */
   partner: Label;
@@ -62,6 +64,7 @@ export type PrepTopic = Exclude<Topic, `challenge_${string}`>;
 export const hasPrep = (topic: Topic): topic is PrepTopic => topic in prep;
 
 export const prep: Record<PrepTopic, Prep> = {
+  ...morePrep,
   daily: {
     partner: ["Camille，你的法语伙伴", "Camille, your French partner"],
     goals: [
@@ -2225,6 +2228,8 @@ export type Sheet = {
   goals: string[];
   phrases: { fr: string; meaning: string }[];
   questions: { fr: string; meaning: string }[];
+  /** Key words; absent from sheets saved before they existed and from generated ones. */
+  words?: { fr: string; meaning: string }[];
   bring: string[];
   tip: string;
   sources: readonly { label: string; url: string }[];
@@ -2248,6 +2253,7 @@ export function sceneSheet(
     goals: scene.goals.map((goal) => label(goal, language)),
     phrases: lines(scene.phrases),
     questions: lines(scene.questions),
+    words: lines(sceneWords[topic].words),
     bring: (scene.bring || []).map((item) => label(item, language)),
     tip: scene.tip ? label(scene.tip, language) : "",
     sources: scene.sources || [],

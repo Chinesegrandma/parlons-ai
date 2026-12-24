@@ -544,7 +544,10 @@ async def run_chat(payload: MessageCreate, emit=None):
     if session["topic"] in BY_TOPIC:
         instructions += challenge_prompt(session["topic"], options)
     if (
-        any(scene["id"] == session["topic"] and scene["category"] == "social" for scene in CATALOG)
+        (
+            session["topic"] in roleplay.TU_SCENES
+            or any(s["id"] == session["topic"] and s["category"] == "social" for s in CATALOG)
+        )
         and not options.situation
         and not options.review_targets
     ):

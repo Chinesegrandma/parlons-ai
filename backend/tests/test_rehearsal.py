@@ -130,3 +130,23 @@ def test_cloud_mode_rejects_anonymous_preparation(api, monkeypatch):
     monkeypatch.setattr(cloud_auth, "enabled", lambda: True)
     for path in ("/prepare", "/debrief"):
         assert api.post(path, json={}).status_code == 401
+
+
+def test_every_scene_is_complete_and_registers_drive_tu():
+    for scene in main.CATALOG:
+        assert scene["register"] in {"tu", "vous"}
+        assert scene["role"] and scene["opening"] and scene["zh"] and scene["en"]
+    assert {"apero", "strike_talk", "lunch"} <= roleplay.TU_SCENES
+    assert not {"daily", "challenge_react", "caf"} & roleplay.TU_SCENES
+
+
+def test_new_challenges_open_with_their_prompt_and_state_the_goal():
+    from app.challenges import BY_TOPIC, challenge_opening, challenge_prompt
+    from app.learning import PracticeOptions
+
+    for kind in ("explain", "react", "persuade"):
+        topic = f"challenge_{kind}"
+        for seed, item in enumerate(BY_TOPIC[topic][1]["seeds"]):
+            options = PracticeOptions(challenge={"seed": seed})
+            assert item["fr"] in challenge_opening(topic, options)
+            assert item["en"] in challenge_prompt(topic, options)

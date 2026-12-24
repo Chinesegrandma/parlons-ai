@@ -6,63 +6,93 @@ import {
   Coffee,
   GraduationCap,
   MessagesSquare,
-  BriefcaseBusiness,
+  HeartPulse,
+  House,
+  PartyPopper,
+  Search,
+  TrainFront,
   Sparkles,
   X,
 } from "lucide-react";
 import { ChallengeSetup } from "./ChallengeSetup";
 import { challengeFor } from "../lib/challenges";
 import { catalog } from "../lib/catalog";
-import { practiceGroups, groupContent, sceneTitle } from "../lib/practice-navigation";
+import { hasPrep, label, prep } from "../lib/prep";
+import { practiceGroups, sceneTitle, seasonalScenes } from "../lib/practice-navigation";
+import { searchScenes } from "../lib/scene-search";
 import { dailyLesson, localDay, practiceStreak, type Notebook, type Memory } from "../lib/learning";
 import type { Language, Topic, PracticeOptions } from "../lib/types";
 const sections = [
   {
-    id: "admin",
-    zh: "办事",
-    en: "Life admin",
-    subZh: "银行、医疗、住房与行政手续",
-    subEn: "Banking, appointments, housing & services",
-    icon: Building2,
-  },
-  {
     id: "daily",
     zh: "日常",
     en: "Everyday life",
-    subZh: "餐饮、购物、出行与个人服务",
-    subEn: "Dining, shopping, transport & directions",
+    subZh: "吃喝、购物、理发、健身",
+    subEn: "Food, shopping and local services",
     icon: Coffee,
+  },
+  {
+    id: "travel",
+    zh: "出行",
+    en: "Getting around",
+    subZh: "买票、问路、晚点、住酒店",
+    subEn: "Tickets, directions, delays and hotels",
+    icon: TrainFront,
+  },
+  {
+    id: "housing",
+    zh: "住房",
+    en: "Housing",
+    subZh: "找房、验房、报修、退押金",
+    subEn: "Renting, repairs and deposits",
+    icon: House,
+  },
+  {
+    id: "admin",
+    zh: "办事",
+    en: "Life admin",
+    subZh: "居留、房补、银行、手机、包裹",
+    subEn: "Permits, benefits, banking, phone and post",
+    icon: Building2,
+  },
+  {
+    id: "health",
+    zh: "健康与紧急",
+    en: "Health & emergencies",
+    subZh: "看病、药房、急诊、报警",
+    subEn: "Doctors, pharmacy and emergencies",
+    icon: HeartPulse,
   },
   {
     id: "social",
     zh: "社交",
     en: "Social life",
-    subZh: "认识朋友、相处与邀约",
-    subEn: "Introductions, conversations & invitations",
+    subZh: "认识人、相处、邀请、约会",
+    subEn: "Meeting people, friendship and dates",
     icon: MessagesSquare,
   },
   {
     id: "study",
     zh: "学业与工作",
     en: "Study & work",
-    subZh: "学校、职场沟通",
-    subEn: "University conversations & project updates",
+    subZh: "选课、报告、面试、职场",
+    subEn: "Courses, interviews and the office",
     icon: GraduationCap,
   },
   {
-    id: "interview",
-    zh: "面试",
-    en: "Interviews",
-    subZh: "自我介绍、工作经历与求职动机",
-    subEn: "Introduce yourself, your experience and motivation",
-    icon: BriefcaseBusiness,
+    id: "france",
+    zh: "法国特色",
+    en: "Only in France",
+    subZh: "罢工、游行、apéro、节日",
+    subEn: "Strikes, demonstrations, apéro and traditions",
+    icon: PartyPopper,
   },
   {
     id: "challenge",
     zh: "表达挑战",
     en: "Expression challenges",
-    subZh: "观点、猜词、故事与辩论，换一种方式开口",
-    subEn: "Opinions, guessing, stories and debate",
+    subZh: "七种玩法，换一种方式开口",
+    subEn: "Seven playful ways to speak up",
     icon: Sparkles,
   },
 ];
@@ -107,6 +137,7 @@ export function PracticeHome({
 }) {
   const [selected, setSelected] = useState<Topic | null>(null);
   const [custom, setCustom] = useState("");
+  const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const tabsRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -134,6 +165,8 @@ export function PracticeHome({
       strip.scrollLeft = Math.max(0, active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2);
     }
   }, [category, selected, language]);
+  const hits = query.trim() ? searchScenes(query, language) : [];
+  const partnerOf = (topic: Topic) => (hasPrep(topic) ? label(prep[topic].partner, language) : "");
   const challenges = catalog.filter(scene => scene.category === "challenge");
   if (selected)
     return (
@@ -166,6 +199,49 @@ export function PracticeHome({
               )}
             </p>
           </div>
+          <section className="scene-search" role="search">
+            <label>
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                maxLength={200}
+                aria-label={t("搜索场景", "Search situations")}
+                placeholder={t("要去办什么？试试“退押金”“罢工”", "What’s coming up? Try “deposit”, “strike”")}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            {query.trim() && (
+              <div className="scene-menu-card search-results" aria-live="polite">
+                {hits.map((hit) => (
+                  <button
+                    type="button"
+                    className="scene-menu-item"
+                    key={`${hit.topic}-${hit.seed ?? ""}`}
+                    disabled={disabled}
+                    onClick={() =>
+                      hit.seed === undefined
+                        ? onScene(hit.topic)
+                        : onStart(hit.topic, { level, challenge: { seed: hit.seed, side: "for", timer_seconds: 0 } })
+                    }
+                  >
+                    <span>{hit.title}<small>{hit.place}</small></span>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </button>
+                ))}
+                {onCustom && (
+                  <button type="button" className="scene-menu-item" disabled={disabled} onClick={() => onCustom(query.trim())}>
+                    <span>
+                      {t("都不是？用这句话帮我准备", "None of these? Prepare my own")}
+                      <small>{query.trim()}</small>
+                    </span>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </button>
+                )}
+                {!hits.length && !onCustom && <p role="status">{t("没有找到，换个词试试。", "Nothing found. Try another word.")}</p>}
+              </div>
+            )}
+          </section>
           {askLevel && onLevel && (
             <section className="home-card" aria-label={t("你的法语水平", "Your French level")}>
               <h2>{t("先告诉我你的法语大概怎么样", "First, how is your French?")}</h2>
@@ -230,7 +306,7 @@ export function PracticeHome({
             <h2>{current?.[language]}</h2>
           </div>
           <nav ref={tabsRef} className="scene-category-tabs" aria-label={t("练习分类", "Practice categories")}>
-            {sections.filter(section => section.id !== "interview").map(section => (
+            {sections.map(section => (
               <button type="button" key={section.id} aria-pressed={category === section.id}
                 disabled={disabled} onClick={() => setCategory(section.id)}>
                 {section[language]}
@@ -238,33 +314,24 @@ export function PracticeHome({
             ))}
           </nav>
           <div className="scene-menu">
-            {subgroups.map(group => {
-              const { scenes, variants } = groupContent(group);
-              return (
-                <section key={group.id} className="scene-menu-group" aria-labelledby={"group-" + group.id}>
-                  <h3 id={"group-" + group.id}>{group[language]}</h3>
-                  <div className="scene-menu-card">
-                    {scenes.map(scene => (
-                      <button type="button" className="scene-menu-item" key={scene.id}
-                        aria-label={sceneTitle(scene.id, language) + " " + t("看准备", "Prepare")}
-                        disabled={disabled} onClick={() => onScene(scene.id)}>
-                        <span>{sceneTitle(scene.id, language)}</span><ArrowUpRight size={17} aria-hidden="true"/>
-                      </button>
-                    ))}
-                    {variants.map(v => (
-                      <button type="button" className="scene-menu-item" key={v.zh} disabled={disabled}
-                        onClick={() => onStart(v.topic, {scene:v[language], situation:v.situation, opening:v.opening, goals:language==="zh"?v.goals:[]})}>
-                        <span>{v[language]}</span><ArrowUpRight size={17} aria-hidden="true"/>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
+            {subgroups.map(group => (
+              <section key={group.id} className="scene-menu-group" aria-labelledby={"group-" + group.id}>
+                <h3 id={"group-" + group.id}>{group[language]}</h3>
+                <div className="scene-menu-card">
+                  {group.scenes.map(scene => (
+                    <button type="button" className="scene-menu-item" key={scene.id}
+                      aria-label={sceneTitle(scene.id, language) + " " + t("看准备", "Prepare")}
+                      disabled={disabled} onClick={() => onScene(scene.id)}>
+                      <span>{sceneTitle(scene.id, language)}<small>{partnerOf(scene.id)}</small></span><ArrowUpRight size={17} aria-hidden="true"/>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
             {category === "challenge" && <div className="scene-menu-card">
               {challenges.map(scene => (
                 <button type="button" key={scene.id} className="scene-menu-item" disabled={disabled} onClick={() => setSelected(scene.id)}>
-                  <span>{scene[language]}<small>{language === "en" ? challengeFor(scene.id)?.descriptionEn : challengeFor(scene.id)?.descriptionZh}</small></span>
+                  <span>{scene[language]}<small>{language === "en" ? challengeFor(scene.id)?.descriptionEn : challengeFor(scene.id)?.descriptionZh}{" · "}{challengeFor(scene.id)?.seeds.length}{t(" 题", " prompts")}</small></span>
                   <ArrowUpRight size={17} aria-hidden="true"/>
                 </button>
               ))}
@@ -273,6 +340,15 @@ export function PracticeHome({
 
         </>
       ) : (
+        <>
+        <section className="season-row" aria-label={t("这个月在法国", "This month in France")}>
+          <span>{t("这个月在法国", "This month in France")}</span>
+          {seasonalScenes().map((topic) => (
+            <button type="button" key={topic} disabled={disabled} onClick={() => onScene(topic)}>
+              {sceneTitle(topic, language)}
+            </button>
+          ))}
+        </section>
         <div className="category-grid">
           {sections.map(({ icon: Icon, ...section }) => (
             <button
@@ -280,7 +356,7 @@ export function PracticeHome({
               className={`category-card category-${section.id}`}
               key={section.id}
               disabled={disabled}
-              onClick={() => section.id === "interview" ? onScene("interview") : setCategory(section.id)}
+              onClick={() => setCategory(section.id)}
             >
               <div>
                 <span className="category-icon">
@@ -296,6 +372,7 @@ export function PracticeHome({
             </button>
           ))}
         </div>
+        </>
       )}
       {onCustom && !category && (
         <details className="custom-practice">

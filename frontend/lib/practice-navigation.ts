@@ -1,227 +1,62 @@
 import type { Topic } from "./types";
 import { catalog } from "./catalog";
-import { sceneVariants } from "./scene-variants";
 
-type Group = {category:string; id:string; zh:string; en:string; topics:Topic[]; variants:string[]};
-export const practiceGroups: Group[] = [
-  {
-    "category": "admin",
-    "id": "bank",
-    "zh": "银行",
-    "en": "Banking",
-    "topics": [
-      "bank_card",
-      "bank_transfer"
-    ],
-    "variants": []
-  },
-  {
-    "category": "admin",
-    "id": "health",
-    "zh": "医疗健康",
-    "en": "Healthcare",
-    "topics": [
-      "doctor",
-      "symptoms",
-      "pharmacy"
-    ],
-    "variants": []
-  },
-  {
-    "category": "admin",
-    "id": "housing",
-    "zh": "住房",
-    "en": "Housing",
-    "topics": [
-      "renting",
-      "edl",
-      "repair",
-      "deposit"
-    ],
-    "variants": [
-      "联系房东"
-    ]
-  },
-  {
-    "category": "admin",
-    "id": "paperwork",
-    "zh": "行政手续",
-    "en": "Public administration",
-    "topics": [
-      "caf",
-      "residence",
-      "ameli"
-    ],
-    "variants": []
-  },
-  {
-    "category": "admin",
-    "id": "insurance",
-    "zh": "保险",
-    "en": "Insurance",
-    "topics": [],
-    "variants": [
-      "购买保险"
-    ]
-  },
-  {
-    "category": "admin",
-    "id": "services",
-    "zh": "邮寄与客服",
-    "en": "Postal & customer services",
-    "topics": [
-      "post",
-      "parcel",
-      "customer_service"
-    ],
-    "variants": []
-  },
-  {
-    "category": "admin",
-    "id": "emergency",
-    "zh": "紧急情况",
-    "en": "Emergencies",
-    "topics": [
-      "report_theft",
-      "emergency_call"
-    ],
-    "variants": []
-  },
-  {
-    "category": "daily",
-    "id": "clarify",
-    "zh": "听不懂的时候",
-    "en": "When you don’t understand",
-    "topics": [
-      "clarify"
-    ],
-    "variants": []
-  },
-  {
-    "category": "daily",
-    "id": "food",
-    "zh": "餐饮",
-    "en": "Food & drink",
-    "topics": [
-      "restaurant",
-      "cafe",
-      "bakery"
-    ],
-    "variants": [
-      "外卖送错"
-    ]
-  },
-  {
-    "category": "daily",
-    "id": "shopping",
-    "zh": "购物",
-    "en": "Shopping",
-    "topics": [
-      "shopping",
-      "return_item"
-    ],
-    "variants": []
-  },
-  {
-    "category": "daily",
-    "id": "transport",
-    "zh": "出行",
-    "en": "Transport & directions",
-    "topics": [
-      "transport",
-      "travel",
-      "train_refund",
-      "hotel"
-    ],
-    "variants": []
-  },
-  {
-    "category": "daily",
-    "id": "phone",
-    "zh": "手机套餐",
-    "en": "Phone plans",
-    "topics": [
-      "phone_plan",
-      "phone_cancel"
-    ],
-    "variants": []
-  },
-  {
-    "category": "daily",
-    "id": "personal",
-    "zh": "个人服务",
-    "en": "Personal services",
-    "topics": [],
-    "variants": [
-      "理发"
-    ]
-  },
-  {
-    "category": "social",
-    "id": "meeting",
-    "zh": "认识新朋友",
-    "en": "Meeting people",
-    "topics": [
-      "self_intro"
-    ],
-    "variants": [
-      "参加聚会",
-      "见朋友的父母"
-    ]
-  },
-  {
-    "category": "social",
-    "id": "friends",
-    "zh": "朋友相处",
-    "en": "Friendships",
-    "topics": [
-      "friends",
-      "lunch"
-    ],
-    "variants": [
-      "表达不满"
-    ]
-  },
-  {
-    "category": "social",
-    "id": "plans",
-    "zh": "邀请与约定",
-    "en": "Invitations & plans",
-    "topics": [
-      "invite",
-      "decline"
-    ],
-    "variants": []
-  },
-  {
-    "category": "study",
-    "id": "school",
-    "zh": "学校",
-    "en": "School",
-    "topics": [
-      "course",
-      "teacher"
-    ],
-    "variants": []
-  },
-  {
-    "category": "study",
-    "id": "work",
-    "zh": "工作",
-    "en": "Work",
-    "topics": [
-      "report",
-      "first_day",
-      "disagree"
-    ],
-    "variants": [
-      "同事闲聊",
-      "工作电话",
-      "薪资沟通"
-    ]
-  }
+/** Labels only: which scenes belong to a group, and their order, come from the catalog. */
+const labels = [
+  ["daily", "clarify", "先学会求助", "Asking for help"],
+  ["daily", "food", "吃喝", "Food & drink"],
+  ["daily", "shopping", "购物", "Shopping"],
+  ["daily", "services", "生活服务", "Local services"],
+  ["travel", "city", "市内出行", "Around town"],
+  ["travel", "trips", "长途与住宿", "Trips & stays"],
+  ["housing", "find", "找房", "Finding a place"],
+  ["housing", "moving", "入住与退租", "Moving in & out"],
+  ["housing", "living", "住着遇到问题", "Problems at home"],
+  ["admin", "paperwork", "居留、补助与税", "Permits, benefits & tax"],
+  ["admin", "money", "银行与保险", "Banking & insurance"],
+  ["admin", "phone", "手机与网络", "Phone & internet"],
+  ["admin", "post", "邮寄与客服", "Post & customer support"],
+  ["health", "care", "看病与药房", "Care & pharmacy"],
+  ["health", "urgent", "紧急情况", "Emergencies"],
+  ["social", "meeting", "认识人", "Meeting people"],
+  ["social", "friends", "朋友相处", "Friendships"],
+  ["social", "plans", "邀请与约会", "Invitations & dates"],
+  ["study", "school", "学校", "School"],
+  ["study", "job", "求职与面试", "Finding work"],
+  ["study", "work", "职场", "At work"],
+  ["france", "strike", "罢工与游行", "Strikes & demonstrations"],
+  ["france", "table", "法式餐桌", "At the French table"],
+  ["france", "codes", "相处的潜规则", "Unwritten rules"],
+  ["france", "season", "节日与季节", "Through the year"],
+] as const;
+
+export const practiceGroups = labels.map(([category, id, zh, en]) => ({
+  category,
+  id,
+  zh,
+  en,
+  scenes: catalog.filter(
+    (scene) => scene.category === category && scene.group === id,
+  ),
+}));
+export const groupOf = (topic: Topic) =>
+  practiceGroups.find((group) => group.scenes.some((s) => s.id === topic));
+export const sceneTitle = (topic: Topic, language: "zh" | "en") =>
+  catalog.find((s) => s.id === topic)?.[language] || topic;
+
+const byMonth: readonly (readonly Topic[])[] = [
+  ["galette", "sales"],
+  ["ask_leave", "cheese_shop"],
+  ["internship", "strike_talk"],
+  ["tax", "demo_street"],
+  ["tax", "flea_market"],
+  ["music_day", "sales"],
+  ["bastille_day", "sales"],
+  ["renting", "luggage_lost"],
+  ["association", "school_office"],
+  ["strike_transport", "neighbour_hello"],
+  ["tu_vous", "strike_talk"],
+  ["christmas_market", "dinner_guest"],
 ];
-export const sceneTitle = (topic:Topic, language:"zh"|"en") => catalog.find(s=>s.id===topic)?.[language] || topic;
-export function groupContent(group:Group) {
-  return {scenes: group.topics.map(id=>catalog.find(s=>s.id===id)!).filter(Boolean), variants:group.variants.map(name=>sceneVariants.find(v=>v.zh===name)!).filter(Boolean)};
-}
+/** What people in France are likely to be dealing with this month. */
+export const seasonalScenes = (today = new Date()) => byMonth[today.getMonth()];

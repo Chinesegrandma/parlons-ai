@@ -195,7 +195,7 @@ def test_custom_guessing_target_and_expanded_library_never_leak_to_model(api, tr
     "topic, config",
     [
         ("challenge_describe", {"seed": 1000}),
-        ("challenge_story", {"seed": 3}),
+        ("challenge_story", {"seed": 1000}),
         ("challenge_debate", {"custom_target": "secret"}),
         ("challenge_describe", {"custom_target": " "}),
     ],

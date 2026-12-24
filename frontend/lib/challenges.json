@@ -1,4 +1,266 @@
 {
+  "react": {
+    "id": "challenge_react",
+    "zh": "临场反应",
+    "en": "What would you say?",
+    "descriptionZh": "插队、尴尬、被冒犯：马上开口，说得得体。",
+    "descriptionEn": "Queue-jumpers, awkward moments, rude remarks: respond on the spot.",
+    "howZh": "搭档会演对方。先直接用法语回应，不用旁白；对方会接着反应，直到事情解决。",
+    "howEn": "Your partner plays the other person. Reply directly in French, without narrating, until the situation is settled.",
+    "seeds": [
+      {
+        "zh": "有人插队",
+        "en": "Someone jumps the queue",
+        "fr": "Tu fais la queue à la boulangerie. Quelqu’un passe devant toi et dit : « Je suis pressé. »",
+        "category": "public"
+      },
+      {
+        "zh": "地铁上有人占座",
+        "en": "A bag on the seat",
+        "fr": "Dans le métro bondé, un sac occupe la dernière place. Son propriétaire regarde son téléphone.",
+        "category": "public"
+      },
+      {
+        "zh": "踩了别人的脚",
+        "en": "You step on a foot",
+        "fr": "Dans le bus, tu marches sur le pied d’une dame. Elle dit : « Aïe ! Faites attention ! »",
+        "category": "public"
+      },
+      {
+        "zh": "被要求签名捐款",
+        "en": "Pushy petition",
+        "fr": "Dans la rue, quelqu’un te bloque le passage : « Une petite signature pour les enfants ? »",
+        "category": "public"
+      },
+      {
+        "zh": "服务员忘了你",
+        "en": "The waiter forgot you",
+        "fr": "Tu attends ton plat depuis quarante minutes. Le serveur passe et dit : « Tout va bien ? »",
+        "category": "public"
+      },
+      {
+        "zh": "找错钱",
+        "en": "Wrong change",
+        "fr": "Tu as payé avec un billet de vingt euros. Le vendeur te rend la monnaie sur dix.",
+        "category": "public"
+      },
+      {
+        "zh": "陌生人搭讪",
+        "en": "Unwanted attention",
+        "fr": "Une personne insiste pour avoir ton numéro : « Allez, juste un café ! »",
+        "category": "public"
+      },
+      {
+        "zh": "听到冒犯的话",
+        "en": "An offensive remark",
+        "fr": "Quelqu’un te lance dans la rue : « Ni hao ! » en riant avec ses amis.",
+        "category": "public"
+      },
+      {
+        "zh": "忘了朋友生日",
+        "en": "You forgot a birthday",
+        "fr": "Ton ami te dit : « Tu sais quel jour c’était, hier ? »",
+        "category": "friends"
+      },
+      {
+        "zh": "不喜欢的礼物",
+        "en": "A gift you dislike",
+        "fr": "Ton amie t’offre un pull horrible : « Alors, tu l’aimes ? »",
+        "category": "friends"
+      },
+      {
+        "zh": "朋友借钱没还",
+        "en": "Money not paid back",
+        "fr": "Ton ami te doit cinquante euros. Il te dit : « On va au restaurant ce soir ? »",
+        "category": "friends"
+      },
+      {
+        "zh": "室友不洗碗",
+        "en": "Dirty dishes",
+        "fr": "L’évier est plein depuis trois jours. Ton coloc dit : « Je ferai ça demain. »",
+        "category": "friends"
+      },
+      {
+        "zh": "临时被放鸽子",
+        "en": "Cancelled last minute",
+        "fr": "Tu es déjà au cinéma. Ton amie appelle : « Finalement, je ne viens pas. »",
+        "category": "friends"
+      },
+      {
+        "zh": "被问很私人的问题",
+        "en": "A nosy question",
+        "fr": "À un dîner, quelqu’un te demande : « Et tu gagnes combien, toi ? »",
+        "category": "friends"
+      },
+      {
+        "zh": "开会迟到",
+        "en": "Late for a meeting",
+        "fr": "Tu arrives avec quinze minutes de retard. Tout le monde te regarde : « On t’attendait. »",
+        "category": "work"
+      },
+      {
+        "zh": "没听懂的笑话",
+        "en": "A joke you missed",
+        "fr": "Toute la table rit. Ton collègue te demande : « Tu ne trouves pas ça drôle ? »",
+        "category": "work"
+      },
+      {
+        "zh": "别人抢了功劳",
+        "en": "Someone takes credit",
+        "fr": "En réunion, ton collègue dit : « J’ai eu une super idée. » C’était la tienne.",
+        "category": "work"
+      },
+      {
+        "zh": "周五下午的急活",
+        "en": "Friday rush job",
+        "fr": "Vendredi, dix-sept heures cinquante. Ton chef te dit : « Tu peux me faire ça pour ce soir ? »",
+        "category": "work"
+      },
+      {
+        "zh": "老师突然点名",
+        "en": "Called on in class",
+        "fr": "Tu n’écoutais pas. Le professeur demande : « Et vous, qu’en pensez-vous ? »",
+        "category": "work"
+      },
+      {
+        "zh": "发错了消息",
+        "en": "Wrong recipient",
+        "fr": "Tu as envoyé à ton chef un message pour ton ami : « J’ai trop pas envie d’y aller. » Il te répond : « Pardon ? »",
+        "category": "work"
+      }
+    ]
+  },
+  "explain": {
+    "id": "challenge_explain",
+    "zh": "讲给法国人听",
+    "en": "Explain it to the French",
+    "descriptionZh": "用法语介绍你的家乡、节日、美食和习惯。",
+    "descriptionEn": "Describe your home, celebrations, food and habits in French.",
+    "howZh": "搭档对你的文化很好奇，但了解不多。用简单的话讲清楚，举例子，再回答追问。没有标准答案。",
+    "howEn": "Your partner is curious but knows little. Use simple words and examples, then answer follow-ups. There is no single right answer.",
+    "seeds": [
+      {
+        "zh": "饺子为什么重要",
+        "en": "Why dumplings matter",
+        "fr": "Tu m’expliques pourquoi les raviolis chinois sont importants pour les fêtes ?",
+        "category": "food"
+      },
+      {
+        "zh": "火锅怎么吃",
+        "en": "How hotpot works",
+        "fr": "C’est quoi, une fondue chinoise ? Comment est-ce qu’on fait ?",
+        "category": "food"
+      },
+      {
+        "zh": "你家乡的一道菜",
+        "en": "A dish from home",
+        "fr": "Quel plat de ta région est-ce que je devrais goûter, et comment est-ce qu’on le prépare ?",
+        "category": "food"
+      },
+      {
+        "zh": "喝茶的习惯",
+        "en": "Tea habits",
+        "fr": "Chez toi, on boit du thé à quel moment, et comment ?",
+        "category": "food"
+      },
+      {
+        "zh": "筷子的礼仪",
+        "en": "Chopstick manners",
+        "fr": "Qu’est-ce qu’il ne faut surtout pas faire avec des baguettes ?",
+        "category": "food"
+      },
+      {
+        "zh": "怎么过春节",
+        "en": "Lunar New Year",
+        "fr": "Comment se passe le Nouvel An lunaire dans ta famille ?",
+        "category": "fest"
+      },
+      {
+        "zh": "红包是什么",
+        "en": "Red envelopes",
+        "fr": "C’est quoi, ces enveloppes rouges ? On les donne à qui ?",
+        "category": "fest"
+      },
+      {
+        "zh": "中秋节的故事",
+        "en": "Mid-Autumn Festival",
+        "fr": "Tu connais l’histoire de la fête de la Lune ? Raconte-moi !",
+        "category": "fest"
+      },
+      {
+        "zh": "你最喜欢的节日",
+        "en": "Your favourite celebration",
+        "fr": "Quelle fête de ton pays est-ce que tu préfères, et pourquoi ?",
+        "category": "fest"
+      },
+      {
+        "zh": "婚礼是什么样的",
+        "en": "What weddings are like",
+        "fr": "Comment se passe un mariage dans ton pays ?",
+        "category": "fest"
+      },
+      {
+        "zh": "你长大的城市",
+        "en": "Your home town",
+        "fr": "Tu viens d’où ? Décris-moi ta ville comme si j’y allais demain.",
+        "category": "life"
+      },
+      {
+        "zh": "学校生活",
+        "en": "School life back home",
+        "fr": "Le lycée dans ton pays, c’est comment ? Une journée typique, par exemple.",
+        "category": "life"
+      },
+      {
+        "zh": "手机支付",
+        "en": "Paying by phone",
+        "fr": "On m’a dit que chez toi, on paie tout avec son téléphone. Comment ça marche ?",
+        "category": "life"
+      },
+      {
+        "zh": "家庭和长辈",
+        "en": "Family and elders",
+        "fr": "Dans ta culture, on s’occupe comment des grands-parents ?",
+        "category": "life"
+      },
+      {
+        "zh": "你的名字的意思",
+        "en": "What your name means",
+        "fr": "Ton prénom a une signification ? Qui l’a choisi ?",
+        "category": "life"
+      },
+      {
+        "zh": "十二生肖",
+        "en": "Zodiac animals",
+        "fr": "C’est quoi, le système des signes du zodiaque chinois ? Je suis de quel signe ?",
+        "category": "life"
+      },
+      {
+        "zh": "“面子”怎么解释",
+        "en": "Explaining “face”",
+        "fr": "On m’a parlé de « garder la face ». Tu peux m’expliquer avec un exemple ?",
+        "category": "ideas"
+      },
+      {
+        "zh": "一句谚语",
+        "en": "A proverb",
+        "fr": "Tu me traduis un proverbe de ta langue ? Il veut dire quoi ?",
+        "category": "ideas"
+      },
+      {
+        "zh": "别人对你国家的误解",
+        "en": "A cliché about your country",
+        "fr": "Quel cliché sur ton pays est-ce que tu voudrais corriger ?",
+        "category": "ideas"
+      },
+      {
+        "zh": "为什么来法国",
+        "en": "Why France",
+        "fr": "Pourquoi est-ce que tu as choisi la France plutôt qu’un autre pays ?",
+        "category": "ideas"
+      }
+    ]
+  },
   "opinion": {
     "id": "challenge_opinion",
     "zh": "一分钟观点",
@@ -11,17 +273,307 @@
       {
         "zh": "城市还是乡村？",
         "en": "City or countryside?",
-        "fr": "Tu préfères vivre en ville ou à la campagne ?"
+        "fr": "Tu préfères vivre en ville ou à la campagne ?",
+        "category": "daily"
       },
       {
         "zh": "早起还是晚睡？",
         "en": "Early bird or night owl?",
-        "fr": "Tu préfères te lever tôt ou te coucher tard ?"
+        "fr": "Tu préfères te lever tôt ou te coucher tard ?",
+        "category": "daily"
       },
       {
         "zh": "独自旅行还是结伴？",
         "en": "Travel alone or together?",
-        "fr": "Tu préfères voyager seul ou avec des amis ?"
+        "fr": "Tu préfères voyager seul ou avec des amis ?",
+        "category": "daily"
+      },
+      {
+        "zh": "做饭还是点外卖？",
+        "en": "Cook or order in?",
+        "fr": "Tu préfères cuisiner ou commander un repas ?",
+        "category": "daily"
+      },
+      {
+        "zh": "一个人住还是合租？",
+        "en": "Live alone or share?",
+        "fr": "Tu préfères vivre seul ou en colocation ?",
+        "category": "daily"
+      },
+      {
+        "zh": "看电影：影院还是在家？",
+        "en": "Cinema or home?",
+        "fr": "Tu préfères voir un film au cinéma ou chez toi ?",
+        "category": "daily"
+      },
+      {
+        "zh": "发消息还是打电话？",
+        "en": "Text or call?",
+        "fr": "Tu préfères envoyer un message ou appeler ?",
+        "category": "daily"
+      },
+      {
+        "zh": "攒钱还是享受当下？",
+        "en": "Save or enjoy now?",
+        "fr": "Tu préfères économiser ou profiter tout de suite ?",
+        "category": "daily"
+      },
+      {
+        "zh": "养猫还是养狗？",
+        "en": "Cats or dogs?",
+        "fr": "Tu préfères les chats ou les chiens ?",
+        "category": "daily"
+      },
+      {
+        "zh": "法国最让你惊讶的事？",
+        "en": "What surprised you in France?",
+        "fr": "Qu’est-ce qui t’a le plus surpris en France ?",
+        "category": "france"
+      },
+      {
+        "zh": "商店周日该关门吗？",
+        "en": "Shops closed on Sundays?",
+        "fr": "Est-ce que c’est bien que beaucoup de magasins ferment le dimanche ?",
+        "category": "france"
+      },
+      {
+        "zh": "法国人真的爱抱怨吗？",
+        "en": "Do the French really complain?",
+        "fr": "Est-ce que les Français se plaignent vraiment beaucoup ?",
+        "category": "france"
+      },
+      {
+        "zh": "两小时的午餐值得吗？",
+        "en": "Is a two-hour lunch worth it?",
+        "fr": "Est-ce qu’un déjeuner de deux heures, c’est du temps perdu ?",
+        "category": "france"
+      },
+      {
+        "zh": "巴黎还是外省？",
+        "en": "Paris or elsewhere?",
+        "fr": "Tu préférerais vivre à Paris ou dans une autre ville française ?",
+        "category": "france"
+      },
+      {
+        "zh": "贴面礼：喜欢还是尴尬？",
+        "en": "The bise: nice or awkward?",
+        "fr": "Faire la bise pour dire bonjour, tu trouves ça sympa ou gênant ?",
+        "category": "france"
+      },
+      {
+        "zh": "奶酪：最爱还是不敢试？",
+        "en": "Cheese: love it or fear it?",
+        "fr": "Quel fromage est-ce que tu aimes, ou que tu n’oses pas goûter ?",
+        "category": "france"
+      },
+      {
+        "zh": "罢工影响生活时你怎么看？",
+        "en": "When strikes affect you",
+        "fr": "Comment est-ce que tu réagis quand une grève perturbe ta journée ?",
+        "category": "france"
+      },
+      {
+        "zh": "出国留学最难的是什么？",
+        "en": "Hardest part of studying abroad",
+        "fr": "Qu’est-ce qui est le plus difficile quand on étudie à l’étranger ?",
+        "category": "study"
+      },
+      {
+        "zh": "大班课还是小组课？",
+        "en": "Lectures or small classes?",
+        "fr": "Tu préfères les grands cours ou les petits groupes ?",
+        "category": "study"
+      },
+      {
+        "zh": "学法语最好的方法？",
+        "en": "Best way to learn French?",
+        "fr": "Quelle est la meilleure façon d’apprendre le français ?",
+        "category": "study"
+      },
+      {
+        "zh": "高薪还是喜欢的工作？",
+        "en": "High pay or a job you love?",
+        "fr": "Tu choisirais un travail bien payé ou un travail que tu aimes ?",
+        "category": "study"
+      },
+      {
+        "zh": "毕业后留下还是回国？",
+        "en": "Stay or go home after graduating?",
+        "fr": "Après tes études, tu aimerais rester en France ou rentrer ?",
+        "category": "study"
+      },
+      {
+        "zh": "大公司还是小团队？",
+        "en": "Big company or small team?",
+        "fr": "Tu préférerais travailler dans une grande entreprise ou une petite équipe ?",
+        "category": "study"
+      },
+      {
+        "zh": "没有手机的一天？",
+        "en": "A day without your phone",
+        "fr": "Est-ce que tu pourrais passer une journée sans téléphone ?",
+        "category": "society"
+      },
+      {
+        "zh": "社交网络拉近了人吗？",
+        "en": "Do social networks bring us closer?",
+        "fr": "Est-ce que les réseaux sociaux rapprochent vraiment les gens ?",
+        "category": "society"
+      },
+      {
+        "zh": "AI 会改变你的专业吗？",
+        "en": "Will AI change your field?",
+        "fr": "Est-ce que l’intelligence artificielle va changer ton métier ou tes études ?",
+        "category": "society"
+      },
+      {
+        "zh": "该少坐飞机吗？",
+        "en": "Should we fly less?",
+        "fr": "Est-ce qu’on devrait prendre moins l’avion ?",
+        "category": "society"
+      },
+      {
+        "zh": "什么是成功的人生？",
+        "en": "What is a successful life?",
+        "fr": "C’est quoi, pour toi, une vie réussie ?",
+        "category": "society"
+      },
+      {
+        "zh": "礼貌在每个国家一样吗？",
+        "en": "Is politeness universal?",
+        "fr": "Est-ce que la politesse est la même dans tous les pays ?",
+        "category": "society"
+      },
+      {
+        "zh": "能拥有一种超能力？",
+        "en": "Pick a superpower",
+        "fr": "Si tu pouvais avoir un super-pouvoir, lequel est-ce que tu choisirais ?",
+        "category": "fun"
+      },
+      {
+        "zh": "只能吃一道菜一辈子？",
+        "en": "One dish for life",
+        "fr": "Si tu devais manger un seul plat toute ta vie, ce serait lequel ?",
+        "category": "fun"
+      },
+      {
+        "zh": "和谁共进晚餐？",
+        "en": "Dinner with anyone",
+        "fr": "Avec quelle personne célèbre est-ce que tu aimerais dîner ?",
+        "category": "fun"
+      },
+      {
+        "zh": "回到过去还是去未来？",
+        "en": "Past or future?",
+        "fr": "Tu préférerais voyager dans le passé ou dans le futur ?",
+        "category": "fun"
+      }
+    ]
+  },
+  "persuade": {
+    "id": "challenge_persuade",
+    "zh": "说服我",
+    "en": "Convince me",
+    "descriptionZh": "对方一开始不同意，用理由和让步说动 TA。",
+    "descriptionEn": "They start by saying no. Win them over with reasons and concessions.",
+    "howZh": "搭档会提出顾虑，理由有力时会慢慢松口。试着先理解，再提出好处或折中办法。",
+    "howEn": "Your partner raises doubts and gives way when your reasons are good. Show understanding, then offer a benefit or compromise.",
+    "seeds": [
+      {
+        "zh": "说服室友一起打扫",
+        "en": "Get a flatmate to clean",
+        "fr": "Je suis ton coloc. Le ménage ? Franchement, je trouve que c’est propre.",
+        "category": "daily"
+      },
+      {
+        "zh": "说服朋友别取消旅行",
+        "en": "Save the trip",
+        "fr": "Finalement, ce voyage, je ne suis plus sûr d’en avoir envie.",
+        "category": "daily"
+      },
+      {
+        "zh": "说服朋友试一道怪菜",
+        "en": "Try a strange dish",
+        "fr": "Tu veux que je mange ça ? Non merci, vraiment.",
+        "category": "daily"
+      },
+      {
+        "zh": "说服朋友早睡早起",
+        "en": "Become a morning person",
+        "fr": "Me lever à six heures ? Et puis quoi encore ?",
+        "category": "daily"
+      },
+      {
+        "zh": "说服邻居借你工具",
+        "en": "Borrow a drill",
+        "fr": "Ma perceuse ? Je ne la prête jamais, normalement.",
+        "category": "daily"
+      },
+      {
+        "zh": "让店主给个折扣",
+        "en": "Get a discount",
+        "fr": "Ah non, les prix sont fixes, je ne peux rien faire.",
+        "category": "france"
+      },
+      {
+        "zh": "让房东接受你的申请",
+        "en": "Win over a landlord",
+        "fr": "J’ai déjà dix dossiers. Pourquoi je choisirais le vôtre ?",
+        "category": "france"
+      },
+      {
+        "zh": "让法国朋友试试你家乡菜",
+        "en": "Share your cuisine",
+        "fr": "La cuisine de chez toi, c’est pas un peu trop épicé ?",
+        "category": "france"
+      },
+      {
+        "zh": "罢工天说服老板让你在家工作",
+        "en": "Work from home on strike day",
+        "fr": "Une grève ? Vous n’avez qu’à partir plus tôt.",
+        "category": "france"
+      },
+      {
+        "zh": "让餐厅给你换张桌子",
+        "en": "Change tables",
+        "fr": "Désolé, il ne reste que cette table, à côté des toilettes.",
+        "category": "france"
+      },
+      {
+        "zh": "请老师给你延期",
+        "en": "Get an extension",
+        "fr": "La date limite est la même pour tout le monde.",
+        "category": "study"
+      },
+      {
+        "zh": "说服团队采用你的主意",
+        "en": "Sell your idea",
+        "fr": "Ton idée est intéressante, mais on a toujours fait autrement.",
+        "category": "study"
+      },
+      {
+        "zh": "三十秒说服招聘者",
+        "en": "Thirty-second pitch",
+        "fr": "J’ai trente secondes. Pourquoi vous ?",
+        "category": "study"
+      },
+      {
+        "zh": "说服同学加入社团",
+        "en": "Recruit a classmate",
+        "fr": "Ton association ? Je n’ai pas le temps, avec les cours.",
+        "category": "study"
+      },
+      {
+        "zh": "卖一支普通的笔",
+        "en": "Sell a pen",
+        "fr": "Vendez-moi ce stylo. J’en ai déjà trois.",
+        "category": "fun"
+      },
+      {
+        "zh": "说服外星人别离开地球",
+        "en": "Convince an alien to stay",
+        "fr": "Votre planète est bruyante. Je rentre chez moi.",
+        "category": "fun"
       }
     ]
   },
@@ -399,6 +951,204 @@
         "zh": "耐心",
         "en": "Patience",
         "category": "ideas"
+      },
+      {
+        "zh": "一顶贝雷帽",
+        "en": "Beret",
+        "fr": "un béret",
+        "category": "france"
+      },
+      {
+        "zh": "火车罢工",
+        "en": "Train strike",
+        "fr": "une grève des trains",
+        "category": "france"
+      },
+      {
+        "zh": "游行",
+        "en": "Demonstration",
+        "fr": "une manifestation",
+        "category": "france"
+      },
+      {
+        "zh": "国王饼",
+        "en": "King cake",
+        "fr": "une galette des rois",
+        "category": "france"
+      },
+      {
+        "zh": "贴面礼",
+        "en": "Cheek kiss greeting",
+        "fr": "la bise",
+        "category": "france"
+      },
+      {
+        "zh": "餐前酒",
+        "en": "Pre-dinner drinks",
+        "fr": "un apéritif",
+        "category": "france"
+      },
+      {
+        "zh": "烟花",
+        "en": "Fireworks",
+        "fr": "un feu d’artifice",
+        "category": "france"
+      },
+      {
+        "zh": "奶酪拼盘",
+        "en": "Cheeseboard",
+        "fr": "un plateau de fromages",
+        "category": "france"
+      },
+      {
+        "zh": "露天市场",
+        "en": "Open-air market",
+        "fr": "un marché",
+        "category": "france"
+      },
+      {
+        "zh": "热红酒",
+        "en": "Mulled wine",
+        "fr": "un vin chaud",
+        "category": "france"
+      },
+      {
+        "zh": "房补",
+        "en": "Housing benefit",
+        "fr": "une aide au logement",
+        "category": "france"
+      },
+      {
+        "zh": "居留证",
+        "en": "Residence permit",
+        "fr": "un titre de séjour",
+        "category": "france"
+      },
+      {
+        "zh": "旧货市场",
+        "en": "Flea market",
+        "fr": "une brocante",
+        "category": "france"
+      },
+      {
+        "zh": "城堡",
+        "en": "Castle",
+        "fr": "un château",
+        "category": "france"
+      },
+      {
+        "zh": "可丽饼",
+        "en": "Pancake",
+        "fr": "une crêpe",
+        "category": "food"
+      },
+      {
+        "zh": "芥末酱",
+        "en": "Mustard",
+        "fr": "la moutarde",
+        "category": "food"
+      },
+      {
+        "zh": "菜单",
+        "en": "Menu",
+        "fr": "une carte de restaurant",
+        "category": "food"
+      },
+      {
+        "zh": "小费",
+        "en": "Tip",
+        "fr": "un pourboire",
+        "category": "food"
+      },
+      {
+        "zh": "钥匙",
+        "en": "Key",
+        "fr": "une clé",
+        "category": "home"
+      },
+      {
+        "zh": "垃圾桶",
+        "en": "Bin",
+        "fr": "une poubelle",
+        "category": "home"
+      },
+      {
+        "zh": "床垫",
+        "en": "Mattress",
+        "fr": "un matelas",
+        "category": "home"
+      },
+      {
+        "zh": "充电器",
+        "en": "Charger",
+        "fr": "un chargeur",
+        "category": "home"
+      },
+      {
+        "zh": "安全带",
+        "en": "Seat belt",
+        "fr": "une ceinture de sécurité",
+        "category": "travel"
+      },
+      {
+        "zh": "电梯",
+        "en": "Lift",
+        "fr": "un ascenseur",
+        "category": "travel"
+      },
+      {
+        "zh": "十字路口",
+        "en": "Crossroads",
+        "fr": "un carrefour",
+        "category": "travel"
+      },
+      {
+        "zh": "雪人",
+        "en": "Snowman",
+        "fr": "un bonhomme de neige",
+        "category": "nature"
+      },
+      {
+        "zh": "鸽子",
+        "en": "Pigeon",
+        "fr": "un pigeon",
+        "category": "nature"
+      },
+      {
+        "zh": "房东",
+        "en": "Landlord",
+        "fr": "un propriétaire",
+        "category": "people"
+      },
+      {
+        "zh": "室友",
+        "en": "Flatmate",
+        "fr": "un colocataire",
+        "category": "people"
+      },
+      {
+        "zh": "理发师",
+        "en": "Hairdresser",
+        "fr": "un coiffeur",
+        "category": "people"
+      },
+      {
+        "zh": "思乡",
+        "en": "Homesickness",
+        "fr": "le mal du pays",
+        "category": "ideas"
+      },
+      {
+        "zh": "秘密",
+        "en": "Secret",
+        "fr": "un secret",
+        "category": "ideas"
+      },
+      {
+        "zh": "第一次约会",
+        "en": "First date",
+        "fr": "un premier rendez-vous",
+        "category": "ideas"
       }
     ]
   },
@@ -414,17 +1164,146 @@
       {
         "zh": "火车上的无名信",
         "en": "An unsigned letter",
-        "fr": "Dans un train, tu trouves une lettre sans nom sur ton siège."
+        "fr": "Dans un train, tu trouves une lettre sans nom sur ton siège.",
+        "category": "travel"
       },
       {
         "zh": "会说话的猫",
         "en": "A talking cat",
-        "fr": "Un matin, le chat de ton voisin te demande un service."
+        "fr": "Un matin, le chat de ton voisin te demande un service.",
+        "category": "fun"
       },
       {
         "zh": "突然消失的钥匙",
         "en": "The missing key",
-        "fr": "Devant ta porte, tu découvres que ta clé a disparu, mais tu entends de la musique chez toi."
+        "fr": "Devant ta porte, tu découvres que ta clé a disparu, mais tu entends de la musique chez toi.",
+        "category": "daily"
+      },
+      {
+        "zh": "送错的包裹",
+        "en": "The wrong parcel",
+        "fr": "Tu reçois un colis qui n’est pas pour toi. À l’intérieur, il y a une photo de toi.",
+        "category": "daily"
+      },
+      {
+        "zh": "楼上的声音",
+        "en": "Noises upstairs",
+        "fr": "Chaque nuit à trois heures, quelqu’un joue du piano au-dessus de chez toi. Pourtant, l’appartement est vide.",
+        "category": "daily"
+      },
+      {
+        "zh": "捡到一部手机",
+        "en": "A lost phone",
+        "fr": "Tu trouves un téléphone dans la rue. Il sonne, et l’écran affiche ton prénom.",
+        "category": "daily"
+      },
+      {
+        "zh": "停电的夜晚",
+        "en": "The blackout",
+        "fr": "Tout l’immeuble est dans le noir. Les voisins sortent dans l’escalier avec des bougies.",
+        "category": "daily"
+      },
+      {
+        "zh": "超市的陌生人",
+        "en": "A stranger at the shop",
+        "fr": "Au supermarché, une inconnue met un petit mot dans ton panier et disparaît.",
+        "category": "daily"
+      },
+      {
+        "zh": "罢工那天",
+        "en": "The day of the strike",
+        "fr": "C’est la grève. Tu acceptes de partager une voiture avec trois inconnus pour rentrer à Paris.",
+        "category": "france"
+      },
+      {
+        "zh": "面包店的秘密",
+        "en": "The baker’s secret",
+        "fr": "Le boulanger du quartier ferme tous les jeudis à midi pile. Un jour, tu décides de le suivre.",
+        "category": "france"
+      },
+      {
+        "zh": "最后一班地铁",
+        "en": "The last metro",
+        "fr": "Tu montes dans le dernier métro. Il ne s’arrête à aucune station.",
+        "category": "france"
+      },
+      {
+        "zh": "卢浮宫之夜",
+        "en": "A night in the Louvre",
+        "fr": "Tu t’endors dans un musée. Quand tu te réveilles, les portes sont fermées et un tableau est vide.",
+        "category": "france"
+      },
+      {
+        "zh": "国王饼里的钥匙",
+        "en": "The key in the galette",
+        "fr": "Dans ta part de galette des rois, il n’y a pas de fève, mais une petite clé.",
+        "category": "france"
+      },
+      {
+        "zh": "消失的奶酪",
+        "en": "The missing cheese",
+        "fr": "La veille du concours du village, le meilleur fromage de la région disparaît.",
+        "category": "france"
+      },
+      {
+        "zh": "空教室",
+        "en": "The empty classroom",
+        "fr": "Tu arrives en cours, la salle est vide. Au tableau, une seule phrase : « Rendez-vous sur le toit. »",
+        "category": "study"
+      },
+      {
+        "zh": "第一天上班",
+        "en": "First day at work",
+        "fr": "Pour ton premier jour de travail, tout le monde pense que tu es le nouveau directeur.",
+        "category": "study"
+      },
+      {
+        "zh": "错发的邮件",
+        "en": "The wrong email",
+        "fr": "Tu envoies par erreur un message très personnel à toute l’université.",
+        "category": "study"
+      },
+      {
+        "zh": "旅馆的多余房间",
+        "en": "The extra room",
+        "fr": "À l’hôtel, ta clé porte le numéro treize, mais cette chambre n’existe pas.",
+        "category": "travel"
+      },
+      {
+        "zh": "荒岛上的行李箱",
+        "en": "The suitcase on the island",
+        "fr": "Tu te réveilles sur une île déserte avec une valise qui n’est pas la tienne.",
+        "category": "travel"
+      },
+      {
+        "zh": "搭车人",
+        "en": "The hitchhiker",
+        "fr": "Sur la route de Marseille, tu prends un vieil homme en voiture. Il connaît déjà ta destination.",
+        "category": "travel"
+      },
+      {
+        "zh": "时间停了",
+        "en": "Time stops",
+        "fr": "À midi, tout le monde s’arrête de bouger, sauf toi et un pigeon.",
+        "category": "fun"
+      },
+      {
+        "zh": "来自未来的你",
+        "en": "You from the future",
+        "fr": "Quelqu’un sonne à la porte. C’est toi, avec vingt ans de plus.",
+        "category": "fun"
+      },
+      {
+        "zh": "会说真话的一天",
+        "en": "A day of truth",
+        "fr": "Ce matin, plus personne ne peut mentir. Tu as un entretien d’embauche à dix heures.",
+        "category": "fun"
+      },
+      {
+        "zh": "外星人学法语",
+        "en": "An alien learns French",
+        "fr": "Un extraterrestre atterrit dans ton jardin et te demande de lui apprendre le français.",
+        "category": "fun"
       }
     ]
   },
@@ -440,17 +1319,164 @@
       {
         "zh": "远程办公应成为常态",
         "en": "Remote work should be the norm",
-        "fr": "Le télétravail devrait devenir la norme."
+        "fr": "Le télétravail devrait devenir la norme.",
+        "category": "study"
       },
       {
         "zh": "城市中心应减少汽车",
         "en": "City centres should have fewer cars",
-        "fr": "Les centres-villes devraient limiter la place des voitures."
+        "fr": "Les centres-villes devraient limiter la place des voitures.",
+        "category": "society"
       },
       {
         "zh": "学校应减少家庭作业",
         "en": "Schools should reduce homework",
-        "fr": "Les écoles devraient donner moins de devoirs."
+        "fr": "Les écoles devraient donner moins de devoirs.",
+        "category": "study"
+      },
+      {
+        "zh": "社交网络弊大于利",
+        "en": "Social media does more harm than good",
+        "fr": "Les réseaux sociaux font plus de mal que de bien.",
+        "category": "society"
+      },
+      {
+        "zh": "每周应该工作四天",
+        "en": "A four-day working week",
+        "fr": "Il faudrait passer à la semaine de quatre jours.",
+        "category": "society"
+      },
+      {
+        "zh": "公共交通应该免费",
+        "en": "Public transport should be free",
+        "fr": "Les transports en commun devraient être gratuits.",
+        "category": "society"
+      },
+      {
+        "zh": "短途航班应该禁止",
+        "en": "Ban short flights",
+        "fr": "Il faudrait interdire les vols courts quand un train existe.",
+        "category": "society"
+      },
+      {
+        "zh": "未满 15 岁不该用社交网络",
+        "en": "No social media under 15",
+        "fr": "Les réseaux sociaux devraient être interdits avant quinze ans.",
+        "category": "society"
+      },
+      {
+        "zh": "应该禁止快时尚广告",
+        "en": "Ban fast-fashion adverts",
+        "fr": "La publicité pour la mode à bas prix devrait être interdite.",
+        "category": "society"
+      },
+      {
+        "zh": "投票应该是义务",
+        "en": "Voting should be compulsory",
+        "fr": "Le vote devrait être obligatoire.",
+        "category": "society"
+      },
+      {
+        "zh": "罢工时应保证最低服务",
+        "en": "Minimum service during strikes",
+        "fr": "Pendant une grève, un service minimum devrait toujours être garanti.",
+        "category": "france"
+      },
+      {
+        "zh": "商店周日应该营业",
+        "en": "Shops should open on Sundays",
+        "fr": "Les magasins devraient pouvoir ouvrir tous les dimanches.",
+        "category": "france"
+      },
+      {
+        "zh": "游行真的能改变事情",
+        "en": "Demonstrations really change things",
+        "fr": "Manifester permet vraiment de changer les choses.",
+        "category": "france"
+      },
+      {
+        "zh": "博物馆应对所有人免费",
+        "en": "Free museums for all",
+        "fr": "Les musées devraient être gratuits pour tout le monde.",
+        "category": "france"
+      },
+      {
+        "zh": "食堂每天都该有素食",
+        "en": "A daily meat-free option in canteens",
+        "fr": "Les cantines devraient servir un repas sans viande chaque jour.",
+        "category": "france"
+      },
+      {
+        "zh": "巴黎的游客太多了",
+        "en": "Too many tourists in Paris",
+        "fr": "Il faudrait limiter le nombre de touristes à Paris.",
+        "category": "france"
+      },
+      {
+        "zh": "法语拼写应该简化",
+        "en": "Simplify French spelling",
+        "fr": "Il faudrait simplifier l’orthographe du français.",
+        "category": "france"
+      },
+      {
+        "zh": "小费应该取消",
+        "en": "Abolish tipping",
+        "fr": "Les pourboires devraient disparaître.",
+        "category": "france"
+      },
+      {
+        "zh": "大学应该完全免费",
+        "en": "University should be free",
+        "fr": "L’université devrait être gratuite pour tous les étudiants.",
+        "category": "study"
+      },
+      {
+        "zh": "上课应该禁止用电脑",
+        "en": "No laptops in class",
+        "fr": "Les ordinateurs devraient être interdits pendant les cours.",
+        "category": "study"
+      },
+      {
+        "zh": "AI 写作业应该被允许",
+        "en": "AI for homework should be allowed",
+        "fr": "Les étudiants devraient pouvoir utiliser l’intelligence artificielle pour leurs devoirs.",
+        "category": "study"
+      },
+      {
+        "zh": "所有实习都应有报酬",
+        "en": "All internships should be paid",
+        "fr": "Tous les stages devraient être payés, même les plus courts.",
+        "category": "study"
+      },
+      {
+        "zh": "gap year 对每个人都有好处",
+        "en": "Everyone should take a gap year",
+        "fr": "Tout le monde devrait faire une année de pause pendant ses études.",
+        "category": "study"
+      },
+      {
+        "zh": "合租比独居好",
+        "en": "Sharing beats living alone",
+        "fr": "Vivre en colocation est mieux que vivre seul.",
+        "category": "daily"
+      },
+      {
+        "zh": "纸质书胜过电子书",
+        "en": "Paper beats e-books",
+        "fr": "Les livres en papier sont meilleurs que les livres numériques.",
+        "category": "daily"
+      },
+      {
+        "zh": "城市里不该养大型犬",
+        "en": "No big dogs in cities",
+        "fr": "On ne devrait pas avoir un grand chien en ville.",
+        "category": "daily"
+      },
+      {
+        "zh": "现金应该消失",
+        "en": "Cash should disappear",
+        "fr": "L’argent liquide devrait disparaître.",
+        "category": "daily"
       }
     ]
   }

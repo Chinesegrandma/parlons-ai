@@ -125,10 +125,11 @@ def test_review_accepts_grounded_strength_and_correction(api, session, transport
 
 def test_catalog_is_identical_in_browser_and_backend():
     source = (Path(__file__).parents[2] / "frontend/lib/catalog.ts").read_text()
-    pairs = re.findall(r'(id|category|group|zh|en|role|opening):\s*("(?:[^"\\]|\\.)*")', source)
+    fields = "id|category|group|register|zh|en|role|opening"
+    pairs = re.findall(rf'({fields}):\s*("(?:[^"\\]|\\.)*")', source)
     data = [
-        dict((key, json.loads(value)) for key, value in pairs[i : i + 7])
-        for i in range(0, len(pairs), 7)
+        dict((key, json.loads(value)) for key, value in pairs[i : i + 8])
+        for i in range(0, len(pairs), 8)
     ]
     assert data == main.CATALOG
     assert len({item["id"] for item in data}) == len(data)

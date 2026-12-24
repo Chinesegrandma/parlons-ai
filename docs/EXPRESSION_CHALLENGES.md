@@ -63,3 +63,10 @@ python3 scripts/run_local.py --tunnel --port 3200 --api-port 8200
 Open the newly printed URL/password. The standalone ZIP at `docs/demo/parlons-inline-learning-demo.zip` is also updated; extract and open HTML to explore the UI with fixtures, no providers or microphone.
 
 For the subsequent word-library, current-turn correction and lookup changes, see [feedback and lookup verification](FEEDBACK_AND_LOOKUP.md).
+
+## Prompt library
+
+There are seven challenges: the original four, plus on-the-spot reactions, explaining one's culture
+and persuading a reluctant person. Prompts live in `backend/app/challenges.json` and
+`frontend/lib/challenges.json`, which must stay identical. Saved sessions refer to prompts by
+position, so append new ones at the end of a list and never reorder it.

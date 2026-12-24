@@ -1135,7 +1135,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
               busyLabel={t("正在准备回复…", "Preparing a reply…")}
               speechReady={speechReady && !voiceActive}
               language={language}
-              registerContext={scene?.category==="admin" || scene?.category==="study" || scene?.category==="interview" ? "formal" : scene?.category==="social" ? "casual" : "neutral"}
+              registerContext={scene?.category==="challenge" ? "neutral" : scene?.register==="tu" ? "casual" : scene && ["admin","housing","health","study"].includes(scene.category) ? "formal" : "neutral"}
               hideCorrections={feedback === "after_session"}
               onSaveCorrection={learning.saveCorrection}
               savedCorrectionIds={

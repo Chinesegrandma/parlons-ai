@@ -286,6 +286,243 @@ EVENTS |= {
 }
 
 
+EVERYDAY_EVENTS = {
+    "restaurant_booking": (
+        "Le restaurant est complet à l'heure demandée.",
+        "La cuisine ne peut pas garantir l'absence de traces d'un allergène.",
+    ),
+    "delivery_problem": (
+        "Le restaurant affirme que tout était dans le sac.",
+        "La cuisine ferme dans dix minutes.",
+    ),
+    "market": (
+        "Le produit demandé n'est plus de saison.",
+        "Le marchand n'accepte pas la carte sous dix euros.",
+    ),
+    "supermarket": (
+        "Le produit est en rupture de stock.",
+        "La caisse automatique est bloquée.",
+    ),
+    "second_hand": (
+        "Un autre acheteur propose le prix complet.",
+        "Le meuble a une rayure absente de l'annonce.",
+    ),
+    "hairdresser": (
+        "Le salon a du retard et propose une autre personne.",
+        "La coupe demandée ne convient pas bien au type de cheveux, selon le salon.",
+    ),
+    "gym": (
+        "Des frais d'inscription n'étaient pas annoncés.",
+        "Le tarif étudiant ne s'applique qu'aux heures creuses.",
+    ),
+    "library": (
+        "Le livre demandé est déjà emprunté.",
+        "Il manque un justificatif de domicile.",
+    ),
+    "navigo": (
+        "La photo fournie n'est pas acceptée.",
+        "Le lecteur de carte ne reconnaît pas l'ancienne carte.",
+    ),
+    "ticket_check": (
+        "Le ticket est valable dans une autre zone.",
+        "Le téléphone avec le billet n'a plus de batterie.",
+    ),
+    "taxi": (
+        "Une rue est fermée et le trajet sera plus long.",
+        "Le terminal de carte ne fonctionne pas.",
+    ),
+    "carpool": (
+        "Le point de rendez-vous a changé.",
+        "Un autre passager a une heure de retard.",
+    ),
+    "luggage_lost": (
+        "Le reçu du bagage est illisible.",
+        "Le bagage a été localisé dans une autre ville.",
+    ),
+    "flatshare": (
+        "Une autre personne est déjà très intéressée.",
+        "La chambre se libère un mois plus tard que prévu.",
+    ),
+    "lease_end": (
+        "Le propriétaire pense que le préavis est de trois mois.",
+        "La date proposée pour l'état des lieux ne convient pas.",
+    ),
+    "neighbour_noise": (
+        "Le voisin dit que le bruit vient d'un autre appartement.",
+        "Une fête est déjà prévue ce week-end.",
+    ),
+    "water_leak": (
+        "Le robinet d'arrêt est introuvable.",
+        "Le voisin a déjà des dégâts sur ses meubles.",
+    ),
+    "locksmith": (
+        "Le prix annoncé augmente pendant l'appel.",
+        "Le serrurier ne peut venir que dans trois heures.",
+    ),
+    "tax": (
+        "Le formulaire en ligne ne reconnaît pas la personne.",
+        "Une fiche de paie manque.",
+    ),
+    "card_blocked": (
+        "Un deuxième paiement inconnu vient d'apparaître.",
+        "La nouvelle carte arrivera dans dix jours.",
+    ),
+    "insurance": (
+        "L'offre la moins chère ne couvre pas le vol.",
+        "L'attestation n'arrivera que demain.",
+    ),
+    "internet_box": (
+        "Le technicien ne vient pas au rendez-vous.",
+        "La panne concerne tout le quartier.",
+    ),
+    "dentist": (
+        "Il faut un deuxième rendez-vous.",
+        "Le soin proposé coûte plus cher que prévu.",
+    ),
+    "optician": (
+        "L'ordonnance est trop ancienne.",
+        "La monture choisie n'est plus disponible.",
+    ),
+    "counselling": (
+        "Le premier créneau est dans trois semaines.",
+        "Le psychologue demandé ne prend plus de nouveaux patients.",
+    ),
+    "er_triage": (
+        "L'attente est de plusieurs heures.",
+        "Il faut appeler un proche pour le retour.",
+    ),
+    "party": (
+        "La musique est très forte et il faut répéter.",
+        "Une troisième personne rejoint la conversation.",
+    ),
+    "meet_parents": (
+        "Le plat servi contient un ingrédient que l'apprenant ne mange pas.",
+        "Une question un peu personnelle est posée.",
+    ),
+    "neighbour_hello": (
+        "Le voisin signale que le tri est mal fait dans l'immeuble.",
+        "L'ascenseur est en panne.",
+    ),
+    "association": (
+        "Le cours pour débutants est complet.",
+        "L'horaire a changé cette année.",
+    ),
+    "upset_friend": (
+        "L'ami se justifie au lieu de s'excuser.",
+        "L'ami a lui aussi un reproche à faire.",
+    ),
+    "comfort_friend": (
+        "L'ami n'a pas envie de recevoir de conseils.",
+        "L'ami change brusquement de sujet.",
+    ),
+    "dating": (
+        "Un long silence s'installe.",
+        "L'autre personne préfère rester en amitié.",
+    ),
+    "school_office": (
+        "Le service ferme dans cinq minutes.",
+        "Le dossier d'inscription est incomplet.",
+    ),
+    "group_project": (
+        "Un membre du groupe ne répond plus.",
+        "La date de rendu est avancée.",
+    ),
+    "presentation": (
+        "Le projecteur tombe en panne.",
+        "L'enseignant demande de conclure en deux minutes.",
+    ),
+    "internship": (
+        "L'entreprise ne propose que quatre mois.",
+        "La signature de la convention prend du retard.",
+    ),
+    "student_job": (
+        "Le poste demande de travailler le dimanche matin.",
+        "Le gérant propose de commencer sans contrat écrit.",
+    ),
+    "coffee_chat": (
+        "Le chef arrive au milieu de la conversation.",
+        "Le collègue se plaint d'un autre collègue.",
+    ),
+    "work_call": (
+        "Le client parle très vite et donne un long numéro.",
+        "Le client est mécontent d'un retard.",
+    ),
+    "ask_leave": (
+        "Un collègue est déjà absent aux mêmes dates.",
+        "Le responsable propose de décaler d'une semaine.",
+    ),
+    "salary": (
+        "Le budget de l'année est déjà fermé.",
+        "Le responsable propose une prime unique.",
+    ),
+    "strike_transport": (
+        "Le train annoncé vient d'être supprimé.",
+        "Le bus de remplacement est complet.",
+    ),
+    "strike_talk": (
+        "Un collègue gréviste rejoint la discussion.",
+        "Le collègue demande un avis plus tranché.",
+    ),
+    "demo_street": (
+        "La station de métro la plus proche est fermée.",
+        "Le cortège change de rue.",
+    ),
+    "demo_join": (
+        "La personne insiste pour obtenir une signature.",
+        "Il y a trop de bruit pour bien s'entendre.",
+    ),
+    "apero": (
+        "L'apéro se transforme en dîner.",
+        "Quelqu'un propose un aliment inconnu.",
+    ),
+    "dinner_guest": (
+        "Le plat contient un ingrédient que l'apprenant ne mange pas.",
+        "Le repas dure et le dernier métro approche.",
+    ),
+    "cheese_shop": (
+        "Le fromage demandé n'est pas encore à point.",
+        "Le total dépasse le budget annoncé.",
+    ),
+    "tu_vous": (
+        "La personne passe soudain au tutoiement.",
+        "Un supérieur hiérarchique arrive dans la conversation.",
+    ),
+    "complain": (
+        "L'ami trouve que l'apprenant est trop optimiste.",
+        "L'ami se plaint maintenant du service au café.",
+    ),
+    "football": (
+        "L'arbitre prend une décision contestée.",
+        "L'écran s'éteint au mauvais moment.",
+    ),
+    "christmas_market": (
+        "Le gobelet est consigné et il faut payer un supplément.",
+        "L'article choisi est le dernier et il est abîmé.",
+    ),
+    "galette": (
+        "Deux personnes disent avoir la fève.",
+        "Il manque une part pour un collègue.",
+    ),
+    "sales": (
+        "Le prix en caisse n'inclut pas la réduction.",
+        "La dernière pièce a un petit défaut.",
+    ),
+    "music_day": (
+        "La pluie commence à tomber.",
+        "Le concert suivant est à l'autre bout de la ville.",
+    ),
+    "bastille_day": (
+        "Le feu d'artifice est annulé à cause du vent.",
+        "Le métro ferme plus tôt dans le quartier.",
+    ),
+    "flea_market": (
+        "Un autre visiteur veut le même objet.",
+        "Le vendeur ne prend que des espèces.",
+    ),
+}
+EVENTS.update(EVERYDAY_EVENTS)
+
+
 def scenario_event_prompt(
     topic: str, session_id: str, previous_turns: int, level: str = "B1-B2",
     state: str | None = None,

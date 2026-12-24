@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, Shuffle } from "lucide-react";
-import { challengeFor } from "../lib/challenges";
+import { challengeFor, promptCategories } from "../lib/challenges";
 import type { Language, Topic, PracticeOptions } from "../lib/types";
 export function ChallengeSetup({
   topic,
@@ -53,15 +53,18 @@ export function ChallengeSetup({
       setSaveError(true);
     }
   }
-  const categories = [
-    ["all", "全部", "All"],
-    ["home", "家居", "Home"],
-    ["food", "饮食", "Food"],
-    ["travel", "出行与生活", "Travel & daily life"],
-    ["nature", "自然", "Nature"],
-    ["people", "人物与职业", "People & jobs"],
-    ["ideas", "概念与经历", "Ideas & experiences"],
-  ];
+  const kinds = Object.keys(promptCategories).filter((id) =>
+    definition.seeds.some((item) => item.category === id),
+  );
+  const at = language === "en" ? 1 : 0;
+  const visible = definition.seeds
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => category === "all" || item.category === category);
+  const play = (index: number, stance: "for" | "against" = "for") =>
+    onStart(topic, {
+      level,
+      challenge: { seed: index, side: stance, timer_seconds: timer ? 60 : 0 },
+    });
   return (
     <section
       className="challenge-setup"
@@ -121,16 +124,16 @@ export function ChallengeSetup({
                         0,
                         definition.seeds.findIndex(
                           (item) =>
-                            next === "all" ||
-                            ("category" in item && item.category === next),
+                            next === "all" || item.category === next,
                         ),
                       ),
                     );
                   }}
                 >
-                  {categories.map(([value, zh, en]) => (
-                    <option key={value} value={value}>
-                      {t(zh, en)}
+                  <option value="all">{t("全部", "All")}</option>
+                  {kinds.map((id) => (
+                    <option key={id} value={id}>
+                      {promptCategories[id][at]}
                     </option>
                   ))}
                 </select>
@@ -220,9 +223,7 @@ export function ChallengeSetup({
               >
                 {definition.seeds.map(
                   (item, index) =>
-                    (category === "all" ||
-                      !("category" in item) ||
-                      item.category === category) && (
+                    (category === "all" || item.category === category) && (
                       <option key={index} value={index}>
                         {item[language]}
                       </option>
@@ -239,9 +240,7 @@ export function ChallengeSetup({
                     .map((item, index) => ({ item, index }))
                     .filter(
                       ({ item }) =>
-                        category === "all" ||
-                        !("category" in item) ||
-                        item.category === category,
+                        category === "all" || item.category === category,
                     );
                   return choices[
                     (choices.findIndex((item) => item.index === value) + 1) %
@@ -312,6 +311,43 @@ export function ChallengeSetup({
         </button>
         </details>
       </form>
+      {topic !== "challenge_describe" && (
+        <section className="prompt-library" aria-label={t("题目", "Prompts")}>
+          <h2>{t("或者挑一个题目", "Or pick a prompt")}</h2>
+          <div className="prompt-kinds" role="group" aria-label={t("题目分类", "Prompt categories")}>
+            {["all", ...kinds].map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={category === id}
+                onClick={() => {
+                  setCategory(id);
+                  setSeed(Math.max(0, definition.seeds.findIndex((item) => id === "all" || item.category === id)));
+                }}
+              >
+                {id === "all" ? t("全部", "All") : promptCategories[id][at]}
+              </button>
+            ))}
+          </div>
+          <div className="scene-menu-card">
+            {visible.map(({ item, index }) =>
+              topic === "challenge_debate" ? (
+                <div className="scene-menu-item debate-prompt" key={index}>
+                  <span>{item[language]}<small lang="fr">{item.fr}</small></span>
+                  <span className="debate-sides">
+                    <button type="button" disabled={disabled} aria-label={`${t("支持", "For")}: ${item[language]}`} onClick={() => play(index, "for")}>{t("支持", "For")}</button>
+                    <button type="button" disabled={disabled} aria-label={`${t("反对", "Against")}: ${item[language]}`} onClick={() => play(index, "against")}>{t("反对", "Against")}</button>
+                  </span>
+                </div>
+              ) : (
+                <button type="button" className="scene-menu-item" key={index} disabled={disabled} onClick={() => play(index)}>
+                  <span>{item[language]}<small lang="fr">{item.fr}</small></span>
+                </button>
+              ),
+            )}
+          </div>
+        </section>
+      )}
     </section>
   );
 }

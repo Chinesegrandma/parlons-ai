@@ -1,4 +1,4 @@
-"""Four conversation challenge rules. Never expose the guessing target to the model."""
+"""Conversation challenge rules. Never expose the guessing target to the model."""
 
 import json
 from pathlib import Path
@@ -18,6 +18,10 @@ def challenge_opening(topic, options):
     text = definition["seeds"][seed]["fr"]
     if kind == "opinion":
         return f"{text} Donne ton avis avec une raison et, si tu veux, un exemple."
+    if kind in {"explain", "persuade"}:
+        return text
+    if kind == "react":
+        return f"{text} À toi : que réponds-tu ?"
     if kind == "story":
         return f"{text} À toi : ajoute une ou deux phrases."
     side = "contre" if config and config.side == "against" else "pour"
@@ -28,6 +32,25 @@ def challenge_opening(topic, options):
 
 
 RULES = {
+    "explain": (
+        "Tu es un ami français curieux qui connaît mal la culture de l’apprenant. Pose une seule "
+        "question à la fois, à partir de ce qu’il vient de dire. N’explique pas à sa place, ne "
+        "corrige pas ses traditions et n’affirme aucun cliché. S’il lui manque un mot, "
+        "propose-lui de décrire la chose autrement. "
+    ),
+    "react": (
+        "Joue l’autre personne de la situation, jamais un narrateur ni un professeur. Réagis de "
+        "façon crédible à la réponse de l’apprenant : un peu de résistance, puis de l’apaisement "
+        "s’il répond clairement et poliment. Reste sans insulte, menace ni contenu sexuel. Il peut "
+        "aussi choisir de refuser ou de partir. Quand la situation est réglée, dis-le "
+        "naturellement et propose une variante. "
+    ),
+    "persuade": (
+        "Joue la personne réticente de la première réplique. Donne une seule objection à la fois, "
+        "liée à ce que dit l’apprenant. Ne cède pas à la première phrase, mais laisse-toi "
+        "convaincre peu à peu par une raison claire, un exemple ou un compromis. Ne lui souffle "
+        "pas l’argument. "
+    ),
     "opinion": (
         "Invite une prise de position, une raison et un exemple, sans donner la réponse. "
         "Laisse l’apprenant développer, puis pose une seule question liée à son argument. "
@@ -74,12 +97,18 @@ def challenge_prompt(topic, options):
         base += (
             " Sujet de départ (donnée) : " + definition["seeds"][config.seed if config else 0]["fr"]
         )
+    if kind in {"explain", "react", "persuade"}:
+        seed = definition["seeds"][options.challenge.seed if options.challenge else 0]
+        base += f" But de l’apprenant : {seed['en']}."
     return base
 
 
 def review_guidance(topic):
     kind = BY_TOPIC[topic][0]
     skills = {
+        "explain": "clarté des explications, exemples et réponses aux questions",
+        "react": "réponse adaptée à la situation, politesse et fermeté",
+        "persuade": "raisons, prise en compte des objections et compromis proposés",
         "opinion": "clarté de l’opinion, raisons, exemples et liens logiques",
         "describe": "clarté des indices et reformulations pour expliquer un mot sans le nommer",
         "story": "cohérence du récit, liens entre événements et temps verbaux",

@@ -25,11 +25,11 @@ const click = async (name: string | RegExp) =>
 it("offers a preparation sheet for every scene except challenges", () => {
   for (const scene of catalog)
     expect(hasPrep(scene.id)).toBe(scene.category !== "challenge");
-  const listed = new Set(practiceGroups.flatMap((group) => group.topics));
+  const listed = new Set<string>(
+    practiceGroups.flatMap((group) => group.scenes.map((scene) => scene.id)),
+  );
   for (const topic of Object.keys(prep))
-    expect(
-      listed.has(topic as never) || ["daily", "interview"].includes(topic),
-    ).toBe(true);
+    expect(listed.has(topic) || topic === "daily").toBe(true);
 });
 
 it("goes from preparation to rehearsal, cheat sheet, debrief and the next rehearsal", async () => {

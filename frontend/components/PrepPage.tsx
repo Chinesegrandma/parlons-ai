@@ -96,6 +96,26 @@ export function PrepPage({
               ))}
             </ol>
           </section>
+          {!!sheet.words?.length && (
+            <section className="prep-card">
+              <h2>{t("关键词", "Key words")}</h2>
+              <ul className="prep-words">
+                {sheet.words.map((word) => (
+                  <li key={word.fr}>
+                    <button
+                      type="button"
+                      disabled={!speechReady}
+                      aria-label={`${t("听", "Listen to")} ${word.fr}`}
+                      onClick={() => onSpeak(word.fr)}
+                    >
+                      <span lang="fr">{word.fr}</span>
+                      <small>{word.meaning}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="prep-card">
             <h2>{t("你会用到的句子", "Sentences you will need")}</h2>
             <PhraseList

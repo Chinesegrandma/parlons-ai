@@ -54,6 +54,9 @@ export function ChallengePanel({
           {definition[language]} · {t("查看玩法", "How to play")}
         </summary>
         <p>{language === "en" ? definition.howEn : definition.howZh}</p>
+        {!session.options?.challenge?.custom_target && definition.seeds[seed] && (
+          <p>{definition.seeds[seed][language]}</p>
+        )}
         <p className="challenge-seed" lang="fr">
           {session.options?.challenge?.custom_target ||
             definition.seeds[seed]?.fr}

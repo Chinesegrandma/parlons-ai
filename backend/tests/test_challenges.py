@@ -74,7 +74,7 @@ def test_guessing_target_is_never_given_to_the_model(api, transport, seed):
 
 @pytest.mark.parametrize(
     "challenge",
-    [{"seed": -1}, {"seed": 3}, {"side": "both"}, {"timer_seconds": 30}, {"target": "secret"}],
+    [{"seed": -1}, {"seed": 1000}, {"side": "both"}, {"timer_seconds": 30}, {"target": "secret"}],
 )
 def test_invalid_challenge_configuration_is_rejected(api, challenge):
     assert (

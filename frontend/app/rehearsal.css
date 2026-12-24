@@ -301,3 +301,136 @@
     vertical-align: bottom;
   }
 }
+
+/* Finding a situation: search, season and prompt lists. */
+.scene-search {
+  margin: 0 0 14px;
+}
+.scene-search > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  min-height: 50px;
+  background: #fff;
+  border: 1px solid #c5d1bc;
+  border-radius: 999px;
+  color: var(--sage-ink);
+}
+.scene-search > label:focus-within {
+  outline: 2px solid #567e58;
+  outline-offset: 2px;
+}
+.scene-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.scene-search .search-results {
+  margin-top: 8px;
+}
+.season-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 14px;
+}
+.season-row > span {
+  font-size: 13px;
+  color: var(--sage-muted);
+}
+.season-row button,
+.prompt-kinds button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--sage-border);
+  border-radius: 999px;
+  background: #fff5e4;
+  color: #513923;
+  font-size: 14px;
+  cursor: pointer;
+}
+.prompt-library {
+  margin-top: 26px;
+}
+.prompt-library h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.prompt-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.prompt-kinds button {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--sage-ink);
+}
+.prompt-kinds button[aria-pressed="true"] {
+  background: var(--sage-deep);
+  color: #fff;
+}
+.parlons-app .debate-prompt {
+  cursor: default;
+}
+.debate-sides {
+  display: flex !important;
+  flex: none;
+  gap: 6px !important;
+}
+.debate-sides button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--sage-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sage-ink);
+  cursor: pointer;
+}
+.prep-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prep-words button {
+  display: grid;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 14px;
+  text-align: left;
+  border: 1px solid var(--sage-border);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--sage-ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+.prep-words button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.prep-words small {
+  font-size: 13px;
+  color: var(--sage-muted);
+}
+@media (max-width: 700px) {
+  .category-grid > .category-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.parlons-app .scene-search input:focus,
+.parlons-app .scene-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

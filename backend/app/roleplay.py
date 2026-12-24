@@ -1,6 +1,13 @@
 """Extra guidance for rehearsing a real errand; free chat and challenges keep their own."""
 
-TU_SCENES = {"self_intro", "friends", "invite", "decline", "lunch"}
+import json
+from pathlib import Path
+
+TU_SCENES = {
+    scene["id"]
+    for scene in json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf-8"))
+    if scene["register"] == "tu" and scene["category"] != "challenge" and scene["id"] != "daily"
+}
 
 
 def role_guidance(topic: str, counterpart: str | None = None) -> str:

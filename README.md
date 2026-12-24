@@ -22,6 +22,11 @@ tests, builds, or the included offline evaluations.**
   official page. Re-read the linked pages regularly; rules change.
 - `backend/app/catalog.json` is the source of truth for scenes; run
   `python scripts/sync_catalog.py` after editing it.
+- Scenes are grouped by where the learner is going (nine categories, one level of groups). The
+  catalog's `category`, `group`, `register` and order drive the menus; group names are in
+  `frontend/lib/practice-navigation.ts`. A new scene also needs a sheet (`prep-more.ts`), key
+  words and search terms (`scene-words.ts`) and surprises (`scenario_events.py`).
+- Home search understands Chinese, English and French, with or without accents.
 
 ## 手机打开临时测试网址
 
