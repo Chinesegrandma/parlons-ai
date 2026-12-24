@@ -1,4 +1,5 @@
-import { assistantOpening } from "../lib/persona";
+import { sceneOpening } from "../lib/persona";
+import { catalog } from "../lib/catalog";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -27,13 +28,14 @@ it("keeps custom situations and learning preferences with the new home flow", as
   await user.selectOptions(screen.getByLabelText("Practice focus"), "grammar");
   await user.selectOptions(screen.getByLabelText("Practice level"), "C1");
   await user.click(screen.getByRole("button", { name: "Close settings" }));
-  await user.click(screen.getByText("Create your own situation"));
+  await user.click(screen.getByText("Not listed? Describe your own situation"));
   await user.type(
-    screen.getByLabelText("What would you like to practice?"),
+    screen.getByLabelText("What do you need to do?"),
     "Meeting with a manager",
   );
+  await user.click(screen.getByRole("button", { name: "Prepare me →" }));
   await user.click(
-    screen.getByRole("button", { name: "Enter conversation →" }),
+    await screen.findByRole("button", { name: "Start rehearsal" }),
   );
   await screen.findByRole("heading", { name: "Your scenario" });
   const saved = JSON.parse(
@@ -45,6 +47,8 @@ it("keeps custom situations and learning preferences with the new home flow", as
     focus: "grammar",
     level: "C1",
     explanation_language: "English",
+    goals: ["Say why you came", "Ask what happens next", "Confirm"],
+    twist: true,
   });
 });
 it("preserves saved expressions and spaced review records after remount", async () => {
@@ -94,9 +98,7 @@ it("defers inline corrections in conversation mode and offers an end review", as
   const user = userEvent.setup();
   render(<Studio demo />);
   await user.click(screen.getByRole("button", { name: "直接开始聊天" }));
-  await screen.findByText(
-    assistantOpening("Salut ! Comment s’est passée ta journée ?"),
-  );
+  await screen.findByText(sceneOpening(catalog[0]));
   await user.click(screen.getByRole("button", { name: "连续对话" }));
   await user.type(
     screen.getByRole("textbox", { name: /^(Message|输入内容)$/ }),
@@ -118,8 +120,9 @@ it("keeps word-level correction cards and saving them to the notebook", async ()
   const user = userEvent.setup();
   render(<Studio demo />);
   await user.click(screen.getByRole("button", { name: "日常" }));
-  await user.click(screen.getByRole("button", { name: /咖啡馆.*进入对话/ }));
-  await screen.findByRole("heading", { name: "咖啡馆" });
+  await user.click(screen.getByRole("button", { name: /咖啡馆.*准备并演练/ }));
+  await user.click(screen.getByRole("button", { name: "开始演练" }));
+  await screen.findByRole("region", { name: "法语对话" });
   await user.type(
     screen.getByRole("textbox", { name: /^(Message|输入内容)$/ }),
     "Je voudrais une café.",

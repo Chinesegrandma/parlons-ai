@@ -73,11 +73,22 @@ export function NotebookPanel({
         </button>
       </div>
       <p className="mode-description">
+        {learning.account
+          ? t("自动同步到你的账号。", "Synced to your account.")
+          : t("保存在当前设备。", "Saved on this device.")}{" "}
         {t(
-          "保存在当前设备。先确认建议，再加入复习；复习记录不是能力评分。",
-          "Saved on this device. Confirm suggestions before reviewing; review records are not proficiency scores.",
+          "先确认建议，再加入复习；复习记录不是能力评分。",
+          "Confirm suggestions before reviewing; review records are not proficiency scores.",
         )}
       </p>
+      {learning.syncError && (
+        <p role="alert">
+          {t(
+            "暂时没能同步到账号，笔记仍保存在这台设备上。",
+            "Could not sync to your account. Your notes are still on this device.",
+          )}
+        </p>
+      )}
       {learning.storageError && (
         <p role="alert">
           {t(

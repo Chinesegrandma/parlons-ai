@@ -1,86 +1,61 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { PracticeGuide } from "../components/PracticeGuide";
-import { ScenarioLibrary } from "../components/ScenarioLibrary";
+import { SceneAids } from "../components/SceneAids";
 import { Composer } from "../components/Composer";
-import { practice } from "../lib/practice";
-import { scenarios } from "../lib/scenarios";
-import { topics } from "../lib/types";
+import { catalog } from "../lib/catalog";
+import { prep, sceneSheet, survival } from "../lib/prep";
 
-it("legacy scene hints remain available while the full catalog includes new situations", () => {
-  expect(topics.length).toBeGreaterThan(8);
-  for (const { id } of topics) {
-    expect(practice[id].goals).toHaveLength(3);
-    expect(scenarios[id].starters).toHaveLength(3);
-    expect(scenarios[id].label).toBeTruthy();
+it("every scene has complete bilingual preparation", () => {
+  expect(Object.keys(prep).sort()).toEqual(catalog.map((s) => s.id).sort());
+  const chinese = /[\u4e00-\u9fff]/;
+  for (const { id, en } of catalog) {
+    const english = JSON.stringify(sceneSheet(id, en, "en"));
+    expect(english, id).not.toMatch(chinese);
+    const scene = prep[id];
+    expect(scene.phrases, id).toHaveLength(5);
+    expect(scene.questions, id).toHaveLength(3);
+    for (const [fr, zh, meaning] of [
+      ...scene.phrases,
+      ...scene.questions,
+      ...survival,
+    ]) {
+      expect(fr).not.toMatch(chinese);
+      expect(fr.length).toBeLessThanOrEqual(200); // Reusable audio limit.
+      expect(zh).toMatch(chinese);
+      expect(meaning.trim()).toBeTruthy();
+    }
+    for (const goal of scene.goals)
+      expect(goal[0].length).toBeLessThanOrEqual(200);
+    for (const source of scene.sources || [])
+      expect(source.url).toMatch(/^https:\/\//);
   }
 });
 
-it("searches the scene library and starts the selected topic", async () => {
-  const select = vi.fn();
-  const user = userEvent.setup();
-  render(<ScenarioLibrary onSelect={select} disabled={false} />);
-  await user.click(screen.getByRole("button", { name: "探索 8 个生活场景" }));
-  await user.type(
-    screen.getByRole("textbox", { name: "搜索练习场景" }),
-    "购物",
-  );
-  expect(
-    screen.queryByRole("button", { name: "开始预约看诊练习" }),
-  ).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "开始逛街购物练习" }));
-  expect(select).toHaveBeenCalledWith("shopping");
-  expect(
-    screen.queryByRole("textbox", { name: "搜索练习场景" }),
-  ).not.toBeInTheDocument();
-});
-
-it("never sends a hint and protects an existing draft", async () => {
+it("never sends a phrase and protects an existing draft", async () => {
   const use = vi.fn();
   const user = userEvent.setup();
-  const view = render(
-    <PracticeGuide
-      topic="restaurant"
-      disabled={false}
-      hasDraft={true}
-      onUse={use}
-    />,
-  );
-  await user.click(screen.getByRole("button", { name: "提示：说明用餐人数" }));
-  expect(screen.getByRole("button", { name: "填入草稿" })).toBeDisabled();
-  expect(use).not.toHaveBeenCalled();
-  view.rerender(
-    <PracticeGuide
-      topic="restaurant"
-      disabled={false}
-      hasDraft={false}
-      onUse={use}
-    />,
-  );
-  await user.click(screen.getByRole("button", { name: "填入草稿" }));
-  expect(use).toHaveBeenCalledWith(scenarios.restaurant.starters[0]);
-});
-
-it("records reversible self-reported tasks without claiming an AI score", async () => {
-  const user = userEvent.setup();
-  render(
-    <PracticeGuide
-      topic="cafe"
-      disabled={false}
-      hasDraft={false}
-      onUse={vi.fn()}
-    />,
-  );
-  for (const goal of practice.cafe.goals) {
-    await user.click(screen.getByRole("button", { name: `标记任务：${goal}` }));
-  }
-  expect(screen.getByText("3/3")).toBeInTheDocument();
-  expect(screen.getByRole("status")).toHaveTextContent("三个小目标");
-  await user.click(
-    screen.getByRole("button", { name: `标记任务：${practice.cafe.goals[0]}` }),
-  );
-  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  const props = {
+    language: "zh" as const,
+    sheet: sceneSheet("restaurant", "餐厅", "zh"),
+    stuck: false,
+    disabled: false,
+    speechReady: true,
+    onSpeak: vi.fn(),
+    onSave: vi.fn(),
+    isSaved: () => false,
+    onUse: use,
+    onHelp: vi.fn(),
+    onOpenRescue: vi.fn(),
+    describeError: (message: string) => message,
+  };
+  const view = render(<SceneAids {...props} hasDraft />);
+  await user.click(screen.getByRole("button", { name: "常用句" }));
+  const first = screen.getAllByRole("button", { name: "用这句" })[0];
+  expect(first).toBeDisabled();
+  view.rerender(<SceneAids {...props} hasDraft={false} />);
+  await user.click(screen.getAllByRole("button", { name: "用这句" })[0]);
+  expect(use).toHaveBeenCalledWith(prep.restaurant.phrases[0][0]);
 });
 
 it("preserves multiline drafts with Shift+Enter and sends with Enter", () => {

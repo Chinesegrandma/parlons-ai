@@ -17,3 +17,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+// jsdom has no layout, so scrolling is a no-op there.
+window.scrollTo = vi.fn() as typeof window.scrollTo;

@@ -1,10 +1,10 @@
-import { assistantOpening } from "./persona";
+import { sceneOpening } from "./persona";
 import { catalog } from "./catalog";
 import type { api } from "./api";
 import type { Session, Topic } from "./types";
 
 const openings = Object.fromEntries(
-  catalog.map((scene) => [scene.id, assistantOpening(scene.opening)]),
+  catalog.map((scene) => [scene.id, sceneOpening(scene)]),
 ) as Record<Topic, string>;
 const sessions = new Map<string, Session>();
 const KEY = "parlons-local-demo-data";
@@ -65,20 +65,25 @@ function tone() {
 /** Local, scripted UI demonstration. No fetch, providers, microphone or real evaluation. */
 export const demoApi: typeof api = {
   rewrite: async (text, style, language) => ({
-    expression: style === "polite"
-      ? "Est-ce que vous pourriez me donner un coup de main, s'il vous plaît ?"
-      : "Tu peux me filer un coup de main ?",
-    explanation: language === "zh"
-      ? style === "polite"
-        ? "示例：礼貌、自然，适合不熟悉的人或正式场合。"
-        : "示例：适合熟悉的朋友之间，口语化但不粗俗。"
-      : style === "polite"
-        ? "Demo: polite and natural for formal settings."
-        : "Demo: casual contemporary French among friends.",
+    expression:
+      style === "polite"
+        ? "Est-ce que vous pourriez me donner un coup de main, s'il vous plaît ?"
+        : "Tu peux me filer un coup de main ?",
+    explanation:
+      language === "zh"
+        ? style === "polite"
+          ? "示例：礼貌、自然，适合不熟悉的人或正式场合。"
+          : "示例：适合熟悉的朋友之间，口语化但不粗俗。"
+        : style === "polite"
+          ? "Demo: polite and natural for formal settings."
+          : "Demo: casual contemporary French among friends.",
   }),
 
   translate: async (_text, language) => ({
-    translation: language === "zh" ? "演示翻译：这是法语回答的中文意思。" : "Demo translation of this French reply.",
+    translation:
+      language === "zh"
+        ? "演示翻译：这是法语回答的中文意思。"
+        : "Demo translation of this French reply.",
   }),
   health: async () => ({
     mode: "mock",
@@ -100,11 +105,11 @@ export const demoApi: typeof api = {
           {
             id: 1,
             role: "assistant",
-            content: options?.situation
-              ? assistantOpening(
-                  "Bonjour ! On joue cette situation ensemble. De quoi avez-vous besoin ?",
-                )
-              : openings[topic],
+            content:
+              options?.opening ||
+              (options?.situation && topic === "daily"
+                ? "Bonjour ! Je vous écoute. De quoi avez-vous besoin ?"
+                : openings[topic]),
           },
         ],
       });
@@ -184,6 +189,82 @@ export const demoApi: typeof api = {
     save();
     return { reply, correction, mode: "mock" };
   },
+  savedReview: async () => ({
+    summary: "这是预设演示总结，不评估真实语言水平。",
+    strengths: [],
+    corrections: [],
+  }),
+  sessions: async () => {
+    restore();
+    return {
+      sessions: [...sessions.values()]
+        .map((session) => ({
+          id: session.id,
+          topic: session.topic,
+          created_at: "",
+          situation: session.options?.situation || "",
+          turns: session.messages.filter((m) => m.role === "user").length,
+          reviewed: false,
+        }))
+        .filter((item) => item.turns > 0)
+        .reverse(),
+    };
+  },
+  deleteSession: async (id) => {
+    sessions.delete(id);
+    save();
+    return { deleted: true };
+  },
+  help: async (_id, _wanted, _level, language) => ({
+    suggestions: [
+      {
+        fr: "Je voudrais prendre rendez-vous, s’il vous plaît.",
+        meaning:
+          language === "zh" ? "示例：我想预约。" : "Demo: a polite request.",
+      },
+    ],
+  }),
+  prepare: async (_situation, _level, language) => {
+    const zh = language === "zh";
+    return {
+      partner: "une personne à l’accueil",
+      partner_label: zh ? "前台工作人员（示例）" : "Receptionist (demo)",
+      opening: "Bonjour, je vous écoute. Que puis-je faire pour vous ?",
+      goals: zh
+        ? ["说明来意", "问清下一步", "复述确认"]
+        : ["Say why you came", "Ask what happens next", "Confirm"],
+      phrases: [
+        {
+          fr: "Bonjour, je viens pour une question.",
+          meaning: zh ? "您好，我来咨询一件事。" : "Hello, I have a question.",
+        },
+      ],
+      questions: [
+        {
+          fr: "C’est à quel sujet ?",
+          meaning: zh ? "是关于什么事？" : "What is it about?",
+        },
+      ],
+    };
+  },
+  debrief: async ({ language }) => ({
+    explanation:
+      language === "zh"
+        ? "示例：对方可能是在请你补一份材料。"
+        : "Demo: they were probably asking for another document.",
+    phrases: [
+      {
+        fr: "Quel document manque-t-il exactement ?",
+        meaning:
+          language === "zh" ? "具体缺哪份材料？" : "Which one is missing?",
+      },
+    ],
+    next_situation: "L’employé demande un document supplémentaire.",
+  }),
+  notebook: async () => ({ version: 0, data: null }),
+  saveNotebook: async (version) => ({ version: version + 1 }),
+  account: async () => ({ username: null }),
+  deleteAccount: async () => ({ deleted: true }),
   review: async (_id, language) => ({
     summary:
       language === "en"

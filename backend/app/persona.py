@@ -1,4 +1,8 @@
-"""The assistant identity is part of the persisted opening, not a second chat turn."""
+"""The assistant identity is part of the persisted opening, not a second chat turn.
+
+Only free chat is introduced: in every other scene the learner should meet the bank
+adviser or the baker straight away, exactly as they will outside.
+"""
 
 import re
 

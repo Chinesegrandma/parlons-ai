@@ -80,7 +80,7 @@ def main():
     parser.add_argument(
         "--tunnel",
         action="store_true",
-        help="Publish a password-protected temporary HTTPS URL using cloudflared",
+        help="Publish a temporary HTTPS URL with per-person accounts using cloudflared",
     )
     parser.add_argument("--port", type=int, default=3000)
     parser.add_argument("--api-port", type=int, default=8000)
@@ -217,7 +217,8 @@ def main():
         if args.tunnel:
             wait_for(f"http://127.0.0.1:{args.api_port}/health/live", processes)
             print(
-                f"\nPrivate tunnel site password: {env['SITE_PASSWORD']}\n"
+                f"\nInvitation code (needed once, to create an account): {env['SITE_PASSWORD']}\n"
+                "Existing accounts sign in with their own username and password.\n"
                 "Open the https://….trycloudflare.com URL printed below. "
                 "Keep this terminal running; Ctrl+C stops access.\n",
                 flush=True,

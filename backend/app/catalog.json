@@ -41,24 +41,24 @@
     "group": "hospital",
     "zh": "描述症状",
     "en": "Describe symptoms",
-    "role": "décrire des symptômes fictifs pour pratiquer le français ; pas de diagnostic ni conseil médical",
-    "opening": "Bonjour ! Pour cet exercice de français, pouvez-vous expliquer ce qui vous amène ?"
+    "role": "une consultation fictive chez le médecin généraliste ; tu poses des questions simples sur les symptômes, sans diagnostic ni conseil médical",
+    "opening": "Bonjour, installez-vous. Qu’est-ce qui vous amène ?"
   },
   {
     "id": "renting",
-    "category": "admin",
+    "category": "housing",
     "group": "",
-    "zh": "租房",
-    "en": "Rent a home",
+    "zh": "租房看房",
+    "en": "Visit and rent a home",
     "role": "visiter et louer un logement ; tu es un agent immobilier",
-    "opening": "Bonjour ! Vous recherchez un appartement dans quel quartier ?"
+    "opening": "Bonjour, bienvenue ! C’est vous qui venez pour la visite de l’appartement ?"
   },
   {
     "id": "post",
     "category": "admin",
     "group": "",
-    "zh": "邮局",
-    "en": "At the post office",
+    "zh": "寄包裹",
+    "en": "Send a parcel",
     "role": "envoyer un colis ; tu es au guichet de la poste",
     "opening": "Bonjour ! Vous souhaitez envoyer une lettre ou un colis ?"
   },
@@ -102,8 +102,8 @@
     "id": "transport",
     "category": "daily",
     "group": "",
-    "zh": "交通",
-    "en": "Getting around",
+    "zh": "买车票",
+    "en": "Buy a ticket",
     "role": "acheter un billet de transport ; tu es au guichet",
     "opening": "Bonjour ! Pour quelle destination souhaitez-vous un billet ?"
   },
@@ -123,7 +123,7 @@
     "zh": "自我介绍",
     "en": "Introduce yourself",
     "role": "faire connaissance ; tu es une nouvelle connaissance",
-    "opening": "Salut ! Je m’appelle Camille. Et toi, comment tu t’appelles ?"
+    "opening": "Salut ! Moi, c’est Camille. Et toi, comment tu t’appelles ?"
   },
   {
     "id": "friends",
@@ -173,7 +173,7 @@
   {
     "id": "report",
     "category": "study",
-    "group": "",
+    "group": "work",
     "zh": "工作汇报",
     "en": "Give a work update",
     "role": "faire un point sur un projet ; tu es le responsable et poses des questions concrètes",
@@ -187,5 +187,185 @@
     "en": "Job interview",
     "role": "un entretien d’embauche ; tu es le recruteur et poses une question à la fois",
     "opening": "Bonjour ! Pouvez-vous vous présenter en quelques phrases ?"
+  },
+  {
+    "id": "caf",
+    "category": "admin",
+    "group": "",
+    "zh": "CAF 房补",
+    "en": "Housing benefit (CAF)",
+    "role": "un rendez-vous à la CAF au sujet d’une demande d’aide au logement ; tu es l’agent d’accueil",
+    "opening": "Bonjour, asseyez-vous. C’est à quel sujet ?"
+  },
+  {
+    "id": "residence",
+    "category": "admin",
+    "group": "",
+    "zh": "续居留",
+    "en": "Renew a residence permit",
+    "role": "une question sur le renouvellement d’un titre de séjour étudiant ; tu es l’agent au guichet de la préfecture",
+    "opening": "Bonjour. Vous avez votre convocation, s’il vous plaît ?"
+  },
+  {
+    "id": "ameli",
+    "category": "admin",
+    "group": "",
+    "zh": "社保（Ameli）",
+    "en": "Health insurance (Ameli)",
+    "role": "une question sur un dossier d’assurance maladie étudiant ; tu es le conseiller de la CPAM au téléphone",
+    "opening": "Assurance Maladie, bonjour. Quel est le motif de votre appel ?"
+  },
+  {
+    "id": "edl",
+    "category": "housing",
+    "group": "",
+    "zh": "入住验房",
+    "en": "Move-in inspection",
+    "role": "un état des lieux d’entrée ; tu es l’agent immobilier et vous faites le tour du logement ensemble",
+    "opening": "Bonjour ! On commence l’état des lieux par l’entrée ?"
+  },
+  {
+    "id": "repair",
+    "category": "housing",
+    "group": "",
+    "zh": "报修",
+    "en": "Report a repair",
+    "role": "signaler une panne dans le logement ; tu es le propriétaire ou le gestionnaire au téléphone",
+    "opening": "Allô, bonjour. Oui, je vous écoute, il y a un problème dans le logement ?"
+  },
+  {
+    "id": "deposit",
+    "category": "housing",
+    "group": "",
+    "zh": "要回押金",
+    "en": "Get the deposit back",
+    "role": "réclamer la restitution du dépôt de garantie après le départ ; tu es le propriétaire",
+    "opening": "Allô ? Ah, bonjour. Vous appelez pour l’appartement ?"
+  },
+  {
+    "id": "parcel",
+    "category": "admin",
+    "group": "",
+    "zh": "取包裹",
+    "en": "Collect a parcel",
+    "role": "retirer un colis au bureau de poste ; tu es au guichet",
+    "opening": "Bonjour ! C’est pour un retrait ?"
+  },
+  {
+    "id": "phone_plan",
+    "category": "daily",
+    "group": "phone",
+    "zh": "办手机卡",
+    "en": "Get a phone plan",
+    "role": "choisir un forfait mobile en boutique ; tu es le vendeur",
+    "opening": "Bonjour ! Vous cherchez un forfait ou un téléphone ?"
+  },
+  {
+    "id": "phone_cancel",
+    "category": "daily",
+    "group": "phone",
+    "zh": "退订套餐",
+    "en": "Cancel a contract",
+    "role": "résilier un abonnement mobile ou internet ; tu es le conseiller au téléphone",
+    "opening": "Bonjour, service résiliation. Que puis-je faire pour vous ?"
+  },
+  {
+    "id": "pharmacy",
+    "category": "daily",
+    "group": "",
+    "zh": "药房",
+    "en": "At the pharmacy",
+    "role": "acheter un produit à la pharmacie ; tu es le pharmacien, sans donner de vrai conseil médical",
+    "opening": "Bonjour ! Vous avez une ordonnance ?"
+  },
+  {
+    "id": "bakery",
+    "category": "daily",
+    "group": "",
+    "zh": "面包店",
+    "en": "At the bakery",
+    "role": "acheter du pain à la boulangerie à une heure d’affluence ; tu es le vendeur ou la vendeuse",
+    "opening": "Bonjour, c’est à qui ? Qu’est-ce qu’il vous fallait ?"
+  },
+  {
+    "id": "return_item",
+    "category": "daily",
+    "group": "",
+    "zh": "退换商品",
+    "en": "Return an item",
+    "role": "échanger ou rendre un article acheté récemment ; tu es le vendeur ou la vendeuse",
+    "opening": "Bonjour ! Je peux vous aider ?"
+  },
+  {
+    "id": "train_refund",
+    "category": "daily",
+    "group": "",
+    "zh": "火车晚点退票",
+    "en": "Delayed or cancelled train",
+    "role": "un train en retard ou annulé ; tu es l’agent en gare",
+    "opening": "Bonjour. Votre train a été supprimé ou il a du retard ?"
+  },
+  {
+    "id": "hotel",
+    "category": "daily",
+    "group": "",
+    "zh": "酒店入住",
+    "en": "Hotel check-in",
+    "role": "arriver à l’hôtel ; tu es le réceptionniste",
+    "opening": "Bonsoir et bienvenue ! Vous avez une réservation ?"
+  },
+  {
+    "id": "lunch",
+    "category": "social",
+    "group": "",
+    "zh": "和同事同学吃午饭",
+    "en": "Lunch with colleagues",
+    "role": "une pause déjeuner ; tu es un collègue ou un camarade de classe",
+    "opening": "Ah, tu tombes bien ! On va manger, tu viens avec nous ?"
+  },
+  {
+    "id": "first_day",
+    "category": "study",
+    "group": "work",
+    "zh": "第一天入职",
+    "en": "First day at work",
+    "role": "le premier jour dans une entreprise ; tu es le collègue qui accueille la nouvelle recrue",
+    "opening": "Bonjour et bienvenue dans l’équipe ! Vous avez trouvé facilement ?"
+  },
+  {
+    "id": "disagree",
+    "category": "study",
+    "group": "work",
+    "zh": "礼貌表达不同意见",
+    "en": "Disagree politely",
+    "role": "une réunion où tu proposes une solution ; tu es un collègue et tu écoutes les objections",
+    "opening": "Alors, je propose qu’on commence par la présentation dès lundi. Qu’en pensez-vous ?"
+  },
+  {
+    "id": "report_theft",
+    "category": "emergency",
+    "group": "",
+    "zh": "报警：东西被偷",
+    "en": "Report a theft",
+    "role": "déposer plainte pour un vol au commissariat ; tu es le policier à l’accueil",
+    "opening": "Bonjour. Qu’est-ce qui vous est arrivé ?"
+  },
+  {
+    "id": "emergency_call",
+    "category": "emergency",
+    "group": "",
+    "zh": "打急救电话",
+    "en": "Emergency call",
+    "role": "un appel d’entraînement fictif aux secours ; tu es l’opérateur, tu poses des questions courtes sur le lieu et la situation",
+    "opening": "Samu, bonjour. Dites-moi ce qui se passe et où vous êtes."
+  },
+  {
+    "id": "clarify",
+    "category": "clarify",
+    "group": "",
+    "zh": "听不懂怎么办",
+    "en": "When you don’t understand",
+    "role": "un employé explique une démarche un peu vite ; l’apprenant s’entraîne à faire répéter, ralentir, reformuler et confirmer",
+    "opening": "Alors, il faut me ramener l’attestation avant vendredi, sinon le dossier est classé, d’accord ?"
   }
 ]

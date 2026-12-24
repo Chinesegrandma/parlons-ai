@@ -4,7 +4,13 @@ import type {
   Topic,
   Transcript,
   Language,
-  PracticeMode,
+  ChatPreferences,
+  Preparation,
+  Phrase,
+  Debrief,
+  Outcome,
+  HistoryItem,
+  Account,
   Review,
   PracticeOptions,
   Voice,
@@ -12,7 +18,14 @@ import type {
   RewriteSuggestion,
 } from "./types";
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status = 0,
+  ) {
+    super(message);
+  }
+}
 async function failure(response: Response): Promise<ApiError> {
   let detail = `Request failed (${response.status})`;
   try {
@@ -28,7 +41,10 @@ async function failure(response: Response): Promise<ApiError> {
   } catch {
     /* Non-JSON proxy errors use the HTTP status fallback. */
   }
-  return new ApiError(detail);
+  // The sign-in expired: the gateway answers 401 only for that reason.
+  if (response.status === 401 && detail === "Login required")
+    window.location.assign("/auth/login");
+  return new ApiError(detail, response.status);
 }
 
 const API = process.env.NEXT_PUBLIC_API_URL || "/api/backend";
@@ -52,7 +68,7 @@ export const api = {
     session_id: string,
     message: string,
     transcript_id?: string,
-    preferences?: { language: Language; practice_mode: PracticeMode },
+    preferences?: ChatPreferences,
   ) =>
     request<{ reply: string; correction: string; mode: string }>(
       "/chat",
@@ -70,6 +86,39 @@ export const api = {
       ...json({ language }),
       signal,
     }),
+  savedReview: (id: string) => request<Review>(`/sessions/${id}/review`),
+  sessions: () => request<{ sessions: HistoryItem[] }>("/sessions"),
+  deleteSession: (id: string) =>
+    request<{ deleted: boolean }>(`/sessions/${id}/delete`, { method: "POST" }),
+  help: (
+    session_id: string,
+    wanted: string,
+    level: PracticeOptions["level"],
+    language: Language,
+  ) =>
+    request<{ suggestions: Phrase[] }>(
+      "/help",
+      json({ session_id, wanted, level, language }),
+    ),
+  prepare: (
+    situation: string,
+    level: PracticeOptions["level"],
+    language: Language,
+  ) => request<Preparation>("/prepare", json({ situation, level, language })),
+  debrief: (body: {
+    topic: Topic;
+    situation: string;
+    outcome: Outcome;
+    notes: string;
+    level: PracticeOptions["level"];
+    language: Language;
+  }) => request<Debrief>("/debrief", json(body)),
+  notebook: () => request<{ version: number; data: unknown }>("/notebook"),
+  saveNotebook: (version: number, data: unknown) =>
+    request<{ version: number }>("/notebook", json({ version, data })),
+  account: () => request<Account>("/account"),
+  deleteAccount: (password: string) =>
+    request<{ deleted: boolean }>("/account/delete", json({ password })),
   transcribe: (sessionId: string, audio: Blob, signal: AbortSignal) => {
     const form = new FormData();
     form.append("session_id", sessionId);
@@ -84,9 +133,15 @@ export const api = {
       signal,
     });
   },
-  synthesize: async (text: string, signal: AbortSignal, voice = "default") => {
+  synthesize: async (
+    text: string,
+    signal: AbortSignal,
+    voice = "default",
+    // Fixed study phrases only: the server may keep and replay their audio.
+    reusable = false,
+  ) => {
     const response = await fetch(`${API}/speech/synthesize`, {
-      ...json({ text, voice }),
+      ...json(reusable ? { text, voice, reusable } : { text, voice }),
       signal,
     });
     if (!response.ok) throw await failure(response);

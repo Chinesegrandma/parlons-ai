@@ -15,10 +15,29 @@ export function releaseSilence() {
   prepared = null;
   if (old && old.state !== "closed") void old.close().catch(() => {});
 }
+const MIN_THRESHOLD = 0.015; // Quiet room.
+const MAX_THRESHOLD = 0.05; // Never demand shouting, however loud the room is.
+const MIN_SPEECH_MS = 300;
+/**
+ * onEnd: the learner spoke, then paused for pauseMs.
+ * onIdle: nothing has been said for idleMs; still listening, so offer help.
+ * onEmpty: nothing was said for emptyMs; stop before recording a minute of silence.
+ */
 export function watchSilence(
   stream: MediaStream,
   onEnd: () => void,
   onEmpty: () => void,
+  {
+    pauseMs = 2500,
+    idleMs = 12000,
+    emptyMs = 55000,
+    onIdle = () => {},
+  }: {
+    pauseMs?: number;
+    idleMs?: number;
+    emptyMs?: number;
+    onIdle?: () => void;
+  } = {},
 ) {
   prepareSilence();
   const context = prepared!;
@@ -32,6 +51,10 @@ export function watchSilence(
     voiced = 0,
     previous = started,
     done = false,
+    idle = false,
+    // Background level: drops at once when it gets quieter, rises only slowly, so
+    // a steady café hum is learned while the learner's own voice is not.
+    floor = Infinity,
     frame = 0;
   void context.resume().catch(() => {
     if (done) return;
@@ -51,17 +74,33 @@ export function watchSilence(
     const rms = Math.sqrt(
       samples.reduce((sum, value) => sum + value * value, 0) / samples.length,
     );
-    if (rms > 0.015) {
-      voiced += Math.min(now - previous, 100);
+    const elapsed = Math.min(now - previous, 100);
+    if (now - started < 300)
+      floor = Math.max(floor === Infinity ? 0 : floor, rms);
+    else if (rms < floor) floor = rms;
+    else floor += (rms - floor) * (1 - Math.exp(-elapsed / 8000));
+    const threshold = Math.min(
+      MAX_THRESHOLD,
+      Math.max(MIN_THRESHOLD, floor * 2.5),
+    );
+    if (rms > threshold) {
+      voiced += elapsed;
       lastVoice = now;
+    } else if (voiced < MIN_SPEECH_MS) {
+      // A door or a cough is forgotten instead of adding up to "speech".
+      voiced = Math.max(0, voiced - elapsed / 2);
     }
     previous = now;
-    if (voiced >= 300 && now - lastVoice >= 1400) {
+    if (voiced >= MIN_SPEECH_MS && now - lastVoice >= pauseMs) {
       cleanup();
       onEnd();
       return;
     }
-    if (voiced < 300 && now - started >= 12000) {
+    if (voiced < MIN_SPEECH_MS && !idle && now - started >= idleMs) {
+      idle = true;
+      onIdle();
+    }
+    if (voiced < MIN_SPEECH_MS && now - started >= emptyMs) {
       if (done) return;
       cleanup();
       onEmpty();

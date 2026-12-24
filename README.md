@@ -10,34 +10,46 @@ tests, builds, or the included offline evaluations.**
 
 ## 手机打开临时测试网址
 
-已支持“本地运行 + Cloudflare 临时隧道”，保留口令登录与限流，
+已支持“本地运行 + Cloudflare 临时隧道”，每人用邀请码建自己的账号，并有个人与全站限流，
 不需要 Render。运行 `python scripts/run_local.py --tunnel` 先验证模拟流程；
-真实调用使用 `--tunnel --real`。终端会显示 HTTPS 地址和本次访问口令。
+真实调用使用 `--tunnel --real`。终端会显示 HTTPS 地址和本次邀请码。
 安装、密钥输入和关闭方法见 [临时隧道指南](docs/TEMPORARY_TUNNEL.md)。
 
 ## Features
 
-- A category-first practice home: life admin, everyday life, social life, study/work,
-  and interviews. Bank, hospital and university groups expand into specific situations;
-  selecting a leaf enters chat immediately. A separate button starts free chat.
-- Existing word-level correction cards, local notebook and spaced review records,
-  custom situations, voice selection, practice preferences and home-screen installation
-  remain available. Notebook data is local to a browser origin; export before changing
-  temporary tunnel addresses.
+- **Rehearse before going out.** 41 situations for students living in France (CAF,
+  residence permit, Ameli, viewings, inspections, repairs, deposits, parcels, phone
+  plans, pharmacy, train problems, reporting a theft, emergency calls, “I didn’t
+  understand”…). Each opens a one-minute preparation page: three goals, five sentences,
+  three likely questions, what to bring and dated links for administrative facts.
+- The AI plays the other person (clerk, landlord, doctor…); only free chat is with
+  Camille. An optional surprise is introduced after the second learner turn.
+- “Help me say it” (救我一下) turns a thought in any language into two sayable French
+  sentences without leaving the scene. A long silence offers help instead of closing.
+- A large-text cheat sheet can be saved, with audio, for offline use. After the errand,
+  a debrief explains the sentence that was missed and generates the next rehearsal.
+- Own situations get an AI-generated preparation page, labelled as such.
+- Past rehearsals and their last review can be reopened or deleted.
+- Word-level correction cards, notebook with spaced review, voices and installation.
+  On a shared site the notebook syncs to the learner's account; locally it stays in the
+  browser.
+- A shared site has one account per person, created with an invitation code. Every
+  conversation, transcript, review and notebook belongs to its owner. Paid calls,
+  including translation and rewriting, count towards personal and site-wide limits.
 - Guided practice keeps transcript review and feedback per turn. Conversation mode
-  detects a pause locally, transcribes and sends automatically, speaks the reply, then
+  detects a pause locally (1.5, 2.5 or 4 seconds, adjustable; it adapts to steady noise), transcribes and sends automatically, speaks the reply, then
   listens again. Pause now submits the current utterance and finishes its reply before
   pausing; Cancel, mode switching, leaving the page and errors stop unfinished capture.
   This is sequential STT → LLM → TTS, **not streaming or interruptible full-duplex audio**.
 - Finish & review examines the full stored text history for both strengths and
   corrections. Evidence quotes must occur in learner messages. Very long sessions are
   rejected explicitly rather than silently reviewed only in part. Reviews can miss errors;
-  they do not assess pronunciation and are not retained across refreshes.
+  they do not assess pronunciation. The latest one is stored with its session.
 - Chinese and English settings apply to the interface and newly generated explanations
   and reviews. French remains the practice language. Previous generated feedback is not
   retroactively translated. Settings call this “Language” and “Practice preferences.”
-- Camille is the default female AI assistant persona, with an inline illustrated avatar
-  and a short introduction persisted once in each new conversation opening.
+- Camille is the AI partner in free chat, with an inline illustrated avatar and a short
+  introduction persisted once in the opening of each free chat.
 - New English feedback has an explicit language contract and a bounded repair for
   clearly non-English explanations; French dialogue and corrected examples remain French.
 - Openings now autoplay once after entering a new conversation, respecting the saved
@@ -69,6 +81,9 @@ tests, builds, or the included offline evaluations.**
 ```text
 backend/
   app/main.py             # HTTP API, lifespan, SQLite persistence and migration
+  app/catalog.json        # Scenes, the source of truth (then run scripts/sync_catalog.py)
+  app/roleplay.py         # Role instructions and surprises
+  app/accounts.py         # Accounts; app/security.py is the shared-site gateway
   app/providers.py        # Validated provider responses and network-free mock transport
   tests/                  # API, persistence and offline evaluator regression tests
   requirements.txt        # Runtime dependencies
@@ -79,6 +94,7 @@ frontend/
   components/             # Topics, transcript composer, messages and playback settings
   hooks/                  # Session state, recording and audio lifecycle
   lib/                    # Typed API client and shared types
+  lib/prep.ts             # Preparation content, sources and the date they were checked
   tests/                  # React/jsdom interaction and lifecycle tests
   package-lock.json
   .env.local.example
@@ -92,7 +108,7 @@ scripts/check.sh          # Complete checks with mock mode forced on
 
 ## Interactive studio and offline demo
 
-The studio now includes four conversation scenes, phrase starters, a transcript
+The studio includes preparation pages, scene rehearsals, a transcript
 review step, an independent feedback panel, playback preferences and a usage guide.
 The layout adapts to desktop and mobile. Practice counts reflect actual messages,
 not invented scores or proficiency ratings.
@@ -194,6 +210,12 @@ Back up any valuable database before a version upgrade.
 | `FRONTEND_ORIGIN` | Default `http://localhost:3000`. |
 | `NEXT_PUBLIC_API_URL` | Optional browser API override; defaults to same-origin `/api/backend`. Never place keys here. |
 | `PARLONS_BACKEND_URL` | Frontend server-only proxy destination, default `http://127.0.0.1:8000`. |
+| `PARLONS_PUBLIC_SITE` | `true` turns on accounts and limits; set by `run_local.py --tunnel`. |
+| `SITE_PASSWORD` | Invitation code for creating an account on a shared site (12+ characters). |
+| `SESSION_SECRET` | Signs sign-in cookies on a shared site. |
+| `MAX_USERS` | Accounts allowed on the site; default 50. |
+| `USER_CALLS_PER_MINUTE`, `USER_CALLS_PER_DAY` | Paid requests per person; default 20 and 150. |
+| `MAX_CALLS_PER_MINUTE`, `MAX_CALLS_PER_DAY` | Paid requests for the whole site; default 60 and 600. |
 | `DATABASE_PATH` | Optional SQLite path; its parent directory must exist. |
 
 ## Automated checks — mock mode only
@@ -255,6 +277,9 @@ Text-only pronunciation prompts are never counted as speech recognition tests.
   reference transcripts/correction labels.
 - jsdom tests simulate playback restrictions and recording. Physical microphones,
   codecs, mobile browsers and real browser autoplay policies still need manual QA.
+- Administrative facts in `frontend/lib/prep.ts` were checked through web searches on
+  2026-12-24, without opening every official page. Rules change: re-read the linked pages
+  regularly and update `CHECKED_ON`.
 - Unsent drafts are held in page memory and are lost on refresh. Stored transcript
   text remains in the database, including discarded drafts, until a retention policy
   is implemented. Browser session restoration needs working local storage.
@@ -267,9 +292,9 @@ Text-only pronunciation prompts are never counted as speech recognition tests.
 
 ## Before production
 
-Do not expose this prototype publicly. Add authentication and per-user ownership
-checks for sessions/transcripts, authorization tests, rate limits, quotas and abuse
-controls, HTTPS and correct origin restrictions, and secure secrets management.
+Accounts, ownership checks, rate limits and quotas now exist for a small invited group.
+Before opening it to the public, add email verification or another self-service password
+reset, abuse monitoring, stable HTTPS hosting and secure secrets management.
 Add streaming/request-level upload limits (before multipart buffering), audio
 content validation, concurrent-turn controls and idempotent chat submissions.
 Establish consent, provider retention/data-processing settings, transcript/history

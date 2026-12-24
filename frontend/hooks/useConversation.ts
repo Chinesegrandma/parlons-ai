@@ -1,14 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../lib/api";
+import { readScoped, scoped } from "../lib/scope";
 import {
   topics,
   type Session,
   type PracticeOptions,
   type Topic,
   type Transcript,
-  type Language,
-  type PracticeMode,
+  type ChatPreferences,
 } from "../lib/types";
 
 const STORAGE_KEY = "parlons-session";
@@ -16,7 +16,7 @@ function storedSession(
   storageKey: string,
 ): { id: string; topic: Topic } | null {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+    const saved = JSON.parse(readScoped(storageKey) || "null");
     return saved &&
       typeof saved.id === "string" &&
       topics.some((t) => t.id === saved.topic)
@@ -28,7 +28,7 @@ function storedSession(
 }
 function saveSession(id: string, topic: Topic, storageKey: string) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ id, topic }));
+    localStorage.setItem(scoped(storageKey), JSON.stringify({ id, topic }));
   } catch {
     // Storage may be disabled. The current session still works in memory.
   }
@@ -90,8 +90,7 @@ export function useConversation(
   async function send(override?: {
     text: string;
     transcriptId?: string;
-    language?: Language;
-    practice_mode?: PracticeMode;
+    preferences?: ChatPreferences;
   }): Promise<string | null> {
     if (
       !session ||
@@ -106,12 +105,7 @@ export function useConversation(
     setBusy(true);
     setError("");
     try {
-      const preferences = override?.language
-        ? {
-            language: override.language,
-            practice_mode: override.practice_mode || ("guided" as PracticeMode),
-          }
-        : undefined;
+      const preferences = override?.preferences;
       const result = preferences
         ? await client.chat(
             session.id,
@@ -143,6 +137,25 @@ export function useConversation(
     }
   }
 
+  /** Continue a specific past conversation. */
+  function resume(id: string, topic: Topic) {
+    saveSession(id, topic, storageKey);
+    return start();
+  }
+  /** Drop a deleted conversation if it is the current or the resumable one. */
+  function forget(id: string) {
+    if (session?.id !== id && storedSession(storageKey)?.id !== id) return;
+    generation.current++;
+    try {
+      localStorage.removeItem(scoped(storageKey));
+    } catch {
+      // Nothing was stored.
+    }
+    setSession(null);
+    setInput("");
+    setTranscript(null);
+    setBusy(false);
+  }
   function acceptTranscript(value: Transcript) {
     setTranscript(value);
     setInput(value.original_text);
@@ -160,6 +173,8 @@ export function useConversation(
     error,
     setError,
     start,
+    resume,
+    forget,
     send,
     acceptTranscript,
     discard,

@@ -7,7 +7,7 @@ from app import providers
 
 
 def test_persona_opening_is_stored_once_and_sent_in_context(api, transport):
-    session = api.post("/sessions", json={"topic": "cafe"}).json()
+    session = api.post("/sessions", json={"topic": "daily"}).json()
     for _ in range(3):
         history = api.get(f"/sessions/{session['id']}").json()["messages"]
         assert len(history) == 1
@@ -25,6 +25,22 @@ def test_persona_opening_is_stored_once_and_sent_in_context(api, transport):
     )
     assert "Camille" in seen[0]["messages"][1]["content"]
     assert "ne la répète pas" in seen[0]["messages"][0]["content"]
+
+
+def test_scenes_open_in_character_without_the_assistant_introduction(api, transport):
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return providers.mock_response(request)
+
+    transport(handler)
+    session = api.post("/sessions", json={"topic": "bank_card"}).json()
+    assert "Camille" not in session["messages"][0]["content"]
+    api.post("/chat", json={"session_id": session["id"], "message": "Bonjour"})
+    prompt = seen[0]["messages"][0]["content"]
+    assert "conseiller bancaire" in prompt and "Vouvoie" in prompt
+    assert "Camille" not in prompt
 
 
 @pytest.mark.parametrize(

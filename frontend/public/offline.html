@@ -1,38 +1,151 @@
 <!doctype html>
-<html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  /><meta name="theme-color" content="#faf9f6" /><title>Parlons · Offline</title
-  ><style>
-    body {
-      background: #faf9f6;
-      color: #232323;
-      text-align: center;
-      margin: 18vh 24px;
-      font-family: Arial, sans-serif;
-    }
-    h1 {
-      font:
-        52px Georgia,
-        serif;
-    }
-    p {
-      font-size: 14px;
-      color: #777;
-      line-height: 1.8;
-    }
-    a {
-      display: inline-block;
-      margin-top: 24px;
-      color: #123bea;
-      padding: 16px;
-    }
-  </style>
-  <h1>À tout à l’heure.</h1>
-  <p>
-    You’re offline. Reconnect to continue your conversation.<br />Your saved
-    notebook stays in this browser.
-  </p>
-  <a href="/">Try again</a>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#edf1e7" />
+    <title>Parlons · 离线小抄</title>
+    <style>
+      body {
+        background: #edf1e7;
+        color: #203f34;
+        margin: 0 auto;
+        max-width: 640px;
+        padding: 28px 20px 60px;
+        font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+        line-height: 1.6;
+      }
+      h1 {
+        font:
+          34px Georgia,
+          serif;
+        margin: 0 0 6px;
+      }
+      details {
+        background: #fff;
+        border-radius: 20px;
+        padding: 6px 18px;
+        margin: 16px 0;
+      }
+      summary {
+        font-size: 19px;
+        font-weight: 600;
+        padding: 14px 0;
+        cursor: pointer;
+      }
+      h2 {
+        font-size: 13px;
+        color: #345346;
+        margin: 18px 0 4px;
+      }
+      article {
+        border-top: 1px solid #dfe6d8;
+        padding: 12px 0;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      article p {
+        margin: 0;
+        font:
+          22px/1.4 Georgia,
+          serif;
+      }
+      small,
+      li {
+        color: #345346;
+        font-size: 14px;
+      }
+      button,
+      a.retry {
+        min-width: 48px;
+        min-height: 48px;
+        border: 0;
+        border-radius: 24px;
+        background: #2c5142;
+        color: #fff;
+        font-size: 16px;
+      }
+      a.retry {
+        display: inline-block;
+        padding: 12px 22px;
+        text-decoration: none;
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>À tout à l’heure.</h1>
+    <p>
+      当前没有网络，但存过的小抄还能用。<br />You’re offline. Saved cheat sheets
+      still work.
+    </p>
+    <div id="sheets"></div>
+    <a class="retry" href="/">重新连接 / Try again</a>
+    <script>
+      // Learner text is only ever inserted as textContent, never as HTML.
+      const make = (tag, text, parent) => {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        parent.append(node);
+        return node;
+      };
+      const account = (document.cookie.match(
+        /(?:^|; )parlons_user=([a-f0-9]{24})(?:;|$)/,
+      ) || [])[1];
+      const key = "parlons-sheets" + (account ? ":" + account : "");
+      const root = document.getElementById("sheets");
+      const player = new Audio();
+      let sheets = [];
+      try {
+        sheets = JSON.parse(localStorage.getItem(key) || "[]");
+      } catch {
+        sheets = [];
+      }
+      async function addAudio(row, text) {
+        if (!("caches" in window)) return;
+        const cache = await caches.open("parlons-audio-v1");
+        const found = await cache.match(
+          "/offline-audio/" + encodeURIComponent(text),
+        );
+        if (!found) return;
+        const blob = await found.blob();
+        const button = make("button", "▶", row);
+        button.setAttribute("aria-label", "播放 " + text);
+        let url = "";
+        button.onclick = () => {
+          url = url || URL.createObjectURL(blob);
+          player.src = url;
+          player.play().catch(() => {});
+        };
+      }
+      sheets.forEach((sheet, index) => {
+        const box = make("details", "", root);
+        box.open = index === 0;
+        make("summary", sheet.title, box);
+        if (sheet.bring.items.length) {
+          make("h2", sheet.bring.heading, box);
+          const list = make("ul", "", box);
+          sheet.bring.items.forEach((item) => make("li", item, list));
+        }
+        sheet.sections.forEach((section) => {
+          make("h2", section.heading, box);
+          section.lines.forEach((line) => {
+            const row = make("article", "", box);
+            const words = make("div", "", row);
+            make("p", line.fr, words).lang = "fr";
+            make("small", line.meaning, words);
+            addAudio(row, line.fr).catch(() => {});
+          });
+        });
+      });
+      if (!sheets.length)
+        make(
+          "p",
+          "还没有存过小抄。联网后打开任意场景的“出门小抄”，点“存到手机”。",
+          root,
+        );
+    </script>
+  </body>
 </html>

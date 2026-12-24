@@ -1,5 +1,6 @@
-/* Never cache authenticated pages, API requests, audio, or conversation data. */
-const CACHE = "parlons-static-v1";
+/* Never cache authenticated pages, API requests, or conversations. Cheat sheets the learner
+   explicitly saves live in localStorage and the separate "parlons-audio-v1" cache. */
+const CACHE = "parlons-static-v2";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(["/offline.html"])),

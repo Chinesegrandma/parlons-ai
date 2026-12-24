@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { collectMemories, reviewMemory } from "../lib/learning";
+import { collectMemories, mergeNotebooks, reviewMemory } from "../lib/learning";
 import type { Session } from "../lib/types";
 const session: Session = {
   id: "s1",
@@ -53,4 +53,29 @@ it("schedules only explicit self-checks and resets after difficulty", () => {
     reviews: 0,
     due: 300,
   });
+});
+
+it("merges two devices: newest change wins and deletions stay deleted", () => {
+  const card = collectMemories({ cards: [], seen: [] }, session, 100).cards[0];
+  const phone = {
+    cards: [
+      { ...card, id: "a", corrected: "new", updated: 300 },
+      { ...card, id: "b" },
+      { ...card, id: "c", updated: 900 },
+    ],
+    seen: ["x"],
+  };
+  const laptop = {
+    cards: [{ ...card, id: "a", corrected: "old", updated: 200 }],
+    seen: ["y"],
+    deleted: { b: 500, c: 500 },
+  };
+  for (const merged of [
+    mergeNotebooks(phone, laptop),
+    mergeNotebooks(laptop, phone),
+  ]) {
+    expect(merged.cards.map((item) => item.id).sort()).toEqual(["a", "c"]);
+    expect(merged.cards.find((item) => item.id === "a")?.corrected).toBe("new");
+    expect([...merged.seen].sort()).toEqual(["x", "y"]);
+  }
 });

@@ -104,7 +104,11 @@ export function useSpeech(client = api, voice = "default") {
     }
   }
 
-  async function speak(text: string, wait = false): Promise<boolean> {
+  async function speak(
+    text: string,
+    wait = false,
+    phrase = false,
+  ): Promise<boolean> {
     stop();
     setNotice("");
     setWorking(true);
@@ -112,8 +116,9 @@ export function useSpeech(client = api, voice = "default") {
     const abort = new AbortController();
     controller.current = abort;
     try {
-      const blob =
-        voice === "default"
+      const blob = phrase
+        ? await client.synthesize(text, abort.signal, voice, true)
+        : voice === "default"
           ? await client.synthesize(text, abort.signal)
           : await client.synthesize(text, abort.signal, voice);
       if (current !== generation.current) return false;
@@ -147,6 +152,10 @@ export function useSpeech(client = api, voice = "default") {
     } catch (error) {
       if (current !== generation.current) return false;
       stop();
+      if (error instanceof Error && error.message.startsWith("[site_quota]")) {
+        setNotice(error.message);
+        return false;
+      }
       // Keep only the backend's fixed diagnostic label, never raw upstream content.
       const diagnostic =
         error instanceof Error
@@ -197,12 +206,14 @@ export function useSpeech(client = api, voice = "default") {
     working,
     speaking: working,
     unlock,
+    /** Fixed study phrases: the server can replay them without paying again. */
+    speakPhrase: (text: string) => speak(text, false, true),
     speakAndWait: (text: string) => speak(text, true),
     slow,
     notice,
     blocked,
     stop,
-    speak,
+    speak: (text: string) => speak(text),
     playResponse,
     toggleAutoplay,
     toggleSlow,

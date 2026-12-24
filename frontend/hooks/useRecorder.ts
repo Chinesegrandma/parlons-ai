@@ -8,7 +8,10 @@ export function useRecorder(
   onTranscript: (value: Transcript) => void,
   onError: (message: string) => void,
   automatic = false,
+  detection: { pauseMs?: number; onIdle?: () => void } = {},
 ) {
+  const settings = useRef(detection);
+  settings.current = detection; // Read when a recording starts and when it idles.
   const silenceCleanup = useRef<(() => void) | null>(null);
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
@@ -122,8 +125,12 @@ export function useRecorder(
           () => {
             cancel();
             onError(
-              "没有检测到清晰语音，请在安静环境重新开始。 / No clear speech detected; restart in a quiet environment.",
+              "先帮你暂停了。想好了再开启，或者点「救我一下」。 / Paused for now. Start again when you are ready, or tap “Help me say it”.",
             );
+          },
+          {
+            pauseMs: settings.current.pauseMs,
+            onIdle: () => settings.current.onIdle?.(),
           },
         );
       }

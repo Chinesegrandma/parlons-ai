@@ -5,14 +5,26 @@ import type { Message } from "../lib/types";
 
 const messages: Message[] = [
   { id: 1, role: "user", content: "Je suis aller au cinéma." },
-  { id: 2, role: "assistant", content: "Quel film ?", correction: "用 être。", corrected_text: "Je suis allé au cinéma." },
+  {
+    id: 2,
+    role: "assistant",
+    content: "Quel film ?",
+    correction: "用 être。",
+    corrected_text: "Je suis allé au cinéma.",
+  },
 ];
 
 describe("conversation learning interactions", () => {
   it("shows the correction under the learner, ahead of the AI answer", () => {
     const { container } = render(
-      <MessageList messages={messages} busy={false} speechReady={true}
-        language="zh" onSpeak={() => {}} onTranslate={async () => "翻译"} />
+      <MessageList
+        messages={messages}
+        busy={false}
+        speechReady={true}
+        language="zh"
+        onSpeak={() => {}}
+        onTranslate={async () => "翻译"}
+      />,
     );
     const user = container.querySelector(".message.user");
     const assistant = container.querySelector(".message.assistant");
@@ -23,8 +35,16 @@ describe("conversation learning interactions", () => {
 
   it("translates only on demand and can close the translation", async () => {
     const translate = vi.fn(async () => "看什么电影？");
-    render(<MessageList messages={messages} busy={false}
-      speechReady={true} language="zh" onSpeak={() => {}} onTranslate={translate} />);
+    render(
+      <MessageList
+        messages={messages}
+        busy={false}
+        speechReady={true}
+        language="zh"
+        onSpeak={() => {}}
+        onTranslate={translate}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: /翻译/ }));
     await waitFor(() => expect(screen.getByText("看什么电影？")).toBeTruthy());
     expect(translate).toHaveBeenCalledExactlyOnceWith("Quel film ?", "zh");
@@ -33,28 +53,43 @@ describe("conversation learning interactions", () => {
   });
 });
 
-
 describe("three correction modes", () => {
   it("renders default error correction under the user's bubble and generates alternatives only on click", async () => {
     const rewrite = vi.fn(async (_text: string, style: "polite" | "local") => ({
-      expression: style === "polite" ? "Pourriez-vous m'aider ?" : "Tu peux me filer un coup de main ?",
+      expression:
+        style === "polite"
+          ? "Pourriez-vous m'aider ?"
+          : "Tu peux me filer un coup de main ?",
       explanation: style === "polite" ? "较礼貌" : "更口语",
     }));
     const save = vi.fn();
     const { container } = render(
-      <MessageList messages={messages} busy={false} speechReady={true}
-        language="zh" onSpeak={() => {}} onTranslate={async () => "翻译"}
-        onSaveCorrection={save} onRewrite={rewrite} />
+      <MessageList
+        messages={messages}
+        busy={false}
+        speechReady={true}
+        language="zh"
+        onSpeak={() => {}}
+        onTranslate={async () => "翻译"}
+        onSaveCorrection={save}
+        onRewrite={rewrite}
+      />,
     );
     const learner = container.querySelector(".message.user");
     expect(learner?.querySelector(".correction-card")).toBeTruthy();
     expect(learner?.querySelector("del")).toBeTruthy();
     expect(rewrite).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "更礼貌" }));
-    await waitFor(() => expect(screen.getByText("Pourriez-vous m'aider ?")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText("Pourriez-vous m'aider ?")).toBeTruthy(),
+    );
     expect(rewrite).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "更本土地道" }));
-    await waitFor(() => expect(screen.getByText("Tu peux me filer un coup de main ?")).toBeTruthy());
+    await waitFor(() =>
+      expect(
+        screen.getByText("Tu peux me filer un coup de main ?"),
+      ).toBeTruthy(),
+    );
     expect(rewrite).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByRole("button", { name: "更礼貌" }));
     expect(rewrite).toHaveBeenCalledTimes(2);

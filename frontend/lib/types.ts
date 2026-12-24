@@ -47,6 +47,44 @@ export type PracticeOptions = {
   feedback: "each_turn" | "after_session";
   explanation_language: "Chinese" | "English" | "French";
   review_targets: string[];
+  /** Set only for a learner's own situation, from /prepare. */
+  partner?: string;
+  opening?: string;
+  twist?: boolean;
+};
+export type Phrase = { fr: string; meaning: string };
+export type Preparation = {
+  partner: string;
+  partner_label: string;
+  opening: string;
+  goals: string[];
+  phrases: Phrase[];
+  questions: Phrase[];
+};
+export type Outcome = "done" | "partly" | "stuck";
+export type Debrief = {
+  explanation: string;
+  phrases: Phrase[];
+  next_situation: string;
+};
+export type HistoryItem = {
+  id: string;
+  topic: Topic;
+  created_at: string;
+  situation: string;
+  turns: number;
+  reviewed: boolean;
+};
+export type Account = {
+  username: string | null;
+  usage?: { used: number; limit: number };
+};
+export type ChatPreferences = {
+  language: Language;
+  practice_mode: PracticeMode;
+  level?: PracticeOptions["level"];
+  focus?: PracticeOptions["focus"];
+  persona?: PracticeOptions["persona"];
 };
 export type Voice = { id: string; name: string };
 

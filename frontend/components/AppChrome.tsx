@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AudioLines, Settings2, X, BookOpen, WifiOff } from "lucide-react";
 import type { Language, PracticeOptions, Voice } from "../lib/types";
 const translate = (language: Language) => (zh: string, en: string) =>
@@ -7,7 +7,6 @@ export function StudioHeader({
   language,
   status,
   offline,
-  privateSite,
   settings,
   onHome,
   onSettings,
@@ -16,7 +15,6 @@ export function StudioHeader({
   language: Language;
   status: string;
   offline: boolean;
-  privateSite: boolean;
   settings: boolean;
   onHome: () => void;
   onSettings: () => void;
@@ -57,11 +55,6 @@ export function StudioHeader({
             )}
           </div>
         )}
-        {privateSite && (
-          <form method="post" action="/auth/logout">
-            <button>{t("退出", "Log out")}</button>
-          </form>
-        )}
         {onNotebook && (
           <button aria-label={t("笔记本", "Notebook")} onClick={onNotebook}>
             <BookOpen size={19} />
@@ -91,6 +84,9 @@ export function PracticeSettings({
   voices = [],
   voice = "default",
   onVoice,
+  pauseMs,
+  onPauseMs,
+  children,
 }: {
   language: Language;
   autoplay: boolean;
@@ -104,6 +100,9 @@ export function PracticeSettings({
   voices?: Voice[];
   voice?: string;
   onVoice?: (value: string) => void;
+  pauseMs?: number;
+  onPauseMs?: (value: number) => void;
+  children?: ReactNode;
 }) {
   const t = translate(language);
   return (
@@ -189,6 +188,21 @@ export function PracticeSettings({
           </label>
         </>
       )}
+      {onPauseMs && (
+        <label>
+          {t("停顿多久算说完", "Pause that ends your turn")}
+          <select
+            value={pauseMs}
+            onChange={(event) => onPauseMs(Number(event.target.value))}
+          >
+            <option value={1500}>{t("快 · 1.5 秒", "Quick · 1.5 s")}</option>
+            <option value={2500}>
+              {t("标准 · 2.5 秒", "Standard · 2.5 s")}
+            </option>
+            <option value={4000}>{t("耐心 · 4 秒", "Patient · 4 s")}</option>
+          </select>
+        </label>
+      )}
       {onVoice && (
         <label>
           {t("声音", "Voice")}
@@ -239,6 +253,7 @@ export function PracticeSettings({
           onChange={(event) => onSlow(event.target.checked)}
         />
       </label>
+      {children}
     </section>
   );
 }

@@ -60,19 +60,24 @@ it("waits for actual speech and a sustained pause instead of uploading ambient s
   tick(1100, 0.03);
   tick(1200, 0.03);
   tick(1300, 0.03);
-  tick(2400, 0);
+  tick(3700, 0);
   expect(end).not.toHaveBeenCalled();
-  tick(2700, 0);
+  tick(3800, 0);
   expect(end).toHaveBeenCalledOnce();
   expect(empty).not.toHaveBeenCalled();
   stop();
   expect(disconnect).toHaveBeenCalledOnce();
 });
-it("times out without speech and closes detector resources on release", () => {
+it("offers help first, then times out without speech and closes detector resources on release", () => {
   const end = vi.fn(),
     empty = vi.fn();
-  watchSilence({} as MediaStream, end, empty);
+  const onIdle = vi.fn();
+  watchSilence({} as MediaStream, end, empty, { onIdle });
   tick(12000, 0);
+  tick(13000, 0);
+  expect(onIdle).toHaveBeenCalledOnce();
+  expect(empty).not.toHaveBeenCalled();
+  tick(55000, 0);
   expect(empty).toHaveBeenCalledOnce();
   expect(end).not.toHaveBeenCalled();
   releaseSilence();
@@ -83,7 +88,38 @@ it("cancellation cannot emit a late end-of-turn", () => {
     empty = vi.fn();
   const stop = watchSilence({} as MediaStream, end, empty);
   stop();
-  tick(13000, 0);
+  tick(56000, 0);
   expect(end).not.toHaveBeenCalled();
+  expect(empty).not.toHaveBeenCalled();
+});
+
+it("respects the learner's own pause length", () => {
+  const end = vi.fn();
+  watchSilence({} as MediaStream, end, vi.fn(), { pauseMs: 4000 });
+  tick(1000, 0);
+  for (let at = 1100; at <= 1500; at += 100) tick(at, 0.08);
+  tick(5400, 0);
+  expect(end).not.toHaveBeenCalled();
+  tick(5500, 0);
+  expect(end).toHaveBeenCalledOnce();
+});
+it("ignores a steady hum and short knocks, but still hears speech above them", () => {
+  const end = vi.fn(),
+    empty = vi.fn();
+  watchSilence({} as MediaStream, end, empty);
+  let at = 0;
+  const run = (ms: number, value: number) => {
+    for (const until = at + ms; at < until;) tick((at += 50), value);
+  };
+  run(6000, 0.018);
+  for (let knock = 0; knock < 5; knock++) {
+    run(100, 0.2);
+    run(1500, 0.018);
+  }
+  run(4000, 0.018);
+  expect(end).not.toHaveBeenCalled();
+  run(1500, 0.09);
+  run(2600, 0.018);
+  expect(end).toHaveBeenCalledOnce();
   expect(empty).not.toHaveBeenCalled();
 });

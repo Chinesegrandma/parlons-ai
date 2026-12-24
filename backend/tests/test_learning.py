@@ -34,8 +34,9 @@ def test_preferences_persist_and_reach_provider(api, transport):
         "review_targets": ["Je suis allé"],
     }
     session = api.post("/sessions", json={"topic": "interview", "options": options}).json()
-    assert session["options"] == options
-    assert api.get(f"/sessions/{session['id']}").json()["options"] == options
+    expected = {**options, "partner": "", "opening": "", "twist": False}
+    assert session["options"] == expected
+    assert api.get(f"/sessions/{session['id']}").json()["options"] == expected
     response = api.post("/chat", json={"session_id": session["id"], "message": "Je suis aller"})
     assert response.status_code == 200
     instructions = seen[0]["messages"][0]["content"]

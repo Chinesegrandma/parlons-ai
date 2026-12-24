@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import main, providers, security
+from app import accounts, main, providers, security
 
 PASSWORD = "private-test-password-123"
 
@@ -33,8 +33,14 @@ def private_api(tmp_path, monkeypatch):
     del main.app.state.frontend_transport
 
 
-def login(client):
-    response = client.post("/auth/login", data={"password": PASSWORD})
+def register(client, username="lin", password="account-pass-1", invite=PASSWORD):
+    return client.post(
+        "/auth/register", data={"username": username, "password": password, "invite": invite}
+    )
+
+
+def login(client, username="lin"):
+    response = register(client, username)
     assert response.status_code == 303
     for attribute in ["Secure", "HttpOnly", "SameSite=strict"]:
         assert attribute in response.headers["set-cookie"]
@@ -68,8 +74,11 @@ def test_login_gateway_logout(private_api):
 
 def test_login_limit(private_api):
     for _ in range(10):
-        assert private_api.post("/auth/login", data={"password": "wrong"}).status_code == 401
-    response = private_api.post("/auth/login", data={"password": PASSWORD})
+        data = {"username": "lin", "password": "wrong"}
+        assert private_api.post("/auth/login", data=data).status_code == 401
+    response = private_api.post(
+        "/auth/login", data={"username": "lin", "password": "account-pass-1"}
+    )
     assert response.status_code == 429
     assert int(response.headers["retry-after"]) > 0
 
@@ -119,22 +128,42 @@ def test_body_limits(private_api):
     assert response.status_code == 413
 
 
+def new_user(name="lin"):
+    with main.connect() as db:
+        return accounts.create_user(db, name, "account-pass-1")
+
+
 def test_cookie_validation(private_api, monkeypatch):
-    token = security.make_session()
-    assert security.valid_session(token)
-    assert not security.valid_session(token + "a")
+    user = new_user()
+    token = security.make_session(user)
+    assert security.session_user(token, main.connect)["id"] == user["id"]
+    assert not security.session_user(token + "a", main.connect)
     monkeypatch.setenv("SITE_PASSWORD", "another-private-password-123")
-    assert not security.valid_session(token)
-    token = security.make_session()
+    assert not security.session_user(token, main.connect)
+    token = security.make_session(user)
     now = security.time.time()
-    monkeypatch.setattr(security.time, "time", lambda: now + 43201)
-    assert not security.valid_session(token)
+    monkeypatch.setattr(security.time, "time", lambda: now + security.SESSION_SECONDS + 1)
+    assert not security.session_user(token, main.connect)
 
 
-@pytest.mark.parametrize("payload", ["[]", "null", "false", '"hello"', "invalid"])
+def test_password_reset_and_account_removal_revoke_sessions(private_api):
+    user = new_user()
+    token = security.make_session(user)
+    with main.connect() as db:
+        assert accounts.set_password(db, "LIN", "a-new-password")
+    assert not security.session_user(token, main.connect)
+    with main.connect() as db:
+        token = security.make_session(accounts.get_user(db, user["id"]))
+        accounts.delete_user(db, user["id"])
+    assert not security.session_user(token, main.connect)
+
+
+@pytest.mark.parametrize(
+    "payload", ["[]", "null", "false", '"hello"', "invalid", '{"exp": 99999999999}']
+)
 def test_malformed_sessions(private_api, payload):
     encoded = base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
-    assert not security.valid_session(encoded + "." + security.signature(encoded))
+    assert not security.session_user(encoded + "." + security.signature(encoded), main.connect)
 
 
 def test_fail_closed(private_api, monkeypatch):
@@ -160,6 +189,13 @@ def test_unauthenticated_requests_never_reach_provider(private_api):
         "/speech/transcribe",
         "/speech/synthesize",
         "/api/backend/speech/synthesize",
+        "/translate",
+        "/rewrite",
+        "/help",
+        "/prepare",
+        "/debrief",
+        "/notebook",
+        "/account/delete",
     ]:
         assert private_api.post(path, json={"text": "Bonjour"}).status_code == 401
     assert calls == []
@@ -189,5 +225,5 @@ def test_login_interface_language(private_api):
     assert "Welcome to your French space." in response.text
     assert 'lang="en"' in response.text
     response = private_api.post("/auth/login", data={"password": "wrong"})
-    assert "Incorrect password" in response.text
-    assert "Site password" in response.text
+    assert "Incorrect username or password" in response.text
+    assert "Invitation code" in private_api.get("/auth/register").text
