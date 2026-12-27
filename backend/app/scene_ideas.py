@@ -274,8 +274,8 @@ BEATS = {
          "pâtes, ou dignité"),
     ),
     "dinner_guest": (
-        ("la quiche a brûlé d’un seul côté, tu l’appelles « bicolore » ; demande-lui un "
-         "nom chic pour la servir à Paul, qui vit avec toi, sans qu’il se doute de rien"),
+        ("la quiche a brûlé d’un seul côté, tu l’appelles « bicolore » ; demande-lui un joli nom "
+         "pour cette quiche, avant de la servir"),
         ("Paul a appris « bonjour » en chinois et le dit à tout, même au fromage ; "
          "demande-lui un deuxième mot pour sauver Paul"),
         ("ta belle-mère assure que la recette est secrète, et elle est au dos du paquet ; "
@@ -614,8 +614,7 @@ TOUCHES = {
         "demande quel fromage lui a fait peur, et prends la défense de l’accusé",
     ),
     "christmas_market": (
-        ("tes bonshommes en bois sortent tous avec l’air inquiet, tu ne sais pas pourquoi "
-         "; demande-lui lequel lui ressemble"),
+        "un de tes bonshommes en bois fait la tête et personne ne veut l’acheter",
         "le vin chaud soigne tout, selon ta grand-mère, qui n’est pas médecin",
         "demande quelle tradition de fête, chez lui, paraîtrait bizarre ici",
     ),

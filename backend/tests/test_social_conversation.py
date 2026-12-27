@@ -181,3 +181,30 @@ def test_every_reply_is_reminded_of_the_register_of_the_scene():
         assert rule in rhythm(topic, 1, True, True, "B1-B2", "x")
     own = rhythm("friends", 1, False, True, "B1-B2", "x")
     assert "vouvoie-le" not in own and "tutoie-le" not in own
+
+
+def test_a_request_or_a_lost_learner_never_gets_an_unrelated_joke():
+    """Seen live: a dessert request answered with anxious wooden figures and a broken pun."""
+    from app.rhythm import rhythm
+
+    def closing(topic, turn, heard):
+        said = ("Voilà.", "Bonsoir ?")
+        return rhythm(topic, turn, True, True, "B1-B2", "x", said, heard)
+
+    touches = TOUCHES["christmas_market"]
+    for turn in range(6):
+        assert not any(
+            touch in closing("christmas_market", turn, "Je cherche un dessert.")
+            for touch in touches
+        )
+    assert touches[0] in closing("christmas_market", 1, "C’est joli ici.")
+    for bye in ("Merci, bonne soirée !", "Au revoir", "Bonne journée à vous aussi !"):
+        assert "il te dit au revoir" in closing("christmas_market", 3, bye)
+    assert "il te dit au revoir" not in closing("friends", 3, "J’ai passé une bonne soirée.")
+    assert "n’a pas compris" not in closing("friends", 3, "J’aime comprendre les gens.")
+    for heard in ("Je comprends pas.", "Quoi ?", "看不懂，什么意思？"):
+        for topic in ("christmas_market", "friends", "emergency_call"):
+            text = closing(topic, 2, heard)
+            assert "n’a pas compris" in text and BEATS["friends"][1] not in text
+    assert BEATS["friends"][1] in closing("friends", 2, "Oui, c’est vrai.")
+    assert BEATS["friends"][1] not in closing("friends", 2, "Et toi, tu fais quoi ?")

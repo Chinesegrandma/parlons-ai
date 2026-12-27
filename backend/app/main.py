@@ -562,7 +562,7 @@ async def run_chat(payload: MessageCreate, emit=None):
                           said=tuple(
                               row["content"] for row in [*recent, opening]
                               if row["role"] == "assistant"
-                          )[:3])
+                          )[:3], heard=payload.message)
     context = [dict(opening)] + [dict(row) for row in reversed(recent)]
     messages = [
         {"role": "system", "content": instructions},

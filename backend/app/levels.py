@@ -11,16 +11,17 @@ REPLY = {
         "suffit pour avancer. Les explications tiennent en une phrase, sans jargon grammatical."
     ),
     "B1-B2": (
-        " NIVEAU B1-B2 (prioritaire pour la forme de reply). Deux ou trois phrases, entre 20 et "
-        "45 mots, dans la langue courante d’un Français qui ne simplifie pas exprès. Si tu poses "
-        "une question, qu’elle soit ouverte et fasse avancer l’échange. Une expression "
-        "courante est bienvenue si le contexte l’éclaire. Ne reformule que si l’apprenant le "
+        " NIVEAU B1-B2 (prioritaire pour la forme de reply). Deux ou trois phrases, entre 15 et "
+        "35 mots, dans la langue courante d’un Français qui ne simplifie pas exprès. Si tu poses "
+        "une question, qu’elle soit ouverte et fasse avancer l’échange. Mots de tous "
+        "les jours ; pas d’expression imagée. Ne reformule que si l’apprenant le "
         "demande ou se trompe de sens."
     ),
     "C1": (
-        " NIVEAU C1 (prioritaire pour la forme de reply). Trois ou quatre phrases, entre 45 et "
-        "80 mots, comme avec un francophone. À CHAQUE réplique : au moins une tournure "
-        "idiomatique du registre de la scène, et de quoi faire réagir l’apprenant : une objection "
+        " NIVEAU C1 (prioritaire pour la forme de reply). Deux à quatre phrases, entre 30 et "
+        "55 mots, comme avec un francophone. Une tournure idiomatique du registre de la scène "
+        "quand elle dit vraiment ce que tu veux dire, jamais pour décorer, et de quoi faire "
+        "réagir l’apprenant : une objection "
         "ou une contrainte réaliste dans une démarche, un avis assumé ou un désaccord léger entre "
         "proches. Évite les formules de "
         "service passe-partout (« Je comprends votre inquiétude », « Pourriez-vous me dire… »). "

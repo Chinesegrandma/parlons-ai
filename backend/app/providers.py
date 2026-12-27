@@ -873,7 +873,10 @@ async def translate_reply(app, text: str, language: str) -> str:
                         "Return only the translation, without additional explanations or prefaces. "
                         "For learning explanations, preserve embedded French example phrases "
                         "while translating the surrounding explanatory prose. For a standalone "
-                        "French reply, translate the reply normally."
+                        "French reply, translate the reply as a person would naturally say it: "
+                        "give the "
+                        "meaning of idioms and jokes, and never leave French words untranslated "
+                        "except names."
                     ),
                 },
                 {"role": "user", "content": text},
