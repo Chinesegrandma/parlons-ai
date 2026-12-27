@@ -1,0 +1,135 @@
+{
+  "Les coupes": [
+    {
+      "name": "Coupe cheveux courts",
+      "detail": "Shampoing compris",
+      "zh": "短发剪发，含洗头",
+      "en": "Cut for short hair, wash included",
+      "price": 25.0,
+      "lines": [
+        ["Je voudrais une coupe, plus courte sur les côtés.", "我想剪头发，两边短一点。", "I’d like a cut, shorter on the sides."],
+        ["Le shampoing est compris ?", "含洗头吗？", "Is the wash included?"]
+      ]
+    },
+    {
+      "name": "Coupe cheveux longs",
+      "detail": "Shampoing et séchage compris",
+      "zh": "长发剪发，含洗和吹干",
+      "en": "Cut for long hair, wash and dry included",
+      "price": 42.0,
+      "lines": [
+        ["Je veux garder la longueur, juste rafraîchir.", "我想保留长度，稍微修一下。", "I want to keep the length, just a tidy-up."],
+        ["Vous me conseillez quoi, avec mes cheveux ?", "我这种头发，您建议怎么剪？", "What do you recommend for my hair?"]
+      ]
+    },
+    {
+      "name": "Frange",
+      "detail": "Juste la frange, sans rendez-vous",
+      "zh": "只剪刘海，不用预约",
+      "en": "Fringe only, no appointment",
+      "price": 10.0,
+      "lines": [
+        ["Juste la frange, elle me tombe dans les yeux.", "只剪刘海，都挡眼睛了。", "Just the fringe, it’s falling in my eyes."],
+        ["Vous pensez qu’une frange m’irait bien ?", "您觉得我适合留刘海吗？", "Do you think a fringe would suit me?"]
+      ]
+    },
+    {
+      "name": "Tarif étudiant",
+      "detail": "Moins 5 € avec la carte étudiante",
+      "zh": "学生价：出示学生证减 5 欧",
+      "en": "Student rate: €5 off with a student card",
+      "lines": [
+        ["Vous faites un tarif étudiant ?", "有学生价吗？", "Do you have a student rate?"],
+        ["J’ai ma carte étudiante, la voilà.", "我有学生证，给您。", "I have my student card, here it is."]
+      ]
+    }
+  ],
+  "Dire la coupe": [
+    {
+      "name": "Les pointes",
+      "detail": "Un ou deux centimètres",
+      "zh": "只修发尾，一两厘米",
+      "en": "Just the ends, one or two centimetres",
+      "lines": [
+        ["Juste les pointes, deux centimètres maximum.", "只修发尾，最多两厘米。", "Just the ends, two centimetres at most."],
+        ["Pas trop court, s’il vous plaît, j’ai un mauvais souvenir.", "别太短，拜托，我有心理阴影。", "Not too short please, I have bad memories."]
+      ]
+    },
+    {
+      "name": "Un dégradé",
+      "detail": "Court en bas, plus long en haut",
+      "zh": "渐变或层次：下短上长",
+      "en": "A fade or layers: short below, longer on top",
+      "lines": [
+        ["Je voudrais un dégradé, pas trop marqué.", "我想要渐变，别太明显。", "I’d like a fade, not too sharp."],
+        ["Un peu comme sur cette photo.", "有点像这张照片这样。", "A bit like in this photo."]
+      ]
+    },
+    {
+      "name": "Désépaissir",
+      "detail": "Enlever du volume",
+      "zh": "打薄，减少发量",
+      "en": "Thin out the hair",
+      "lines": [
+        ["J’ai beaucoup de cheveux, vous pouvez désépaissir ?", "我头发很多，可以打薄吗？", "I have a lot of hair, could you thin it out?"],
+        ["Je veux que ce soit facile à coiffer.", "我想要好打理的。", "I want it to be easy to style."]
+      ]
+    }
+  ],
+  "Pendant": [
+    {
+      "name": "L’eau",
+      "detail": "Au bac à shampoing",
+      "zh": "洗头时说水温",
+      "en": "Water temperature at the basin",
+      "lines": [
+        ["L’eau est un peu trop chaude.", "水有点太烫了。", "The water is a bit too hot."],
+        ["C’est parfait comme ça, merci.", "这样正好，谢谢。", "That’s perfect, thank you."]
+      ]
+    },
+    {
+      "name": "Encore plus court",
+      "detail": "Pour corriger",
+      "zh": "还想再短一点",
+      "en": "A little shorter, to adjust",
+      "lines": [
+        ["Vous pouvez raccourcir encore un peu, ici ?", "这里可以再短一点吗？", "Could you take a little more off here?"],
+        ["Stop, c’est bien comme ça !", "停，这样就好！", "Stop, that’s good!"]
+      ]
+    },
+    {
+      "name": "Le résultat",
+      "detail": "Quand on vous montre le miroir",
+      "zh": "给你照镜子的时候",
+      "en": "When they show you the mirror",
+      "lines": [
+        ["J’aime beaucoup, merci !", "我很喜欢，谢谢！", "I love it, thank you!"],
+        ["Honnêtement, c’est un peu court pour moi…", "说实话，对我来说有点短……", "Honestly, it’s a bit short for me…"]
+      ]
+    }
+  ],
+  "En plus": [
+    {
+      "name": "Brushing",
+      "detail": "Séchage et mise en forme",
+      "zh": "吹造型",
+      "en": "Blow-dry and styling",
+      "price": 20.0,
+      "lines": [
+        ["Je sors ce soir, je voudrais un brushing.", "我今晚出门，想吹个造型。", "I’m going out tonight, I’d like a blow-dry."],
+        ["Ça tient combien de temps ?", "能保持多久？", "How long does it last?"]
+      ]
+    },
+    {
+      "name": "Couleur",
+      "detail": "À partir de",
+      "zh": "染发，起价",
+      "en": "Colour, starting from",
+      "price": 50.0,
+      "lines": [
+        ["J’hésite à changer de couleur. Vous en pensez quoi ?", "我在犹豫要不要换发色，您觉得呢？", "I’m thinking of changing colour. What do you think?"],
+        ["Ça fait combien en tout, avec la coupe ?", "加上剪发一共多少钱？", "How much is it in total, with the cut?"]
+      ]
+    }
+  ]
+}

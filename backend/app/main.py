@@ -43,16 +43,58 @@ def menu_prompt(filename):
     menu = json.loads(Path(__file__).with_name(filename).read_text(encoding="utf-8"))
     return "\n".join(
         section + " : " + " ; ".join(
-            f"{item['name']} ({item['detail']}, {item['price']:g} €)" for item in items
+            f"{item['name']} ({item['detail']}"
+            + (f", {item['price']:g} €" if "price" in item else "")
+            + (f" {item['unit']}" if "unit" in item else "")
+            + (f", donc {item['price'] / 2:g} € la livre" if item.get("unit") == "le kilo" else "")
+            + ")"
+            for item in items
         )
         for section, items in menu.items()
     )
 
 
+AT_THE_TABLE = "Réponds aux questions sur les plats. Pour une allergie, vérifie en cuisine. "
+IN_THE_SHOP = (
+    "Dis ce que tu sais de chaque article : goût, origine, usage, conservation. Ne propose rien "
+    "qui n’est pas en vente ici ; si on te le demande, dis-le simplement. Allergie ou régime "
+    "(gluten, lait, noix, porc, alcool) : ne conseille jamais un article qui en contient, et "
+    "avertis si l’article choisi en contient. "
+)
+# What the learner has under their eyes: who shows it, the list itself, and how to sell it.
 VENUE_MENUS = {
-    "restaurant": ("Tu sers à la Brasserie de Paris", menu_prompt("brasserie.json")),
-    "cafe": ("Tu sers au Café de Paris", menu_prompt("cafe.json")),
-    "christmas_market": ("Tu tiens ton stand au marché de Noël", menu_prompt("christmas.json")),
+    "restaurant": ("Tu sers à la Brasserie de Paris", "brasserie.json", AT_THE_TABLE),
+    "cafe": ("Tu sers au Café de Paris", "cafe.json", AT_THE_TABLE),
+    "christmas_market": (
+        "Tu tiens ton stand au marché de Noël", "christmas.json",
+        IN_THE_SHOP + "Tu peux faire un petit prix à partir de trois articles. ",
+    ),
+    "bakery": ("Tu sers à la boulangerie", "bakery.json", IN_THE_SHOP),
+    "cheese_shop": (
+        "Tu tiens la boutique de fromages et de vins", "cheese.json",
+        IN_THE_SHOP + "Fais goûter volontiers. ",
+    ),
+    "market": (
+        "Tu tiens ton étal au marché", "market.json",
+        IN_THE_SHOP + "Une livre, c’est 500 grammes : la moitié du prix au kilo. ",
+    ),
+    "hairdresser": (
+        "Tu travailles au salon de coiffure", "hairdresser.json",
+        "Les lignes sans prix sont des mots pour décrire la coupe, pas des prestations. Annonce "
+        "le prix quand la prestation est choisie. Au fil de la scène, fais avancer la coupe : "
+        "shampoing, ciseaux, puis miroir. Les cheveux coupés ne se rallongent pas : si c’est trop "
+        "court, excuse-toi et propose de le coiffer autrement. ",
+    ),
+    "flea_market": (
+        "Tu tiens ton stand à la brocante", "flea.json",
+        IN_THE_SHOP + "Ici, on marchande : le prix affiché est un départ. Défends-le avec "
+        "humour, fais une contre-proposition, puis cède jusqu’à un tiers de moins si on insiste "
+        "ou si on prend plusieurs objets. ",
+    ),
+}
+VENUE_MENUS = {
+    topic: (venue, menu_prompt(filename), manner)
+    for topic, (venue, filename, manner) in VENUE_MENUS.items()
 }
 
 
@@ -512,18 +554,12 @@ async def run_chat(payload: MessageCreate, emit=None):
         instructions += roleplay.role_guidance(session["topic"], options.counterpart)
     instructions += options.prompt()
     if session["topic"] in VENUE_MENUS and not options.situation and not options.review_targets:
-        venue, carte = VENUE_MENUS[session["topic"]]
+        venue, listed, manner = VENUE_MENUS[session["topic"]]
         instructions += (
             f" {venue}. Voici la carte que voit la clientèle. "
             "Prends les commandes selon cette carte et ses prix. Laisse le temps de choisir. "
-            "Réponds aux questions sur les plats. Pour une allergie, vérifie en cuisine. "
-            + (
-                "Les cadeaux et décorations sont aussi sur ton stand : tu peux dire comment ils "
-                "sont faits, pour qui ils conviennent, et faire un petit prix à partir de trois. "
-                "Ne propose rien qui n’est pas sur le stand. "
-                if session["topic"] == "christmas_market" else ""
-            )
-            + carte
+            "Pour un total, additionne article par article avant de répondre. "
+            + manner + listed
         )
     if session["topic"] == "daily" and not options.situation and not options.review_targets:
         instructions += (

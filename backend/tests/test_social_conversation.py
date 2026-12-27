@@ -215,7 +215,9 @@ def test_the_partner_sells_what_the_learner_sees(api, transport):
 
     app = Path(providers.__file__).parent
     shown = app.parents[1] / "frontend/lib"
-    for name in ("brasserie.json", "cafe.json", "christmas.json"):
+    for name in ("brasserie", "cafe", "christmas", "bakery", "cheese", "market", "hairdresser",
+                 "flea"):
+        name += ".json"
         assert (app / name).read_text("utf-8") == (shown / name).read_text("utf-8")
     prompts = []
 
@@ -230,3 +232,24 @@ def test_the_partner_sells_what_the_learner_sees(api, transport):
         assert api.post("/chat", json=body).status_code == 200
     assert "Vin chaud (Cannelle, orange, 5 €)" in prompts[0] and "ton stand" in prompts[0]
     assert "Vin chaud (" not in prompts[1]
+    for topic, line in (
+        ("bakery", "Croissant (Au beurre, 2 €)"),
+        ("cheese_shop", "Munster (Vache, odeur très forte, 6 € la pièce)"),
+        ("market", "Bananes (Bien mûres ou encore vertes, 2 € le kilo, donc 1 € la livre)"),
+        ("hairdresser", "Les pointes (Un ou deux centimètres)"),
+        ("flea_market", "on marchande"),
+    ):
+        session = api.post("/sessions", json={"topic": topic}).json()["id"]
+        body = {"session_id": session, "message": "Bonjour."}
+        assert api.post("/chat", json=body).status_code == 200
+        assert line in prompts[-1]
+
+
+def test_an_allergy_is_answered_honestly_and_never_with_an_anecdote():
+    from app.rhythm import rhythm
+
+    for heard in ("Je suis allergique au gluten.", "Je mange pas de porc.", "C’est sans lactose ?"):
+        text = rhythm("bakery", 1, True, True, "B1-B2", "x", ("Voilà.",), heard)
+        assert "ne propose AUCUN autre article" in text
+        assert not any(touch in text for touch in TOUCHES["bakery"])
+    assert "AUCUN autre" not in rhythm("bakery", 1, True, True, "B1-B2", "x", (), "Une baguette.")

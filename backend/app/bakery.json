@@ -1,0 +1,153 @@
+{
+  "Les pains": [
+    {
+      "name": "Baguette",
+      "detail": "La classique",
+      "zh": "普通法棍",
+      "en": "Classic baguette",
+      "price": 1.0,
+      "lines": [
+        ["Une baguette pas trop cuite, s’il vous plaît.", "一根法棍，别烤太焦。", "A baguette, not too well done, please."],
+        ["Vous pouvez me la couper en deux ?", "可以帮我切成两段吗？", "Could you cut it in half?"]
+      ]
+    },
+    {
+      "name": "Tradition",
+      "detail": "Plus croustillante",
+      "zh": "传统法棍，外皮更脆",
+      "en": "Traditional baguette, crustier",
+      "price": 1.5,
+      "lines": [
+        ["Je vais prendre une tradition bien cuite.", "我要一根传统法棍，烤焦一点的。", "I’ll take a well-baked tradition."],
+        ["C’est quoi, la différence avec une baguette ?", "和普通法棍有什么区别？", "What’s the difference from a normal baguette?"]
+      ]
+    },
+    {
+      "name": "Pain complet",
+      "detail": "Farine complète, tranché ou non",
+      "zh": "全麦面包，可切片",
+      "en": "Wholemeal bread, sliced or not",
+      "price": 3.0,
+      "lines": [
+        ["Un pain complet, tranché, s’il vous plaît.", "一个全麦面包，要切片。", "A wholemeal loaf, sliced, please."],
+        ["Il se garde combien de temps ?", "能放多久？", "How long does it keep?"]
+      ]
+    },
+    {
+      "name": "Pain aux noix",
+      "detail": "Parfait avec du fromage",
+      "zh": "核桃面包，配奶酪很好",
+      "en": "Walnut bread, great with cheese",
+      "price": 4.0,
+      "lines": [
+        ["Je peux en prendre juste la moitié ?", "可以只买半个吗？", "Can I take just half?"],
+        ["Il va bien avec quoi ?", "配什么吃好？", "What does it go well with?"]
+      ]
+    }
+  ],
+  "Les viennoiseries": [
+    {
+      "name": "Croissant",
+      "detail": "Au beurre",
+      "zh": "黄油可颂",
+      "en": "Butter croissant",
+      "price": 2.0,
+      "lines": [
+        ["Je vais prendre deux croissants.", "我要两个可颂。", "I’ll take two croissants."],
+        ["Ils sortent du four ?", "是刚出炉的吗？", "Are they fresh from the oven?"]
+      ]
+    },
+    {
+      "name": "Pain au chocolat",
+      "detail": "Deux barres de chocolat",
+      "zh": "巧克力面包",
+      "en": "Chocolate pastry",
+      "price": 2.0,
+      "lines": [
+        ["Un pain au chocolat, s’il vous plaît.", "一个巧克力面包，谢谢。", "A pain au chocolat, please."],
+        ["On dit pain au chocolat ou chocolatine, ici ?", "你们这儿叫 pain au chocolat 还是 chocolatine？", "Do you say pain au chocolat or chocolatine here?"]
+      ]
+    },
+    {
+      "name": "Chausson aux pommes",
+      "detail": "Compote maison",
+      "zh": "苹果酥，自制苹果泥",
+      "en": "Apple turnover with homemade compote",
+      "price": 2.0,
+      "lines": [
+        ["Je vais goûter un chausson aux pommes.", "我尝一个苹果酥。", "I’ll try an apple turnover."],
+        ["Il est très sucré ?", "很甜吗？", "Is it very sweet?"]
+      ]
+    }
+  ],
+  "Les gâteaux": [
+    {
+      "name": "Éclair au café",
+      "detail": "Glaçage au café",
+      "zh": "咖啡味闪电泡芙",
+      "en": "Coffee éclair",
+      "price": 3.0,
+      "lines": [
+        ["Un éclair au café, s’il vous plaît.", "一个咖啡闪电泡芙，谢谢。", "A coffee éclair, please."],
+        ["Vous l’avez aussi au chocolat ?", "有巧克力味的吗？", "Do you have it in chocolate too?"]
+      ]
+    },
+    {
+      "name": "Tartelette au citron",
+      "detail": "Avec de la meringue",
+      "zh": "柠檬小挞，加蛋白霜",
+      "en": "Small lemon tart with meringue",
+      "price": 4.0,
+      "lines": [
+        ["Je me laisse tenter par une tartelette au citron.", "忍不住了，来一个柠檬挞。", "I’m tempted by a lemon tart."],
+        ["Vous pouvez me la mettre dans une boîte ?", "可以帮我装盒吗？", "Could you put it in a box?"]
+      ]
+    },
+    {
+      "name": "Flan",
+      "detail": "À la vanille, la part",
+      "zh": "香草布丁挞，一块",
+      "en": "Vanilla custard tart, per slice",
+      "price": 3.0,
+      "lines": [
+        ["Une part de flan, s’il vous plaît.", "一块布丁挞，谢谢。", "A slice of flan, please."],
+        ["C’est à base de quoi ?", "是用什么做的？", "What’s it made with?"]
+      ]
+    }
+  ],
+  "Le déjeuner": [
+    {
+      "name": "Sandwich jambon-beurre",
+      "detail": "Avec des cornichons",
+      "zh": "火腿黄油三明治，加酸黄瓜",
+      "en": "Ham and butter sandwich with gherkins",
+      "price": 5.0,
+      "lines": [
+        ["Un jambon-beurre sans cornichons, c’est possible ?", "火腿黄油三明治，可以不加酸黄瓜吗？", "Could I have a ham sandwich without gherkins?"],
+        ["Vous faites une formule avec une boisson ?", "有加饮料的套餐吗？", "Do you do a deal with a drink?"]
+      ]
+    },
+    {
+      "name": "Quiche aux légumes",
+      "detail": "Sans viande",
+      "zh": "蔬菜咸派，不含肉",
+      "en": "Vegetable quiche, no meat",
+      "price": 5.0,
+      "lines": [
+        ["Je voudrais une quiche, c’est pour manger tout de suite.", "我要一块咸派，现在就吃。", "I’d like a quiche, to eat right away."],
+        ["Vous pouvez me la réchauffer ?", "可以帮我加热吗？", "Could you heat it up?"]
+      ]
+    },
+    {
+      "name": "Croque-monsieur",
+      "detail": "Jambon et fromage",
+      "zh": "火腿奶酪热三明治",
+      "en": "Toasted ham and cheese sandwich",
+      "price": 6.0,
+      "lines": [
+        ["Un croque-monsieur bien chaud, s’il vous plaît.", "一个热的火腿奶酪三明治。", "A nice hot croque-monsieur, please."],
+        ["Vous avez des couverts et une serviette ?", "有餐具和纸巾吗？", "Do you have cutlery and a napkin?"]
+      ]
+    }
+  ]
+}

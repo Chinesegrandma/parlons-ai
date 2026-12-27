@@ -1,0 +1,152 @@
+{
+  "Les fruits": [
+    {
+      "name": "Clémentines",
+      "detail": "Sucrées, sans pépins",
+      "zh": "小柑橘，甜，无籽",
+      "en": "Clementines, sweet, seedless",
+      "price": 4.0,
+      "unit": "le kilo",
+      "lines": [
+        ["Je peux en goûter une ?", "可以尝一个吗？", "Can I taste one?"],
+        ["Mettez-moi un kilo de clémentines, s’il vous plaît.", "给我来一公斤小柑橘。", "A kilo of clementines, please."]
+      ]
+    },
+    {
+      "name": "Pommes",
+      "detail": "Croquantes",
+      "zh": "苹果，脆的",
+      "en": "Apples, crunchy",
+      "price": 3.0,
+      "unit": "le kilo",
+      "lines": [
+        ["Je voudrais quatre pommes, pas trop grosses.", "我想要四个苹果，不要太大。", "I’d like four apples, not too big."],
+        ["Lesquelles sont bonnes pour faire une tarte ?", "哪种适合做苹果挞？", "Which ones are good for a tart?"]
+      ]
+    },
+    {
+      "name": "Bananes",
+      "detail": "Bien mûres ou encore vertes",
+      "zh": "香蕉，有熟的也有偏生的",
+      "en": "Bananas, ripe or still green",
+      "price": 2.0,
+      "unit": "le kilo",
+      "lines": [
+        ["Trois bananes pas trop mûres, s’il vous plaît.", "三根香蕉，别太熟。", "Three bananas, not too ripe, please."],
+        ["Elles seront bonnes dans deux jours ?", "过两天吃正好吗？", "Will they be good in two days?"]
+      ]
+    }
+  ],
+  "Les légumes": [
+    {
+      "name": "Tomates",
+      "detail": "Pour la salade",
+      "zh": "番茄，拌沙拉",
+      "en": "Tomatoes, for salad",
+      "price": 4.0,
+      "unit": "le kilo",
+      "lines": [
+        ["Une livre de tomates, c’est pour ce soir.", "半公斤番茄，今晚吃。", "Half a kilo of tomatoes, for tonight."],
+        ["Vous pouvez m’en choisir des bien mûres ?", "能帮我挑熟一点的吗？", "Could you pick ripe ones for me?"]
+      ]
+    },
+    {
+      "name": "Pommes de terre",
+      "detail": "Pour la purée ou le four",
+      "zh": "土豆，做泥或烤",
+      "en": "Potatoes, for mash or roasting",
+      "price": 2.0,
+      "unit": "le kilo",
+      "lines": [
+        ["Un kilo de pommes de terre, s’il vous plaît.", "一公斤土豆，谢谢。", "A kilo of potatoes, please."],
+        ["C’est pour faire une purée, ça ira ?", "我想做土豆泥，这种行吗？", "It’s for mash, will these do?"]
+      ]
+    },
+    {
+      "name": "Poireaux",
+      "detail": "La botte",
+      "zh": "大葱（法式韭葱），一把",
+      "en": "Leeks, per bunch",
+      "price": 3.0,
+      "unit": "la botte",
+      "lines": [
+        ["Ça se cuisine comment ?", "这个怎么做？", "How do you cook these?"],
+        ["Vous pouvez couper le vert ?", "可以把绿色部分切掉吗？", "Could you cut off the green part?"]
+      ]
+    },
+    {
+      "name": "Champignons",
+      "detail": "De Paris",
+      "zh": "口蘑",
+      "en": "Button mushrooms",
+      "price": 8.0,
+      "unit": "le kilo",
+      "lines": [
+        ["Juste une petite poignée, s’il vous plaît.", "就要一小把，谢谢。", "Just a small handful, please."],
+        ["Ça fait combien, à peu près ?", "这些大概多少钱？", "Roughly how much is that?"]
+      ]
+    }
+  ],
+  "Les herbes": [
+    {
+      "name": "Persil",
+      "detail": "Frais, du matin",
+      "zh": "新鲜欧芹",
+      "en": "Fresh parsley",
+      "price": 1.0,
+      "unit": "la botte",
+      "lines": [
+        ["Une botte de persil, s’il vous plaît.", "一把欧芹，谢谢。", "A bunch of parsley, please."],
+        ["Vous avez aussi de la coriandre ?", "有香菜吗？", "Do you have coriander too?"]
+      ]
+    },
+    {
+      "name": "Coriandre",
+      "detail": "On l’adore ou on la déteste",
+      "zh": "香菜，有人爱有人恨",
+      "en": "Coriander, loved or hated",
+      "price": 1.0,
+      "unit": "la botte",
+      "lines": [
+        ["Enfin de la coriandre ! J’en prends deux bottes.", "终于有香菜了！我要两把。", "Coriander at last! I’ll take two bunches."],
+        ["Et vous, vous aimez ça ou vous détestez ?", "那您呢，喜欢还是讨厌？", "And you, do you love it or hate it?"]
+      ]
+    },
+    {
+      "name": "Ail",
+      "detail": "La tête",
+      "zh": "大蒜，一头",
+      "en": "Garlic, per head",
+      "price": 1.0,
+      "unit": "la tête",
+      "lines": [
+        ["Deux têtes d’ail, s’il vous plaît.", "两头蒜，谢谢。", "Two heads of garlic, please."],
+        ["Vous avez du gingembre ?", "有姜吗？", "Do you have ginger?"]
+      ]
+    }
+  ],
+  "La ferme": [
+    {
+      "name": "Œufs",
+      "detail": "Plein air, la boîte de six",
+      "zh": "散养鸡蛋，一盒六个",
+      "en": "Free-range eggs, box of six",
+      "price": 3.0,
+      "lines": [
+        ["Une boîte de six œufs, s’il vous plaît.", "一盒六个鸡蛋，谢谢。", "A box of six eggs, please."],
+        ["Ils sont pondus de quand ?", "是哪天下的？", "When were they laid?"]
+      ]
+    },
+    {
+      "name": "Miel de fleurs",
+      "detail": "D’un producteur du coin",
+      "zh": "百花蜜，本地农户的",
+      "en": "Wildflower honey from a local producer",
+      "price": 8.0,
+      "lines": [
+        ["Il vient d’où, ce miel ?", "这蜂蜜是哪儿产的？", "Where does this honey come from?"],
+        ["Vous avez un pot plus petit ?", "有小罐一点的吗？", "Do you have a smaller jar?"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "La déco": [
+    {
+      "name": "Lampe des années 70",
+      "detail": "Elle marche… en général",
+      "zh": "七十年代的灯，一般能亮",
+      "en": "1970s lamp, usually works",
+      "price": 35.0,
+      "lines": [
+        ["Elle fonctionne encore, cette lampe ?", "这盏灯还能用吗？", "Does this lamp still work?"],
+        ["Vous me la faites à vingt-cinq ?", "25 欧卖给我行吗？", "Would you take twenty-five?"]
+      ]
+    },
+    {
+      "name": "Canard en céramique",
+      "detail": "Un peu ébréché",
+      "zh": "陶瓷鸭子，有点磕碰",
+      "en": "Ceramic duck, slightly chipped",
+      "price": 12.0,
+      "lines": [
+        ["Il est affreux, je l’adore. C’est combien ?", "丑得我好喜欢。多少钱？", "It’s hideous, I love it. How much?"],
+        ["Il est ébréché, vous me faites un prix ?", "它磕坏了一点，能便宜些吗？", "It’s chipped, can you lower the price?"]
+      ]
+    },
+    {
+      "name": "Miroir doré",
+      "detail": "Cadre en bois",
+      "zh": "金色镜子，木框",
+      "en": "Gold mirror with a wooden frame",
+      "price": 40.0,
+      "lines": [
+        ["Il date de quand, ce miroir ?", "这面镜子是什么年代的？", "How old is this mirror?"],
+        ["Il est lourd ? Je rentre en métro.", "重吗？我要坐地铁回去。", "Is it heavy? I’m going home by metro."]
+      ]
+    }
+  ],
+  "La cuisine": [
+    {
+      "name": "Six verres à vin",
+      "detail": "Dont cinq identiques",
+      "zh": "六个酒杯，其中五个一样",
+      "en": "Six wine glasses, five of them matching",
+      "price": 15.0,
+      "lines": [
+        ["Pourquoi il y en a un différent ?", "为什么有一个不一样？", "Why is one different?"],
+        ["Vous les vendez à l’unité ?", "可以单个买吗？", "Do you sell them individually?"]
+      ]
+    },
+    {
+      "name": "Théière en fonte",
+      "detail": "Lourde mais solide",
+      "zh": "铸铁茶壶，重但结实",
+      "en": "Cast-iron teapot, heavy but solid",
+      "price": 25.0,
+      "lines": [
+        ["Elle vient vraiment du Japon ?", "真的是日本来的吗？", "Is it really from Japan?"],
+        ["Je vous en donne dix-huit euros, ça vous va ?", "我出 18 欧，行吗？", "I’ll give you eighteen euros, all right?"]
+      ]
+    },
+    {
+      "name": "Moulin à café",
+      "detail": "À manivelle",
+      "zh": "手摇咖啡磨",
+      "en": "Hand-cranked coffee grinder",
+      "price": 20.0,
+      "lines": [
+        ["Vous pouvez me montrer comment ça marche ?", "可以演示一下怎么用吗？", "Can you show me how it works?"],
+        ["Et si je prends aussi les verres ?", "那我连杯子一起买呢？", "What if I take the glasses too?"]
+      ]
+    }
+  ],
+  "À porter": [
+    {
+      "name": "Veste en cuir",
+      "detail": "Taille M, déjà bien vécue",
+      "zh": "皮夹克，M 码，很有年头",
+      "en": "Leather jacket, size M, well worn",
+      "price": 45.0,
+      "lines": [
+        ["Je peux l’essayer ?", "可以试穿吗？", "Can I try it on?"],
+        ["Elle est un peu usée, trente euros ?", "有点旧了，30 欧行吗？", "It’s a bit worn, thirty euros?"]
+      ]
+    },
+    {
+      "name": "Montre à remonter",
+      "detail": "Retarde de dix minutes",
+      "zh": "上发条的手表，每天慢十分钟",
+      "en": "Wind-up watch, runs ten minutes slow",
+      "price": 30.0,
+      "lines": [
+        ["Elle retarde ? C’est parfait, moi aussi.", "它走得慢？正好，我也是。", "It runs slow? Perfect, so do I."],
+        ["On peut la faire réparer facilement ?", "好修吗？", "Is it easy to get repaired?"]
+      ]
+    }
+  ],
+  "Musique et livres": [
+    {
+      "name": "Vinyle de Piaf",
+      "detail": "La pochette est abîmée",
+      "zh": "皮雅芙黑胶唱片，封套有破损",
+      "en": "Piaf record, damaged sleeve",
+      "price": 10.0,
+      "lines": [
+        ["Il n’est pas rayé ?", "唱片没有划痕吧？", "It’s not scratched, is it?"],
+        ["Vous me conseillez quel disque pour découvrir ?", "想入门的话，您推荐哪张？", "Which record would you recommend to start with?"]
+      ]
+    },
+    {
+      "name": "Appareil photo argentique",
+      "detail": "Vendu sans pellicule",
+      "zh": "胶片相机，不含胶卷",
+      "en": "Film camera, sold without film",
+      "price": 50.0,
+      "lines": [
+        ["Vous l’avez testé ?", "您试过能用吗？", "Have you tested it?"],
+        ["C’est mon dernier prix : quarante.", "我最多出 40 欧。", "My final offer: forty."]
+      ]
+    },
+    {
+      "name": "Lot de cartes postales",
+      "detail": "Écrites, avec leurs secrets",
+      "zh": "一叠旧明信片，写过字的",
+      "en": "Bundle of used postcards, secrets included",
+      "price": 5.0,
+      "lines": [
+        ["On peut lire ce qu’il y a d’écrit ?", "可以看看上面写的什么吗？", "Can we read what’s written on them?"],
+        ["Je les prends, c’est pour décorer ma chambre.", "我要了，拿来装饰房间。", "I’ll take them, to decorate my room."]
+      ]
+    }
+  ]
+}

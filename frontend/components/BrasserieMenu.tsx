@@ -5,6 +5,9 @@ import { venues, type Venue } from "../lib/venues";
 
 const euro = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 2, minimumFractionDigits: 2});
 
+const priceOf = (price?: number) => price === undefined ? ""
+  : price ? (Number.isInteger(price) ? price : euro.format(price)) + " €" : "Offerte";
+
 export function MenuInvitation({open, venue}: {venue: Venue; open: () => void}) {
   const place = venues[venue];
   const [first, middle, last] = place.initials;
@@ -54,14 +57,11 @@ export function BrasserieMenu({language, close, ask, venue}: {
       {dishes.map(dish=><div key={dish.name} className="menu-dish">
         <button aria-expanded={expanded===dish.name} onClick={()=>setExpanded(expanded===dish.name ? null : dish.name)}>
           <span><strong>{dish.name}</strong><small>{dish.detail}</small></span>
-          <span className="menu-price">{dish.price ? (Number.isInteger(dish.price) ? dish.price : euro.format(dish.price))+" €" : "Offerte"}</span>
+          <span className="menu-price">{priceOf(dish.price)}{dish.unit && <small>{dish.unit}</small>}</span>
         </button>
-        {expanded===dish.name && (dish.say && dish.ask ? <div className="dish-lines">
+        {expanded===dish.name && (dish.lines ? <div className="dish-lines">
           <span lang={language==="zh" ? "zh-CN" : "en"}>{dish[language]}</span>
-          {[
-            [`Je voudrais ${dish.say}, s’il vous plaît.`, "我想要这个，谢谢。", "I’d like this one, please."],
-            dish.ask,
-          ].map(([french, zh, en])=><button key={french} onClick={()=>ask(french)}>
+          {dish.lines.map(([french, zh, en])=><button key={french} onClick={()=>ask(french)}>
             {french}<small lang={language==="zh" ? "zh-CN" : "en"}>{language==="zh" ? zh : en}</small>
           </button>)}
         </div> : <div className="dish-meaning"><span>{dish[language]}</span><button onClick={()=>ask('Pouvez-vous me parler de ce choix sur la carte : « '+dish.name+' » ?')}>{language==="zh" ? place.askLabel : "Ask about this item"}</button></div>)}

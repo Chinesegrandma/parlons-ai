@@ -1,0 +1,137 @@
+{
+  "Les doux": [
+    {
+      "name": "Comté",
+      "detail": "Vache, goût de noisette",
+      "zh": "孔泰，牛奶，带坚果香",
+      "en": "Comté: cow’s milk, nutty",
+      "price": 6.0,
+      "unit": "les 200 g",
+      "lines": [
+        ["Je vais prendre un morceau de comté.", "我要一块孔泰。", "I’ll take a piece of Comté."],
+        ["Vous avez du jeune et du vieux ? Je peux comparer ?", "有年份短的和长的吗？可以比较一下吗？", "Do you have a young and an aged one? Can I compare?"]
+      ]
+    },
+    {
+      "name": "Brie de Meaux",
+      "detail": "Vache, crémeux",
+      "zh": "莫城布里，牛奶，绵软",
+      "en": "Brie: cow’s milk, creamy",
+      "price": 5.0,
+      "unit": "la part",
+      "lines": [
+        ["C’est pour ce soir, il est assez fait ?", "今晚吃，熟成够了吗？", "It’s for tonight, is it ripe enough?"],
+        ["On mange la croûte ?", "外皮能吃吗？", "Do you eat the rind?"]
+      ]
+    },
+    {
+      "name": "Fromage de chèvre frais",
+      "detail": "Chèvre, léger",
+      "zh": "新鲜山羊奶酪，清爽",
+      "en": "Fresh goat’s cheese, light",
+      "price": 4.0,
+      "unit": "la pièce",
+      "lines": [
+        ["Je voudrais un petit chèvre frais.", "我想要一个新鲜山羊奶酪。", "I’d like a small fresh goat’s cheese."],
+        ["Je peux le mettre dans une salade ?", "可以放沙拉里吗？", "Can I put it in a salad?"]
+      ]
+    }
+  ],
+  "Les forts": [
+    {
+      "name": "Roquefort",
+      "detail": "Brebis, bleu et salé",
+      "zh": "洛克福，羊奶蓝纹，偏咸",
+      "en": "Roquefort: blue sheep’s cheese, salty",
+      "price": 7.0,
+      "unit": "les 200 g",
+      "lines": [
+        ["Je n’ai jamais goûté de bleu, je peux essayer ?", "我没吃过蓝纹奶酪，可以尝尝吗？", "I’ve never had blue cheese, can I try it?"],
+        ["Avec quoi on le mange, pour commencer ?", "第一次吃，配什么好？", "What should a beginner eat it with?"]
+      ]
+    },
+    {
+      "name": "Munster",
+      "detail": "Vache, odeur très forte",
+      "zh": "芒斯特，牛奶，味道很冲",
+      "en": "Munster: cow’s milk, very strong smell",
+      "price": 6.0,
+      "unit": "la pièce",
+      "lines": [
+        ["Il sent fort ! Il est aussi fort en bouche ?", "好冲啊！吃起来也这么冲吗？", "It smells strong! Does it taste as strong?"],
+        ["Vous pouvez bien l’emballer ? Je prends le métro.", "能包严实点吗？我要坐地铁。", "Could you wrap it well? I’m taking the metro."]
+      ]
+    },
+    {
+      "name": "Camembert",
+      "detail": "Vache, de Normandie",
+      "zh": "卡芒贝尔，诺曼底牛奶奶酪",
+      "en": "Camembert from Normandy",
+      "price": 5.0,
+      "unit": "la pièce",
+      "lines": [
+        ["Un camembert pas trop fait, s’il vous plaît.", "一个卡芒贝尔，别太熟的。", "A camembert, not too ripe, please."],
+        ["Je le garde au frigo ?", "要放冰箱吗？", "Do I keep it in the fridge?"]
+      ]
+    }
+  ],
+  "Les vins": [
+    {
+      "name": "Côtes-du-Rhône",
+      "detail": "Rouge, fruité",
+      "zh": "罗讷河谷红酒，果香",
+      "en": "Red, fruity",
+      "price": 9.0,
+      "lines": [
+        ["Je cherche un rouge facile à boire.", "我想找一款好入口的红酒。", "I’m looking for an easy-drinking red."],
+        ["Il irait bien avec quel fromage ?", "配哪种奶酪好？", "Which cheese would it go with?"]
+      ]
+    },
+    {
+      "name": "Riesling d’Alsace",
+      "detail": "Blanc sec",
+      "zh": "阿尔萨斯雷司令，干白",
+      "en": "Dry white from Alsace",
+      "price": 12.0,
+      "lines": [
+        ["Il est plutôt sec ou sucré ?", "偏干还是偏甜？", "Is it dry or sweet?"],
+        ["C’est pour offrir, j’ai un budget de quinze euros.", "是送人的，预算 15 欧。", "It’s a gift, my budget is fifteen euros."]
+      ]
+    },
+    {
+      "name": "Jus de raisin",
+      "detail": "Sans alcool",
+      "zh": "葡萄汁，不含酒精",
+      "en": "Grape juice, no alcohol",
+      "price": 5.0,
+      "lines": [
+        ["Je ne bois pas d’alcool, vous me conseillez quoi ?", "我不喝酒，您推荐什么？", "I don’t drink alcohol, what do you suggest?"],
+        ["Ça va bien avec du fromage ?", "配奶酪合适吗？", "Does it go well with cheese?"]
+      ]
+    }
+  ],
+  "À côté": [
+    {
+      "name": "Plateau pour deux",
+      "detail": "Trois fromages au choix",
+      "zh": "双人拼盘，任选三种",
+      "en": "Board for two, three cheeses of your choice",
+      "price": 14.0,
+      "lines": [
+        ["Vous pouvez me composer un plateau pour deux ?", "可以帮我配一个双人拼盘吗？", "Could you put together a board for two?"],
+        ["On le sort du frigo combien de temps avant ?", "吃之前多久从冰箱拿出来？", "How long before eating do I take it out of the fridge?"]
+      ]
+    },
+    {
+      "name": "Confiture de cerises noires",
+      "detail": "Avec le fromage de brebis",
+      "zh": "黑樱桃酱，配羊奶酪",
+      "en": "Black cherry jam, with sheep’s cheese",
+      "price": 6.0,
+      "lines": [
+        ["De la confiture avec du fromage ? Vraiment ?", "果酱配奶酪？真的吗？", "Jam with cheese? Really?"],
+        ["Je veux bien essayer, je prends un pot.", "我愿意试试，来一罐。", "I’ll give it a try, one jar please."]
+      ]
+    }
+  ]
+}

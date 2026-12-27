@@ -23,8 +23,16 @@ it("keeps the restaurant and café menus, and one tab per section", async () => 
   await userEvent.click(screen.getByRole("button", { name: /^Expresso/ }));
   await userEvent.click(screen.getByRole("button", { name: "问问这一款" }));
   expect(ask.mock.calls[0][0]).toContain("« Expresso »");
-  for (const place of Object.values(venues))
+  for (const place of Object.values(venues)) {
     expect(Object.keys(place.sections)).toHaveLength(place.tabs.length);
+    const items = Object.values(place.sections).flat();
+    expect(new Set(items.map((item) => item.name)).size).toBe(items.length);
+    if (!place.askLabel)
+      for (const item of items) {
+        expect(item.lines).toHaveLength(2);
+        for (const line of item.lines!) expect(line.every(Boolean) && line.length === 3).toBe(true);
+      }
+  }
   expect(venueOf("christmas_market")).toBe("christmas_market");
   expect(venueOf("caf") ?? venueOf(undefined)).toBeUndefined();
 });
@@ -34,4 +42,17 @@ it("invites the learner to look at the stand", async () => {
   render(<MenuInvitation venue={"christmas_market" as Venue} open={open} />);
   await userEvent.click(screen.getByRole("button", { name: /Regarder le stand/ }));
   expect(open).toHaveBeenCalled();
+});
+
+it("shows units, and no price for words that only describe a haircut", async () => {
+  const { unmount } = render(
+    <BrasserieMenu venue="market" language="zh" close={() => {}} ask={() => {}} />,
+  );
+  expect(screen.getByRole("button", { name: /Bananes/ })).toHaveTextContent("2 €le kilo");
+  unmount();
+  render(<BrasserieMenu venue="hairdresser" language="zh" close={() => {}} ask={() => {}} />);
+  await userEvent.click(screen.getByRole("button", { name: "Dire" }));
+  const ends = screen.getByRole("button", { name: /Les pointes/ });
+  expect(ends).not.toHaveTextContent("€");
+  expect(ends).not.toHaveTextContent("Offerte");
 });

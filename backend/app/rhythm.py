@@ -92,6 +92,12 @@ LOST = re.compile(
     r"|^\W*(?:quoi|hein|comment|pardon)\W*$|不懂|没听懂|什么意思",
     re.IGNORECASE,
 )
+DIET = re.compile(
+    r"allergi|intoléran|cœliaque|coeliaque|sans (?:gluten|lactose|lait|noix|arachides?|porc|viande|"
+    r"alcool)|halal|casher|végétari|végan|vegan|"
+    r"(?:mange|bois) pas (?:de |d['’])(?:viande|porc|gluten|alcool|lait|noix)|过敏",
+    re.IGNORECASE,
+)
 SERIOUS_SCENES = {
     "emergency_call", "er_triage", "symptoms", "report_theft", "counselling",
 }
@@ -141,7 +147,9 @@ def rhythm(
         # Every other turn at most: a person with something to say, not a chatterbox.
         step = turn // 2
         tired = own_scene and topic in CHATTY and len(asked) >= 2 and all(asked[:2])
-        touch = idea and turn % 2 and step < len(touches) and not asking
+        touch = (
+            idea and turn % 2 and step < len(touches) and not asking and not DIET.search(heard)
+        )
         if touch and tired and "demande" in touches[step]:
             touch = False
         if touch:
@@ -149,6 +157,14 @@ def rhythm(
                 "après ta réponse, ajoute cette touche personnelle SEULEMENT si elle suit "
                 "naturellement "
                 "ce qu’il vient de dire ; sinon, oublie-la : " + touches[step]
+            )
+        elif DIET.search(heard):
+            now.append(
+                "il parle d’une allergie ou d’un régime : dis franchement ce qui lui "
+                "convient ici ; si rien ne convient, dis-le, excuse-toi et "
+                "ne propose AUCUN autre article. Tout "
+                "ce qui est fait de farine contient du gluten : pain, croissant, gâteau, tarte, "
+                "quiche, sandwich, crêpe, biscuit"
             )
         elif asking:
             now.append("il demande quelque chose : réponds à cela et à rien d’autre")
