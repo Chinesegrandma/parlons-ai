@@ -7,6 +7,7 @@ import { ChallengePanel } from "./ChallengePanel";
 import { challengeFor } from "../lib/challenges";
 import { BookOpen } from "lucide-react";
 import { BrasserieMenu, MenuInvitation } from "./BrasserieMenu";
+import { venueOf, venues } from "../lib/venues";
 import { Composer } from "./Composer";
 import { PracticeAid } from "./PracticeAid";
 import { MessageList } from "./MessageList";
@@ -147,8 +148,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
     if (page === "prep" || page === "sheet" || page === "debrief") window.scrollTo?.(0, 0);
   }, [page]);
   const [menuSession, setMenuSession] = useState<string | null>(null);
-  const cafe = session?.topic === "cafe";
-  const dining = (session?.topic === "restaurant" || cafe) && !session.options?.situation && !session.options?.review_targets?.length;
+  const venue = session?.options?.situation || session?.options?.review_targets?.length ? undefined : venueOf(session?.topic);
   const [narrowMenu, setNarrowMenu] = useState(false);
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
@@ -158,7 +158,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
     media.addEventListener?.("change", update);
     return () => media.removeEventListener?.("change", update);
   }, []);
-  const menuOpen = page === "chat" && dining && menuSession === session?.id;
+  const menuOpen = page === "chat" && venue && menuSession === session?.id;
   const scene = catalog.find((item) => item.id === session?.topic);
   const roles: Partial<Record<Topic,[string,string]>> = {bank_card:["银行顾问","Bank adviser"],bank_transfer:["银行顾问","Bank adviser"],doctor:["前台","Receptionist"],symptoms:["问诊角色","Consultation partner"],cafe:["店员","Barista"],restaurant:["服务员","Server"],transport:["售票员","Ticket agent"],shopping:["店员","Shop assistant"],renting:["房产顾问","Agent"],post:["邮局职员","Postal clerk"],customer_service:["客服","Support agent"],teacher:["老师","Teacher"],course:["教务","Academic adviser"],report:["同事","Colleague"],interview:["招聘经理","Interviewer"],friends:["朋友","Friend"],invite:["朋友","Friend"],decline:["朋友","Friend"]};
   const scenePartner = chatSheet?.partner;
@@ -723,7 +723,7 @@ export function Studio({ demo = false, userId }: { demo?: boolean; userId?: stri
       onSettings={() => setSettings(!settings)}
     />
   );
-  const menuPanel = menuOpen && <BrasserieMenu cafe={cafe} language={language} close={()=>setMenuSession(null)} ask={text=>{
+  const menuPanel = menuOpen && <BrasserieMenu venue={venue} language={language} close={()=>setMenuSession(null)} ask={text=>{
         setMenuSession(null);
         conversation.setInput(conversation.input ? conversation.input + " " + text : text);
       }}/>;
@@ -1154,7 +1154,7 @@ onReview={() => { setReviewNow(true); setPage("notebook"); }}
           >
             {narrowMenu && menuPanel}
             <MessageList
-              openingCard={dining && session ? <MenuInvitation cafe={cafe} open={()=>setMenuSession(session.id)} /> : undefined}
+              openingCard={venue && session ? <MenuInvitation venue={venue} open={()=>setMenuSession(session.id)} /> : undefined}
               key={"history-" + (session?.id ?? "empty")}
               messages={conversation.visibleMessages}
               uncheckedIds={conversation.uncheckedIds}
@@ -1208,7 +1208,7 @@ onReview={() => { setReviewNow(true); setPage("notebook"); }}
                 {localizedError(speech.notice)}
               </GlassNotice>
             )}
-            {dining && session && !menuOpen && <button className="menu-reopen" onClick={()=>setMenuSession(session.id)}><BookOpen size={15}/> La carte</button>}
+            {venue && session && !menuOpen && <button className="menu-reopen" onClick={()=>setMenuSession(session.id)}><BookOpen size={15}/> {venues[venue].short}</button>}
             {voiceActive && session && (
               <PracticeAid
                 language={language} sessionId={session.id} client={client} disabled demo={demo} sttReady={false}

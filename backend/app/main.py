@@ -50,8 +50,9 @@ def menu_prompt(filename):
 
 
 VENUE_MENUS = {
-    "restaurant": ("à la Brasserie de Paris", menu_prompt("brasserie.json")),
-    "cafe": ("au Café de Paris", menu_prompt("cafe.json")),
+    "restaurant": ("Tu sers à la Brasserie de Paris", menu_prompt("brasserie.json")),
+    "cafe": ("Tu sers au Café de Paris", menu_prompt("cafe.json")),
+    "christmas_market": ("Tu tiens ton stand au marché de Noël", menu_prompt("christmas.json")),
 }
 
 
@@ -513,9 +514,15 @@ async def run_chat(payload: MessageCreate, emit=None):
     if session["topic"] in VENUE_MENUS and not options.situation and not options.review_targets:
         venue, carte = VENUE_MENUS[session["topic"]]
         instructions += (
-            f" Tu sers {venue}. Voici la carte que voit la clientèle. "
+            f" {venue}. Voici la carte que voit la clientèle. "
             "Prends les commandes selon cette carte et ses prix. Laisse le temps de choisir. "
             "Réponds aux questions sur les plats. Pour une allergie, vérifie en cuisine. "
+            + (
+                "Les cadeaux et décorations sont aussi sur ton stand : tu peux dire comment ils "
+                "sont faits, pour qui ils conviennent, et faire un petit prix à partir de trois. "
+                "Ne propose rien qui n’est pas sur le stand. "
+                if session["topic"] == "christmas_market" else ""
+            )
             + carte
         )
     if session["topic"] == "daily" and not options.situation and not options.review_targets:

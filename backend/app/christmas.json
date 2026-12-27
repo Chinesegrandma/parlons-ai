@@ -1,0 +1,218 @@
+{
+  "Les boissons chaudes": [
+    {
+      "name": "Vin chaud",
+      "say": "un vin chaud",
+      "detail": "Cannelle, orange",
+      "zh": "热红酒，加肉桂和橙子",
+      "en": "Mulled wine with cinnamon and orange",
+      "price": 5.0,
+      "ask": [
+        "Il est très sucré, le vin chaud ?",
+        "热红酒很甜吗？",
+        "Is the mulled wine very sweet?"
+      ]
+    },
+    {
+      "name": "Jus de pomme chaud",
+      "say": "un jus de pomme chaud",
+      "detail": "Sans alcool, aux épices",
+      "zh": "热苹果汁，加香料，不含酒精",
+      "en": "Hot spiced apple juice, no alcohol",
+      "price": 4.0,
+      "ask": [
+        "C’est bien sans alcool ?",
+        "确定没有酒精吧？",
+        "It’s alcohol-free, right?"
+      ]
+    },
+    {
+      "name": "Chocolat chaud",
+      "say": "un chocolat chaud",
+      "detail": "Avec ou sans chantilly",
+      "zh": "热巧克力，可加奶油",
+      "en": "Hot chocolate, with or without whipped cream",
+      "price": 4.0,
+      "ask": [
+        "Je peux l’avoir sans chantilly ?",
+        "可以不加奶油吗？",
+        "Can I have it without whipped cream?"
+      ]
+    }
+  ],
+  "À manger": [
+    {
+      "name": "Bredele",
+      "say": "un sachet de bredele",
+      "detail": "Petits biscuits d’Alsace, le sachet",
+      "zh": "阿尔萨斯圣诞小饼干，一袋",
+      "en": "Small Christmas biscuits from Alsace, per bag",
+      "price": 7.0,
+      "ask": [
+        "Il y a quoi comme parfums ?",
+        "有哪些口味？",
+        "What flavours are there?"
+      ]
+    },
+    {
+      "name": "Pain d’épices",
+      "say": "une part de pain d’épices",
+      "detail": "Au miel, la part",
+      "zh": "蜂蜜香料蛋糕，一块",
+      "en": "Honey spice cake, per slice",
+      "price": 4.0,
+      "ask": [
+        "Je peux goûter un petit morceau ?",
+        "可以尝一小块吗？",
+        "Can I try a small piece?"
+      ]
+    },
+    {
+      "name": "Marrons chauds",
+      "say": "un cornet de marrons chauds",
+      "detail": "Grillés, le cornet",
+      "zh": "热烤栗子，一纸筒",
+      "en": "Hot roasted chestnuts, per cone",
+      "price": 5.0,
+      "ask": [
+        "Il y en a combien dans un cornet ?",
+        "一筒大概有多少个？",
+        "How many are there in a cone?"
+      ]
+    },
+    {
+      "name": "Crêpe",
+      "say": "une crêpe",
+      "detail": "Sucre, confiture ou chocolat",
+      "zh": "可丽饼：糖、果酱或巧克力",
+      "en": "Crêpe with sugar, jam or chocolate",
+      "price": 4.0,
+      "ask": [
+        "Qu’est-ce que vous me conseillez dessus ?",
+        "您推荐加什么？",
+        "What topping do you recommend?"
+      ]
+    },
+    {
+      "name": "Tartiflette",
+      "say": "une part de tartiflette",
+      "detail": "Pommes de terre, lardons, fromage",
+      "zh": "土豆、肥肉丁、奶酪焗菜",
+      "en": "Potatoes, bacon and cheese, baked",
+      "price": 9.0,
+      "ask": [
+        "Vous en avez une sans viande ?",
+        "有不带肉的吗？",
+        "Do you have one without meat?"
+      ]
+    }
+  ],
+  "Les cadeaux": [
+    {
+      "name": "Bougie parfumée",
+      "say": "une bougie parfumée",
+      "detail": "Sapin ou orange",
+      "zh": "香薰蜡烛：冷杉或橙子味",
+      "en": "Scented candle, fir or orange",
+      "price": 12.0,
+      "ask": [
+        "Je peux la sentir ?",
+        "我可以闻一下吗？",
+        "Can I smell it?"
+      ]
+    },
+    {
+      "name": "Savon artisanal",
+      "say": "un savon artisanal",
+      "detail": "Miel, lavande ou olive",
+      "zh": "手工皂：蜂蜜、薰衣草或橄榄",
+      "en": "Handmade soap: honey, lavender or olive",
+      "price": 6.0,
+      "ask": [
+        "Lequel se vend le mieux ?",
+        "哪一种卖得最好？",
+        "Which one sells best?"
+      ]
+    },
+    {
+      "name": "Écharpe en laine",
+      "say": "une écharpe en laine",
+      "detail": "Tricotée à la main",
+      "zh": "手织羊毛围巾",
+      "en": "Hand-knitted wool scarf",
+      "price": 28.0,
+      "ask": [
+        "Vous l’avez dans une autre couleur ?",
+        "有别的颜色吗？",
+        "Do you have it in another colour?"
+      ]
+    },
+    {
+      "name": "Bol en céramique",
+      "say": "un bol en céramique",
+      "detail": "Chaque pièce est unique",
+      "zh": "陶瓷碗，每个都不一样",
+      "en": "Ceramic bowl, each one unique",
+      "price": 18.0,
+      "ask": [
+        "C’est vous qui les fabriquez ?",
+        "这些是您自己做的吗？",
+        "Do you make them yourself?"
+      ]
+    }
+  ],
+  "Les décorations": [
+    {
+      "name": "Bonhomme en bois",
+      "say": "un bonhomme en bois",
+      "detail": "Sculpté et peint à la main",
+      "zh": "木雕小人，手工上色",
+      "en": "Wooden figure, carved and painted by hand",
+      "price": 10.0,
+      "ask": [
+        "Pourquoi il fait cette tête ?",
+        "他怎么这副表情？",
+        "Why is he making that face?"
+      ]
+    },
+    {
+      "name": "Boule de Noël",
+      "say": "une boule de Noël",
+      "detail": "En verre soufflé",
+      "zh": "圣诞树挂球，吹制玻璃",
+      "en": "Christmas bauble, blown glass",
+      "price": 8.0,
+      "ask": [
+        "Vous pouvez bien l’emballer ? J’ai peur de la casser.",
+        "能包好一点吗？我怕弄碎。",
+        "Could you wrap it well? I’m afraid of breaking it."
+      ]
+    },
+    {
+      "name": "Étoile en paille",
+      "say": "une étoile en paille",
+      "detail": "Pour le sapin ou la fenêtre",
+      "zh": "稻草编的星星，挂树上或窗边",
+      "en": "Straw star, for the tree or a window",
+      "price": 4.0,
+      "ask": [
+        "Si j’en prends trois, vous me faites un prix ?",
+        "买三个能便宜点吗？",
+        "If I take three, can you do me a deal?"
+      ]
+    },
+    {
+      "name": "Boule à neige",
+      "say": "une boule à neige",
+      "detail": "Avec un petit village",
+      "zh": "雪景玻璃球，里面有小村庄",
+      "en": "Snow globe with a little village",
+      "price": 15.0,
+      "ask": [
+        "C’est pour offrir. Vous faites les paquets cadeaux ?",
+        "是送人的，可以包成礼物吗？",
+        "It’s a gift. Do you gift-wrap?"
+      ]
+    }
+  ]
+}

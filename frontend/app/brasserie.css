@@ -29,6 +29,13 @@
 .menu-dish small{display:block;font:italic 14px/1.35 Georgia,serif;color:#776252;margin-top:2px}
 .menu-price{white-space:nowrap;font:500 17px Fraunces,Georgia,serif;color:var(--ink)}
 .dish-meaning{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 10px;font-size:14px}.dish-meaning button{color:var(--ink);background:transparent;border:0;text-decoration:underline}
+.dish-lines{display:grid;gap:7px;padding:0 0 12px;font-size:14px}
+.dish-lines button{min-height:44px;padding:8px 12px;text-align:left;border:1px solid #cfbea4;border-radius:10px;background:#fffdf6;color:var(--ink);font:500 16px/1.3 Fraunces,Georgia,serif}
+.dish-lines small{display:block;margin-top:2px;font:13px/1.4 Inter,sans-serif;color:#6b5a4d}
+.brasserie-sheet.christmas_market{--ink:#1f5040}
+.brasserie-sheet.christmas_market .brasserie-etching{display:none}
+.menu-invitation.christmas_market{color:#1f5040}
+.menu-invitation.christmas_market .menu-mini-cover{background:#1f5040;outline-color:#1f5040}
 .menu-handle{display:none}
 @media(min-width:900px){
 .parlons-app.sage-conversation.with-menu{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(365px,.85fr);align-items:stretch;gap:20px;padding:16px max(18px,calc((100vw - 1480px)/2))}

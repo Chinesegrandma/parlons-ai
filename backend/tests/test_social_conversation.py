@@ -208,3 +208,25 @@ def test_a_request_or_a_lost_learner_never_gets_an_unrelated_joke():
             assert "n’a pas compris" in text and BEATS["friends"][1] not in text
     assert BEATS["friends"][1] in closing("friends", 2, "Oui, c’est vrai.")
     assert BEATS["friends"][1] not in closing("friends", 2, "Et toi, tu fais quoi ?")
+
+
+def test_the_partner_sells_what_the_learner_sees(api, transport):
+    from pathlib import Path
+
+    app = Path(providers.__file__).parent
+    shown = app.parents[1] / "frontend/lib"
+    for name in ("brasserie.json", "cafe.json", "christmas.json"):
+        assert (app / name).read_text("utf-8") == (shown / name).read_text("utf-8")
+    prompts = []
+
+    def scene(request):
+        prompts.append(json.loads(request.content)["messages"][0]["content"])
+        return providers.mock_response(request)
+
+    transport(scene)
+    for options in ({}, {"situation": "Je rends un cadeau cassé."}):
+        created = api.post("/sessions", json={"topic": "christmas_market", "options": options})
+        body = {"session_id": created.json()["id"], "message": "Bonsoir."}
+        assert api.post("/chat", json=body).status_code == 200
+    assert "Vin chaud (Cannelle, orange, 5 €)" in prompts[0] and "ton stand" in prompts[0]
+    assert "Vin chaud (" not in prompts[1]
