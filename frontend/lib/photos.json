@@ -1,1 +1,954 @@
-[]
+[
+  {
+    "id": "oeufs-mayonnaise",
+    "names": [
+      "Œufs mayonnaise"
+    ],
+    "artist": "Eyone",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Oeufsmayo.JPG"
+  },
+  {
+    "id": "soupe-oignon",
+    "names": [
+      "Soupe à l’oignon gratinée"
+    ],
+    "artist": "lazy fri13th",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Soupe_%C3%A0_l%27oignon_2.jpg"
+  },
+  {
+    "id": "escargots",
+    "names": [
+      "Escargots de Bourgogne"
+    ],
+    "artist": "DanceWithNyanko",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:How_to_eat_escargots.jpg"
+  },
+  {
+    "id": "pate-croute",
+    "names": [
+      "Pâté en croûte"
+    ],
+    "artist": "Romainbehar",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Villefranche-sur-Sa%C3%B4ne_-_Rue_de_la_Ga%C3%AEt%C3%A9_-_Brasserie_du_Th%C3%A9%C3%A2tre_-_P%C3%A2t%C3%A9_cro%C3%BBte_d%27oie_aux_pistaches_et_mousse_de_canard.jpeg"
+  },
+  {
+    "id": "steak-frites",
+    "names": [
+      "Steak-frites"
+    ],
+    "artist": "Shelby L. Bell from Omaha, NE, US",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Flank_Steak_%26_Frites_-_Cliff_House_-_San_Francisco,_CA.jpg"
+  },
+  {
+    "id": "confit-canard",
+    "names": [
+      "Confit de canard"
+    ],
+    "artist": "Missvain",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Duck_confit_-_the_girl_and_the_fig_-_2021-11-10_-_Sarah_Stierch.jpg"
+  },
+  {
+    "id": "blanquette",
+    "names": [
+      "Blanquette de veau"
+    ],
+    "artist": "Arnaud 25",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blanquette_de_veau_%C3%A0_l%27ancienne_06.jpg"
+  },
+  {
+    "id": "bourguignon",
+    "names": [
+      "Bœuf bourguignon"
+    ],
+    "artist": "jeffreyw",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Beef_Bourguignon_(5376623256).jpg"
+  },
+  {
+    "id": "supreme-volaille",
+    "names": [
+      "Suprême de volaille"
+    ],
+    "artist": "Romainbehar",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Villefranche-sur-Sa%C3%B4ne_-_Rue_de_la_Ga%C3%AEt%C3%A9_-_Brasserie_du_Th%C3%A9%C3%A2tre_-_Supr%C3%AAme_de_volaille,_sauce_cr%C3%A8me_et_gratin_dauphinois.jpeg"
+  },
+  {
+    "id": "sole-meuniere",
+    "names": [
+      "Filet de sole meunière"
+    ],
+    "artist": "Jay Cross from Berkeley, California, US",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sole_meuniere_(4689490702).jpg"
+  },
+  {
+    "id": "croque-monsieur",
+    "names": [
+      "Croque-monsieur"
+    ],
+    "artist": "Andy Li",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Croque_Monsieur_-_Julien_Plumart_2026-03-25.jpg"
+  },
+  {
+    "id": "champignons-poeles",
+    "names": [
+      "Fricassée de champignons"
+    ],
+    "artist": "Chris Olszewski",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fried_mushrooms_at_Sukiennice_Restaurant,_Sukiennice,_Krak%C3%B3w,_2026.jpg"
+  },
+  {
+    "id": "creme-brulee",
+    "names": [
+      "Crème brûlée"
+    ],
+    "artist": "Takeaway",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2014_0531_Cr%C3%A8me_br%C3%BBl%C3%A9e_Doi_Mae_Salong_(cropped).jpg"
+  },
+  {
+    "id": "mousse-chocolat",
+    "names": [
+      "Mousse au chocolat noir"
+    ],
+    "artist": "Crystl",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chocolate_mousse_using_silken_tofu_and_soymilk_flickr_user_crystl.jpg"
+  },
+  {
+    "id": "ile-flottante",
+    "names": [
+      "Île flottante"
+    ],
+    "artist": "Gerda Arendt",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Isle_flottante,_Bouillon_Racine,_Paris.jpg"
+  },
+  {
+    "id": "tarte-tatin",
+    "names": [
+      "Tarte Tatin"
+    ],
+    "artist": "Djenghisz",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Franse_tarte_tatin.jpg"
+  },
+  {
+    "id": "profiteroles",
+    "names": [
+      "Profiteroles"
+    ],
+    "artist": "Alpha from Melbourne, Australia",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Profiteroles_-_Annie_Smithers_Bistrot.jpg"
+  },
+  {
+    "id": "vin-rouge",
+    "names": [
+      "Vin rouge"
+    ],
+    "artist": "Davide Restivo from Lenzburg, Aarau, Switzerland",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_glass_of_red_wine.jpg"
+  },
+  {
+    "id": "eau-petillante",
+    "names": [
+      "Eau pétillante"
+    ],
+    "artist": "Vancouver Bites! from Vancouver, Canada",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sparkling_Water_(4675945072).jpg"
+  },
+  {
+    "id": "expresso",
+    "names": [
+      "Expresso",
+      "Décaféiné"
+    ],
+    "artist": "Benoît Prieur",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_du_Gros_Caillou_(Lyon)_-_un_expresso.jpg"
+  },
+  {
+    "id": "cafe-allonge",
+    "names": [
+      "Café allongé"
+    ],
+    "artist": "Firzafp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_cup_of_Americano_in_Lano_Coffee_(Palembang,_SS).jpg"
+  },
+  {
+    "id": "cafe-filtre",
+    "names": [
+      "Café filtre au pot"
+    ],
+    "artist": "Mateus S. Figueiredo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_servido_(8180).JPG"
+  },
+  {
+    "id": "cafe-noisette",
+    "names": [
+      "Café noisette"
+    ],
+    "artist": "Neil Conway from Oakland, USA",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Macchiato_(3762933980).jpg"
+  },
+  {
+    "id": "cafe-creme",
+    "names": [
+      "Café crème"
+    ],
+    "artist": "Cadaverexquisito",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_au_Lait_in_Lyon_(cropped).JPG"
+  },
+  {
+    "id": "cappuccino",
+    "names": [
+      "Cappuccino"
+    ],
+    "artist": "ThatOneEli",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cappuccino_in_an_all_glass,_two_part_mug.jpg"
+  },
+  {
+    "id": "cafe-latte",
+    "names": [
+      "Café latte"
+    ],
+    "artist": "Rho9998",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Caff%C3%A8_latte_Michele%E2%80%99s_Caf%C3%A9_Cookham.jpg"
+  },
+  {
+    "id": "cafe-viennois",
+    "names": [
+      "Café viennois"
+    ],
+    "artist": "בר",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Einsp%C3%A4nner_Kaffee.jpg"
+  },
+  {
+    "id": "cafe-glace",
+    "names": [
+      "Café glacé"
+    ],
+    "artist": "Francesca Cesa Bianchi",
+    "license": "CC BY-SA 3.0 it",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/it/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_Ice_Coffee_2.JPG"
+  },
+  {
+    "id": "cafe-mocha",
+    "names": [
+      "Café mocha"
+    ],
+    "artist": "Evilphil77",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Caff%C3%A8_Mocha_by_Phil.jpg"
+  },
+  {
+    "id": "chocolat-ancienne",
+    "names": [
+      "Chocolat chaud à l’ancienne"
+    ],
+    "artist": "Benoît Prieur",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Anetka_(Lyon)_-_un_chocolat_chaud_(2).jpg"
+  },
+  {
+    "id": "croissant",
+    "names": [
+      "Croissant",
+      "Croissant au beurre"
+    ],
+    "artist": "Mark Mitchell",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:00_Croissant._Yum.jpg"
+  },
+  {
+    "id": "pain-chocolat",
+    "names": [
+      "Pain au chocolat"
+    ],
+    "artist": "Luc Viatour",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Pain_au_chocolat_Luc_Viatour.jpg"
+  },
+  {
+    "id": "eclair-cafe",
+    "names": [
+      "Éclair au café"
+    ],
+    "artist": "SUBARU sti 2020",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Eclair_au_cafe_make_hk.jpg"
+  },
+  {
+    "id": "vin-chaud",
+    "names": [
+      "Vin chaud"
+    ],
+    "artist": "Wheeler Cowperthwaite",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gl%C3%BChwein_(hot_mulled_wine)_in_a_glass_with_an_orange_slice_21.jpg"
+  },
+  {
+    "id": "jus-pomme-chaud",
+    "names": [
+      "Jus de pomme chaud"
+    ],
+    "artist": "NatalieMaynor from Jackson, Mississippi, USA",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hot_cider.jpg"
+  },
+  {
+    "id": "chocolat-chaud",
+    "names": [
+      "Chocolat chaud"
+    ],
+    "artist": "masatoshi_ from Kyoto, Japan",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hot_chocolate_(2).jpg"
+  },
+  {
+    "id": "bredele",
+    "names": [
+      "Bredele"
+    ],
+    "artist": "Stéphane Friedelmeyer",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bredele_pr%C3%AAts_%C3%A0_%C3%AAtre_offerts.jpg"
+  },
+  {
+    "id": "pain-epices",
+    "names": [
+      "Pain d’épices"
+    ],
+    "artist": "Lionel Allorge",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pain_d%27%C3%A9pice_2.jpg"
+  },
+  {
+    "id": "marrons-chauds",
+    "names": [
+      "Marrons chauds"
+    ],
+    "artist": "Thingstodoinbarcelona",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chestnuts_in_Barcelona.jpg"
+  },
+  {
+    "id": "crepe",
+    "names": [
+      "Crêpe"
+    ],
+    "artist": "Juan Emilio Prades Bel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crep_de_chocolate_(Castell%C3%B3n).jpg"
+  },
+  {
+    "id": "tartiflette",
+    "names": [
+      "Tartiflette"
+    ],
+    "artist": "Arnaud 25",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tartiflette_8.jpg"
+  },
+  {
+    "id": "bougie",
+    "names": [
+      "Bougie parfumée"
+    ],
+    "artist": "Amicageniale01",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Candle_With_Gold_Stand.jpg"
+  },
+  {
+    "id": "savon",
+    "names": [
+      "Savon artisanal"
+    ],
+    "artist": "Thomas Bresson",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2016-05-05_10-02-51_belflorissimo.jpg"
+  },
+  {
+    "id": "echarpe",
+    "names": [
+      "Écharpe en laine"
+    ],
+    "artist": "cogdogblog",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:2016-366-334_Always_Count_on_Mom%27s_Scarf_(30960879140).jpg"
+  },
+  {
+    "id": "bol",
+    "names": [
+      "Bol en céramique"
+    ],
+    "artist": "Digital Public Library of America",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Stoneware_bowl_0024_-_DPLA_-_7ba5d8af1dc5c05adfd889afc9eef4f1.jpg"
+  },
+  {
+    "id": "bonhomme-bois",
+    "names": [
+      "Bonhomme en bois"
+    ],
+    "artist": "Paintler",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rauchender_R%C3%A4uchermann_F%C3%B6rster.jpg"
+  },
+  {
+    "id": "boule-noel",
+    "names": [
+      "Boule de Noël"
+    ],
+    "artist": "JD Hancock from Austin, TX, United States",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2009_River_Walk_Ball_Ornament_(4234286039).jpg"
+  },
+  {
+    "id": "etoile-paille",
+    "names": [
+      "Étoile en paille"
+    ],
+    "artist": "Chris Olszewski",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Christmas_tree_decorations,_Brisbane,_2020,_02.jpg"
+  },
+  {
+    "id": "boule-neige",
+    "names": [
+      "Boule à neige"
+    ],
+    "artist": "BAISEHKUOH W3208",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:HK_SKD_TKO_%E5%B0%87%E8%BB%8D%E6%BE%B3_Tseung_Kwan_O_PopCorn_mall_FrancFranc_Household_Store_%E9%9B%AA%E8%8A%B1%E7%90%83_snow_globe_gift_items_November_2022_Px3_02.jpg"
+  },
+  {
+    "id": "baguette",
+    "names": [
+      "Baguette"
+    ],
+    "artist": "Ovva olfa",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Baguette_1.JPG"
+  },
+  {
+    "id": "tradition",
+    "names": [
+      "Tradition"
+    ],
+    "artist": "Jean Weber",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:23102008-Pain_Baguettes_SIAL_2008_Cl_J_Weber02-2.jpg"
+  },
+  {
+    "id": "pain-complet",
+    "names": [
+      "Pain complet"
+    ],
+    "artist": "Veganbaking.net",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegan_no-knead_whole_wheat_bread_loaf,_September_2010.jpg"
+  },
+  {
+    "id": "pain-noix",
+    "names": [
+      "Pain aux noix"
+    ],
+    "artist": "Neil Conway from Oakland, USA",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:First_attempt_at_homemade_walnut_bread_(8235748195).jpg"
+  },
+  {
+    "id": "chausson-pommes",
+    "names": [
+      "Chausson aux pommes"
+    ],
+    "artist": "Andy Li",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Chausson_aux_pommes_-_Hamelin_-_Les_caprices_de_Rouen_2025-03-22.jpg"
+  },
+  {
+    "id": "tartelette-citron",
+    "names": [
+      "Tartelette au citron"
+    ],
+    "artist": "Alpha",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lemon_Meringue_Tart.jpg"
+  },
+  {
+    "id": "flan",
+    "names": [
+      "Flan"
+    ],
+    "artist": "AragonChristopherR17Z",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Flan_Parisien,_Ludivine_Paris,_Los_Angeles_20250625_151737.jpg"
+  },
+  {
+    "id": "jambon-beurre",
+    "names": [
+      "Sandwich jambon-beurre"
+    ],
+    "artist": "Boulanger: Nat / Photographer: Nat",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sandwich_jambon-beurre.jpg"
+  },
+  {
+    "id": "quiche",
+    "names": [
+      "Quiche aux légumes"
+    ],
+    "artist": "Daderot",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheese_and_broccoli_quiche_plus_hard-boiled_eggs,_on_mixed_greens,_with_olive_oil,_vinegar,_and_pepper_-_Massachusetts.jpg"
+  },
+  {
+    "id": "comte",
+    "names": [
+      "Comté"
+    ],
+    "artist": "Snufkin7",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Comte_(cheese).jpg"
+  },
+  {
+    "id": "brie",
+    "names": [
+      "Brie de Meaux"
+    ],
+    "artist": "Jon Sullivan",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Brie_de_Meaux.jpg"
+  },
+  {
+    "id": "chevre",
+    "names": [
+      "Fromage de chèvre frais"
+    ],
+    "artist": "Thomon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crottin_de_ch%C3%A8vre.jpg"
+  },
+  {
+    "id": "roquefort",
+    "names": [
+      "Roquefort"
+    ],
+    "artist": "Thesupermat",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikicheese_-_Roquefort_-_20150417_-_002.jpg"
+  },
+  {
+    "id": "munster",
+    "names": [
+      "Munster"
+    ],
+    "artist": "Mario M. Lommersum",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:15-01_Val_de_Weiss_Petite_Munster_G%C3%A9rom%C3%A9_Lokal_K_01.jpg"
+  },
+  {
+    "id": "camembert",
+    "names": [
+      "Camembert"
+    ],
+    "artist": "Jon Sullivan",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Camembert_cheese.jpg"
+  },
+  {
+    "id": "cotes-du-rhone",
+    "names": [
+      "Côtes-du-Rhône"
+    ],
+    "artist": "Agne27",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cote_de_Rhone_wine.jpg"
+  },
+  {
+    "id": "jus-raisin",
+    "names": [
+      "Jus de raisin"
+    ],
+    "artist": "Oyp",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Glass_of_grape_juice.jpeg"
+  },
+  {
+    "id": "plateau",
+    "names": [
+      "Plateau pour deux"
+    ],
+    "artist": "Missvain",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheeseplate_-_June_2022_-_Sarah_Stierch.jpg"
+  },
+  {
+    "id": "clementines",
+    "names": [
+      "Clémentines"
+    ],
+    "artist": "Paul Asman and Jill Lenoble",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Clementines_with_leaves.jpg"
+  },
+  {
+    "id": "pommes",
+    "names": [
+      "Pommes"
+    ],
+    "artist": "16:9clue",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Apples_texture_clue169.jpg"
+  },
+  {
+    "id": "bananes",
+    "names": [
+      "Bananes"
+    ],
+    "artist": "JeanLed11",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:4_Bananes.jpg"
+  },
+  {
+    "id": "tomates",
+    "names": [
+      "Tomates"
+    ],
+    "artist": "Krzysztof Golik",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Grapes_of_red_tomatoes_02.jpg"
+  },
+  {
+    "id": "pommes-terre",
+    "names": [
+      "Pommes de terre"
+    ],
+    "artist": "Dinkum",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Au_march%C3%A9_-_pommes_de_terre.JPG"
+  },
+  {
+    "id": "persil",
+    "names": [
+      "Persil"
+    ],
+    "artist": "AnRo0002",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:20170126Petroselinum_crispum2.jpg"
+  },
+  {
+    "id": "coriandre",
+    "names": [
+      "Coriandre"
+    ],
+    "artist": "ShahadatHossain",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Coriander_03.jpg"
+  },
+  {
+    "id": "champignons",
+    "names": [
+      "Champignons"
+    ],
+    "artist": "Jose Angel Urquia Goitia",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Agaricus_bisporus_1.jpg"
+  },
+  {
+    "id": "ail",
+    "names": [
+      "Ail"
+    ],
+    "artist": "Felipe Gabaldón",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:3_Garlics.jpg"
+  },
+  {
+    "id": "miel",
+    "names": [
+      "Miel de fleurs"
+    ],
+    "artist": "Medjaï",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Miel_local.JPG"
+  },
+  {
+    "id": "coupe-courte",
+    "names": [
+      "Coupe cheveux courts"
+    ],
+    "artist": "Nenad Stojkovic",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Barber_cutting_hair_with_comb._Back_view_of_man_in_barber_shop.jpg"
+  },
+  {
+    "id": "cheveux-longs",
+    "names": [
+      "Coupe cheveux longs"
+    ],
+    "artist": "Nekoneko774",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Southeast_Asian_straight_hair_close-up.jpg"
+  },
+  {
+    "id": "brushing",
+    "names": [
+      "Brushing"
+    ],
+    "artist": "Shixart1985",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_a_hairdryer.jpg"
+  },
+  {
+    "id": "couleur",
+    "names": [
+      "Couleur"
+    ],
+    "artist": "Mostafameraji",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Hair_coloring,_Barbershop_In_Iran,_Mashhad,_Jorj_Barber_shop,_Canon_Phot,_Mostafa_Meraji_02.jpg"
+  },
+  {
+    "id": "verres-vin",
+    "names": [
+      "Six verres à vin"
+    ],
+    "artist": "Tess Mattew",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:20250426_Minsk_flea_market_21.jpg"
+  },
+  {
+    "id": "theiere",
+    "names": [
+      "Théière en fonte"
+    ],
+    "artist": "Fg2",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Tetsubin1571.jpg"
+  },
+  {
+    "id": "moulin-cafe",
+    "names": [
+      "Moulin à café"
+    ],
+    "artist": "Foto: Jonn Leffmann",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kaffekvarn_-_Coffee_Grinder_-_Klingenthal_-_2025.jpg"
+  },
+  {
+    "id": "veste-cuir",
+    "names": [
+      "Veste en cuir"
+    ],
+    "artist": "Gaurav Dhwaj Khadka",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nepal_made_Leather_Jacket.jpg"
+  },
+  {
+    "id": "montre",
+    "names": [
+      "Montre à remonter"
+    ],
+    "artist": "Joost J. Bakker IJmuiden",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1970s_Watch_Ancre_Antishoc_stainless_steel_back_antmagnetic_(51878890718).jpg"
+  },
+  {
+    "id": "vinyle",
+    "names": [
+      "Vinyle de Piaf"
+    ],
+    "artist": "Evan-Amos",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:12in-Vinyl-LP-Record-Angle.jpg"
+  },
+  {
+    "id": "appareil-photo",
+    "names": [
+      "Appareil photo argentique"
+    ],
+    "artist": "Terry Presley from Lubbock, United States",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pentax_K1000_(6301325288).jpg"
+  },
+  {
+    "id": "cartes-postales",
+    "names": [
+      "Lot de cartes postales"
+    ],
+    "artist": "Viktor Lazić",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Collection_of_postcards_in_Adligat.jpg"
+  },
+  {
+    "id": "carafe-eau",
+    "names": [
+      "Carafe d’eau"
+    ],
+    "artist": "User:Libreerre",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Carafe_d%27eau.jpeg"
+  },
+  {
+    "id": "confiture-cerises",
+    "names": [
+      "Confiture de cerises noires"
+    ],
+    "artist": "Bejdi",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Recel_Qershie.jpg"
+  },
+  {
+    "id": "oeufs",
+    "names": [
+      "Œufs"
+    ],
+    "artist": "Peachyeung316",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_box_of_Chicken_eggs_in_Yuen_Long_Market.jpg"
+  },
+  {
+    "id": "miroir",
+    "names": [
+      "Miroir doré"
+    ],
+    "artist": "Solon26125",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Espelho_de_Parede,_S%C3%A9c._XX.jpg"
+  },
+  {
+    "id": "poireaux",
+    "names": [
+      "Poireaux"
+    ],
+    "artist": "Mutney",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leeks,_greengrocers_display,_Redruth,_Cornwall_-_October_2022.jpg"
+  },
+  {
+    "id": "riesling",
+    "names": [
+      "Riesling d’Alsace"
+    ],
+    "artist": "BogTar201213",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_glass_of_white_wine.jpg"
+  }
+]

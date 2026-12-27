@@ -39,6 +39,8 @@ tests, builds, or the included offline evaluations.**
   catalog's `category`, `group`, `register` and order drive the menus; group names are in
   `frontend/lib/practice-navigation.ts`. A new scene also needs a sheet (`prep-more.ts`), key
   words and search terms (`scene-words.ts`) and surprises (`scenario_events.py`).
+- Menu photos are cropped from Wikimedia Commons. `frontend/lib/photos.json` holds the author,
+  licence and source of each one, and the enlarged view shows them. Keep both when changing a photo.
 - Home search understands Chinese, English and French, with or without accents.
 
 ## 手机打开临时测试网址
